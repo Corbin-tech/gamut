@@ -1,0 +1,80 @@
+/* gamut button — solid/soft/outline/ghost × sm/md/lg. */
+
+.gamut-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gamut-space-2xs);
+  height: 2.5rem;
+  padding-inline: var(--gamut-space-m);
+  font-size: var(--gamut-text-sm);
+  font-weight: 500;
+  line-height: 1;
+  border: 1px solid transparent;
+  border-radius: var(--gamut-radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    border-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-button:disabled,
+.gamut-button[aria-disabled="true"] {
+  opacity: var(--gamut-opacity-disabled);
+  pointer-events: none;
+}
+
+.gamut-button--sm {
+  height: 2rem;
+  padding-inline: var(--gamut-space-s);
+  font-size: var(--gamut-text-xs);
+}
+
+.gamut-button--lg {
+  height: 3rem;
+  padding-inline: var(--gamut-space-l);
+  font-size: var(--gamut-text-md);
+}
+
+.gamut-button--solid {
+  background-color: var(--gamut-primary);
+  color: var(--gamut-primary-fg);
+}
+
+.gamut-button--solid:hover {
+  background-color: var(--gamut-primary-hover);
+}
+
+.gamut-button--solid:active {
+  background-color: var(--gamut-primary-active);
+}
+
+.gamut-button--soft {
+  background-color: var(--gamut-primary-subtle);
+  color: var(--gamut-primary-text);
+}
+
+.gamut-button--soft:hover {
+  background-color: var(--gamut-primary-subtle-hover);
+}
+
+.gamut-button--outline {
+  background-color: transparent;
+  color: var(--gamut-text);
+  border-color: var(--gamut-border);
+}
+
+.gamut-button--outline:hover {
+  background-color: var(--gamut-bg-subtle);
+  border-color: var(--gamut-border-hover);
+}
+
+.gamut-button--ghost {
+  background-color: transparent;
+  color: var(--gamut-text);
+}
+
+.gamut-button--ghost:hover {
+  background-color: var(--gamut-bg-subtle);
+}

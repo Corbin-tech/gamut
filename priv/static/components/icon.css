@@ -1,0 +1,9 @@
+/* gamut icon — shared root sizing for generated icon components. */
+
+.gamut-icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: -0.125em;
+  stroke-width: 2;
+}

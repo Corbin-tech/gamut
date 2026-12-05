@@ -35,7 +35,7 @@
 //// ```gleam
 //// switch.labeled(
 ////   props: switch.props(),
-////   attrs: [attribute.name("autoplay"), event.on_check(ToggleAutoplay)],
+////   attrs: [attribute.name("autoplay"), event.on_check(fn(_) { ToggleAutoplay })],
 ////   checked: model.autoplay,
 ////   content: [html.text("Autoplay")],
 //// )

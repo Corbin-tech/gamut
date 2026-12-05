@@ -39,7 +39,7 @@
 //// ```gleam
 //// checkbox.labeled(
 ////   props: checkbox.props(),
-////   attrs: [attribute.name("tos"), event.on_check(AcceptTos)],
+////   attrs: [attribute.name("tos"), event.on_check(fn(_) { AcceptTos })],
 ////   checked: model.accepted,
 ////   content: [html.text("I agree to the terms")],
 //// )

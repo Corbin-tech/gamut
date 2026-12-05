@@ -93,7 +93,7 @@
 ////   let panel = fn(index: Int, body: String) -> Element(Msg) {
 ////     tabs.panel(
 ////       props: tabs.props(),
-////       attrs: [],
+////       attrs: [attribute.id("invoice-panel-" <> int.to_string(index))],
 ////       labelled_by: tab_id(index),
 ////       active: model.selected == index,
 ////       content: [text(body)],
@@ -103,7 +103,7 @@
 ////   html.div([], [
 ////     tabs.tablist(
 ////       props: tabs.props(),
-////       attrs: [event.prevent_default(event.on_keydown(TabKeyed))],
+////       attrs: [event.on_keydown(TabKeyed)],
 ////       content: strip,
 ////     ),
 ////     panel(0, "One invoice: #0042, due net 30."),
@@ -114,7 +114,12 @@
 //// ```
 ////
 //// The roving `tabindex` means `Tab` from outside lands on the selected
-//// tab. One gap to know about: holding an arrow key updates the selection
+//// tab, and `Tab` inside the strip moves on to the panel — the keydown
+//// handler deliberately does NOT wrap the listener in
+//// `event.prevent_default`, so `Tab` keeps its native behavior. The
+//// trade-off: `Home`/`End` may also scroll the page; v0.2's focus
+//// management will prevent default only for the keys the pattern handles.
+//// One more gap to know about: holding an arrow key updates the selection
 //// (and which tab is in the page tab sequence) but does not move DOM
 //// focus — v0.1 ships no focus-management effect. If your product needs
 //// focus to visually follow the selection, focus the newly selected tab

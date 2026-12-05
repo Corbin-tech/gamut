@@ -96,34 +96,49 @@ its default.
 Dark mode is a **primitive-scale swap** (`gamut-scales.css` re-declares the
 12 steps per mode), never a second component stylesheet. Without any
 attribute, the page follows `prefers-color-scheme`. To force a mode, set
-`data-theme="light"` or `data-theme="dark"` — on `<html>` for app-wide
-theming, or on any wrapper element to theme a subtree; the stylesheet
-re-declares every scope so both work. `src/gamut/theme.gleam` wraps this:
+`data-theme="light"` or `data-theme="dark"` **on `<html>`** — theming is a
+document-root concern by design: semantic tokens are `var()` chains, and CSS
+resolves those at the element where they are *declared*, so a themed wrapper
+would swap the primitives but not the semantics built on them.
+
+`src/gamut/theme.gleam` wraps both forms:
 
 ```gleam
 import gamut/theme
 
-// On <html>: app-wide dark mode.
+// Server-rendered: emit the attribute on the <html> element.
 html.html([theme.mode(theme.Dark)], [...])
 
-// On a wrapper: theme only this subtree.
-html.div([theme.brand("tidewater")], [...])
+// Client-side: apply it at runtime from your update function.
+fn update(model, msg) {
+  case msg {
+    UserToggledDark -> #(model, theme.set(theme.Dark))
+    UserChoseSystem -> #(model, theme.follow_system())
+    ...
+  }
+}
 ```
 
-`theme.mode` takes `theme.Light` or `theme.Dark`; omit the attribute entirely
-to follow the OS preference.
+`theme.mode` takes `theme.Light` or `theme.Dark`; omit the attribute
+entirely (or call `theme.follow_system()`) to follow the OS preference.
 
 ### 3. Brand presets
 
 A brand preset remaps the accent (brand) primitive scale — semantic token
 names never change. Link the preset **after** `gamut.css` and activate it
-with `data-brand` (again: `<html>` for app-wide, any wrapper for scoped):
+with `data-brand` on `<html>`:
 
 ```html
-<link rel="stylesheet" href="/gamut.css" />
-<link rel="stylesheet" href="/brands/tidewater.css" />
-<body data-brand="tidewater"></body>
+<html data-brand="tidewater">
+  <head>
+    <link rel="stylesheet" href="/gamut.css" />
+    <link rel="stylesheet" href="/brands/tidewater.css" />
+  </head>
+  ...
+</html>
 ```
+
+From a running app: `theme.set_brand("tidewater")` (empty string clears it).
 
 Two presets ship: `tidewater` (hue 195) and `flare` (hue 350). Generate your
 own with:

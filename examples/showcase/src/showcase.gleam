@@ -245,7 +245,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       effect.none(),
     )
     TooltipKeyed(_) -> #(model, effect.none())
-    // Re-arm the tooltip when the trigger is re-aimed at.
+    // Re-arm the tooltip once the pointer leaves the dismissed trigger.
     TooltipShown -> #(Model(..model, tooltip_dismissed: False), effect.none())
   }
 }
@@ -1104,7 +1104,9 @@ fn tabs_demo(model: Model) -> Element(Msg) {
   let panel = fn(index: Int, body: String) -> Element(Msg) {
     tabs.panel(
       props: tabs.props(),
-      attrs: [],
+      // The panel has no id argument — it arrives through attrs so each
+      // tab's aria-controls resolves to a real element.
+      attrs: [attribute.id("deploy-panel-" <> int.to_string(index))],
       labelled_by: tab_id(index),
       active: model.tab == index,
       content: [text(body)],
@@ -1176,7 +1178,7 @@ fn collapsibles_demo(model: Model) -> Element(Msg) {
       content: [
         html.p([], [
           text(
-            "v0.1.0 — first public cut: 27 components, 105 icons, the locked token contract, and this showcase.",
+            "v0.1.0 — first public cut: 25 components, 105 icons, the locked token contract, and this showcase.",
           ),
         ]),
       ],
@@ -1208,8 +1210,12 @@ fn tooltip_demo(model: Model) -> Element(Msg) {
         attribute.type_("button"),
         attribute.attribute("aria-describedby", "copy-tip"),
         event.on_keydown(TooltipKeyed),
-        event.on("mouseenter", decode.success(TooltipShown)),
-        event.on("focus", decode.success(TooltipShown)),
+        // Re-arm on the way out, not the way in: the wrapper is replaced
+        // when the tooltip is dismissed, and a mouseenter re-arm would fire
+        // on the fresh DOM under the still-hovering cursor and undo the
+        // dismissal instantly.
+        event.on("mouseleave", decode.success(TooltipShown)),
+        event.on("blur", decode.success(TooltipShown)),
       ],
       content: [text("Copy invoice number")],
     )

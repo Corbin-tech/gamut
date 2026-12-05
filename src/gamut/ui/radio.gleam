@@ -43,7 +43,7 @@
 ////   content: [
 ////     radio.labeled(
 ////       props: radio.props(),
-////       attrs: [attribute.name("speed"), event.on_check(Select("standard"))],
+////       attrs: [attribute.name("speed"), event.on_check(fn(_) { Select("standard") })],
 ////       checked: model.speed == "standard",
 ////       content: [html.text("Standard (5–7 days)")],
 ////     ),

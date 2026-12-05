@@ -12,4 +12,4 @@
 - First typed primitive: `gamut/ui/button` (variant + size as custom types).
 - `gamut/motion`: the in-house self-terminating rAF clock (`clock`, `play`, `tick`, `progress`), easings_gleam-backed easing presets matching the CSS motion tokens, and `prefers_reduced_motion` — dual-target (no-op on the server).
 - `gamut/internal/attrs`: attribute merge — user attributes win by name, `class` concatenates.
-- Icon system: `tools/gen-icons.mjs` validates the icon grammar (24px grid, 2px round stroke, currentColor, path-only, safe-zone walker) and generates one typed function per glyph; 48 stroke masters across 8 category modules plus aliases (`close`, `edit`).
+- Icon system: `tools/gen-icons.mjs` validates the icon grammar (24px grid, 2px round stroke, currentColor, path-only, safe-zone walker) and generates one typed function per glyph; 105 stroke masters across 13 category modules plus aliases (`close`, `edit`). `--check` validates without writing; `tools/gen-preview.mjs` builds a visual QA sheet.

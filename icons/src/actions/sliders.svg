@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- desc: Three tracks with staggered knobs — adjust levels. -->
+  <path d="M4 6h16"/>
+  <path d="M6 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
+  <path d="M4 12h16"/>
+  <path d="M14 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
+  <path d="M4 18h16"/>
+  <path d="M6 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
+</svg>

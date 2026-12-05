@@ -13,7 +13,7 @@
 // Emits one typed Gleam function per icon. Unused icons are tree-shaken at
 // the function level by any ES-module bundler.
 //
-// Run: node tools/gen-icons.mjs
+// Run: node tools/gen-icons.mjs (--check validates without writing)
 
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 
 const SRC = fileURLToPath(new URL("../icons/src", import.meta.url));
 const OUT = fileURLToPath(new URL("../src/gamut/ui/icons/", import.meta.url));
+const CHECK_ONLY = process.argv.includes("--check");
 
 const ROOT_ATTRS = {
   viewBox: "0 0 24 24",
@@ -146,8 +147,10 @@ import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 
 ${fns.join("\n")}`;
-  writeFileSync(join(OUT, `${category}.gleam`), module);
-  console.log(`${category}: ${files.length} icons → ${category}.gleam`);
+  if (!CHECK_ONLY) {
+    writeFileSync(join(OUT, `${category}.gleam`), module);
+  }
+  console.log(`${category}: ${files.length} icons ${CHECK_ONLY ? "validated" : `→ ${category}.gleam`}`);
 }
 
 if (errors.length > 0) {
@@ -155,4 +158,4 @@ if (errors.length > 0) {
   for (const e of errors) console.error(`  ✗ ${e}`);
   process.exit(1);
 }
-console.log(`\n${iconCount} icon functions generated (${warnings} safe-zone warnings).`);
+console.log(`\n${iconCount} icons ${CHECK_ONLY ? "validated" : "→ functions generated"} (${warnings} safe-zone warnings).`);

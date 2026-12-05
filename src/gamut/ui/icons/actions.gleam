@@ -5,9 +5,25 @@ import gamut/ui/icons/icon
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 
+/// `bookmark` — Ribbon with a notched tail — save for later.
+pub fn bookmark(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [icon.glyph("M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5")])
+}
+
 /// `check` — Single tick stroke — completion.
 pub fn check(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M4.5 12.5l5 5L19.5 7")])
+}
+
+/// `cog` — Gear wheel with radial teeth — settings.
+pub fn cog(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(
+    attrs,
+    [
+      icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
+      icon.glyph("M19 12h2.5M17 17l1.7 1.7M12 19v2.5M7 17l-1.7 1.7M5 12h-2.5M7 7l-1.7-1.7M12 5v-2.5M17 7l1.7-1.7"),
+    ],
+  )
 }
 
 /// `copy` — Two offset pages — duplicate.
@@ -32,9 +48,48 @@ pub fn download(attrs: List(Attribute(msg))) -> Element(msg) {
   )
 }
 
+/// `filter` — Funnel narrowing to a spout — filter a list.
+pub fn filter(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [icon.glyph("M5 4H19A1 1 0 0 1 19.8 5.62L14 13.5V20M10 20V13.5L4.2 5.62A1 1 0 0 1 5 4")])
+}
+
+/// `link` — Two interlocked chain links — hyperlink.
+pub fn link(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(
+    attrs,
+    [
+      icon.glyph("M12 7a3 3 0 0 1 0 6H6a3 3 0 0 1 0-6H12"),
+      icon.glyph("M18 11a3 3 0 0 1 0 6H12a3 3 0 0 1 0-6H18"),
+    ],
+  )
+}
+
 /// `minus` — Single horizontal stroke — remove or collapse.
 pub fn minus(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M5 12h14")])
+}
+
+/// `more-horizontal` — Three dots in a row — more actions.
+pub fn more_horizontal(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(
+    attrs,
+    [
+      icon.glyph("M5 12h.01"),
+      icon.glyph("M12 12h.01"),
+      icon.glyph("M19 12h.01"),
+    ],
+  )
+}
+
+/// `paperclip` — Nested wire loops — attach a file.
+pub fn paperclip(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(
+    attrs,
+    [
+      icon.glyph("M6 7v8a6 6 0 0 0 12 0V7"),
+      icon.glyph("M10 7v5.5a2 2 0 0 0 4 0V7"),
+    ],
+  )
 }
 
 /// `pencil` — Diagonal pencil with an exposed tip — edit.
@@ -50,6 +105,36 @@ pub fn edit(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `plus` — Cross of two strokes — create.
 pub fn plus(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M12 5v14M5 12h14")])
+}
+
+/// `share` — Three nodes linked in a triangle — share.
+pub fn share(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(
+    attrs,
+    [
+      icon.glyph("M9.5 5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+      icon.glyph("M2 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+      icon.glyph("M17 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+      icon.glyph("M8.75 10.63L7.75 12.37"),
+      icon.glyph("M15.25 10.63L16.25 12.37"),
+      icon.glyph("M11 18h2"),
+    ],
+  )
+}
+
+/// `sliders` — Three tracks with staggered knobs — adjust levels.
+pub fn sliders(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(
+    attrs,
+    [
+      icon.glyph("M4 6h16"),
+      icon.glyph("M6 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
+      icon.glyph("M4 12h16"),
+      icon.glyph("M14 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
+      icon.glyph("M4 18h16"),
+      icon.glyph("M6 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
+    ],
+  )
 }
 
 /// `trash` — Lidded bin with vertical ribs — delete.

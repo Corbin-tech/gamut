@@ -29,3 +29,20 @@ pub fn lock(attrs: List(Attribute(msg))) -> Element(msg) {
     ],
   )
 }
+
+/// `shield` — Heater shield — protection.
+pub fn shield(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [icon.glyph("M12 4L19 5Q19 13 12 20.5Q5 13 5 5Z")])
+}
+
+/// `unlock` — Padlock with a lifted shackle — unlocked.
+pub fn unlock(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(
+    attrs,
+    [
+      icon.glyph("M4.5 10.5h15v10h-15z"),
+      icon.glyph("M8 10.5V7a4 4 0 0 1 8 0"),
+      icon.glyph("M12 14.5v2.5"),
+    ],
+  )
+}

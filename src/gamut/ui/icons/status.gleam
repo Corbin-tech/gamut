@@ -17,6 +17,17 @@ pub fn alert_triangle(attrs: List(Attribute(msg))) -> Element(msg) {
   )
 }
 
+/// `ban` — Circle with a diagonal slash — prohibited.
+pub fn ban(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(
+    attrs,
+    [
+      icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
+      icon.glyph("M6 6l12 12"),
+    ],
+  )
+}
+
 /// `bell` — Bell with a clapper — notifications.
 pub fn bell(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(
@@ -35,6 +46,17 @@ pub fn check_circle(attrs: List(Attribute(msg))) -> Element(msg) {
     [
       icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
       icon.glyph("M8 12.5l2.8 2.8L16.5 9"),
+    ],
+  )
+}
+
+/// `flag` — Flag flying from a pole.
+pub fn flag(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(
+    attrs,
+    [
+      icon.glyph("M5 4v16"),
+      icon.glyph("M5 4h14v8h-14"),
     ],
   )
 }
@@ -68,9 +90,32 @@ pub fn info_circle(attrs: List(Attribute(msg))) -> Element(msg) {
   )
 }
 
+/// `lightbulb` — Lightbulb with a filament — an idea.
+pub fn lightbulb(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(
+    attrs,
+    [
+      icon.glyph("M9.5 15.5V13.5L7 10A5 5 0 0 1 17 10L14.5 13.5V15.5"),
+      icon.glyph("M10.5 9.5l1.5 1.5 1.5-1.5"),
+      icon.glyph("M9.5 18.5h5M10.5 21h3"),
+    ],
+  )
+}
+
 /// `loader` — Open arc — spinner; animate with CSS rotation.
 pub fn loader(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M12 3A9 9 0 1 1 3 12")])
+}
+
+/// `sparkles` — Two four-point sparkles — magic.
+pub fn sparkles(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(
+    attrs,
+    [
+      icon.glyph("M9 3L10.5 7.5L15 9L10.5 10.5L9 15L7.5 10.5L3 9L7.5 7.5Z"),
+      icon.glyph("M17 13L18 16L21 17L18 18L17 21L16 18L13 17L16 16Z"),
+    ],
+  )
 }
 
 /// `star` — Five-point star.

@@ -91,6 +91,7 @@ const categories = readdirSync(SRC, { withFileTypes: true })
   .sort();
 
 let iconCount = 0;
+const catalog = [];
 for (const category of categories) {
   const fns = [];
   const files = readdirSync(join(SRC, category)).filter((f) => f.endsWith(".svg")).sort();
@@ -133,6 +134,7 @@ for (const category of categories) {
     for (const alias of ALIASES[name] ?? []) {
       if (!KEBAB.test(alias)) errors.push(`${category}/${name}: alias '${alias}' is not kebab-case`);
       iconCount++;
+      catalog.push([category, name, fnName(name)]);
       fns.push(
         `/// Alias of \`${name}\`.\npub fn ${fnName(alias)}(attrs: List(Attribute(msg))) -> Element(msg) {\n  ${fnName(name)}(attrs)\n}\n`,
       );
@@ -157,5 +159,36 @@ if (errors.length > 0) {
   console.error(`\n${errors.length} grammar error(s):`);
   for (const e of errors) console.error(`  ✗ ${e}`);
   process.exit(1);
+}
+
+if (!CHECK_ONLY) {
+  const imports = categories.map((c) => `import gamut/ui/icons/${c}`).join("\n");
+  const entries = catalog
+    .map(([cat, name, fn]) => `    Icon("${name}", ${cat}.${fn}),`)
+    .join("\n");
+  writeFileSync(
+    join(OUT, "catalog.gleam"),
+    `//// Icon catalog — every generated icon in one list.
+//// For docs, showcase apps, and tooling. Importing it pulls every icon
+//// into your bundle: do not use it in production code.
+
+import lustre/attribute.{type Attribute}
+import lustre/element.{type Element}
+${imports}
+
+/// A named icon render function.
+pub type Icon(msg) {
+  Icon(name: String, render: fn(List(Attribute(msg))) -> Element(msg))
+}
+
+/// All generated icons, sorted by category then name.
+pub fn all() -> List(Icon(msg)) {
+  [
+${entries}
+  ]
+}
+`,
+  );
+  console.log("wrote src/gamut/ui/icons/catalog.gleam");
 }
 console.log(`\n${iconCount} icons ${CHECK_ONLY ? "validated" : "→ functions generated"} (${warnings} safe-zone warnings).`);

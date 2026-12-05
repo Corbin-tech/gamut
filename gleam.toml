@@ -12,3 +12,23 @@ gleam_stdlib = ">= 1.3.0 and < 2.0.0"
 [dev-dependencies]
 gleeunit = ">= 1.0.0 and < 2.0.0"
 lustre_dev_tools = ">= 2.4.0 and < 3.0.0"
+
+[[documentation.pages]]
+title = "Theming"
+path = "theming.html"
+source = "./pages/theming.md"
+
+[[documentation.pages]]
+title = "Icons"
+path = "icons.html"
+source = "./pages/icons.md"
+
+[[documentation.pages]]
+title = "Motion"
+path = "motion.html"
+source = "./pages/motion.md"
+
+[[documentation.pages]]
+title = "Accessibility"
+path = "accessibility.html"
+source = "./pages/accessibility.md"

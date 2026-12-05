@@ -220,6 +220,14 @@
 }
 
 @layer gamut.components {
+  .gamut-icon {
+    width: 1em;
+    height: 1em;
+    flex: none;
+    vertical-align: -0.125em;
+    stroke-width: 2;
+  }
+
   .gamut-button {
     display: inline-flex;
     align-items: center;

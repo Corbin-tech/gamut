@@ -1,0 +1,62 @@
+//// Internal attribute helpers.
+////
+//// The library owns the merge between its default attributes and the ones a
+//// caller passes: duplicate attributes never compose in HTML, so instead of
+//// concatenating lists, we resolve them by name.
+
+import gleam/list
+import gleam/string
+import lustre/vdom/vattr.{type Attribute, Attribute}
+
+/// Merge library default attributes with user-supplied ones.
+///
+/// - a user string attribute replaces the library default of the same name;
+/// - `class` values concatenate (library classes first, user classes after);
+/// - DOM properties and event handlers always pass through untouched.
+pub fn merge(
+  defaults: List(Attribute(msg)),
+  user: List(Attribute(msg)),
+) -> List(Attribute(msg)) {
+  let user_names = names(user)
+  let kept =
+    list.filter(defaults, fn(attr) {
+      case attr {
+        Attribute(name: name, ..) ->
+          name == "class" || !list.contains(user_names, name)
+        _ -> True
+      }
+    })
+  let user_rest =
+    list.filter(user, fn(attr) {
+      case attr {
+        Attribute(name: "class", ..) -> False
+        _ -> True
+      }
+    })
+  let classes = class_value(list.append(defaults, user))
+  case classes {
+    "" -> list.append(kept, user_rest)
+    _ -> [vattr.attribute("class", classes), ..list.append(kept, user_rest)]
+  }
+}
+
+fn names(attrs: List(Attribute(msg))) -> List(String) {
+  list.filter_map(attrs, fn(attr) {
+    case attr {
+      Attribute(name: name, ..) -> Ok(name)
+      _ -> Error(Nil)
+    }
+  })
+}
+
+fn class_value(attrs: List(Attribute(msg))) -> String {
+  attrs
+  |> list.filter_map(fn(attr) {
+    case attr {
+      Attribute(name: "class", value: value, ..) -> Ok(value)
+      _ -> Error(Nil)
+    }
+  })
+  |> string.join(" ")
+  |> string.trim
+}

@@ -13,6 +13,7 @@
 //// )
 //// ```
 
+import gamut/internal/attrs
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
@@ -74,15 +75,17 @@ pub fn button(
   content content: List(Element(msg)),
 ) -> Element(msg) {
   html.button(
-    [
-      attribute.class(
-        "gamut-button "
-        <> variant_class(props.variant)
-        <> " "
-        <> size_class(props.size),
-      ),
-      ..attrs
-    ],
+    attrs.merge(
+      [
+        attribute.class(
+          "gamut-button "
+          <> variant_class(props.variant)
+          <> " "
+          <> size_class(props.size),
+        ),
+      ],
+      attrs,
+    ),
     content,
   )
 }

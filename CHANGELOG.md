@@ -10,3 +10,6 @@
 - Motion tokens with `prefers-reduced-motion` collapse; ≤200ms defaults, compositor-friendly policy (see DESIGN.md).
 - Theme helpers: `gamut/theme` (`data-theme`, `data-brand`).
 - First typed primitive: `gamut/ui/button` (variant + size as custom types).
+- `gamut/motion`: the in-house self-terminating rAF clock (`clock`, `play`, `tick`, `progress`), easings_gleam-backed easing presets matching the CSS motion tokens, and `prefers_reduced_motion` — dual-target (no-op on the server).
+- `gamut/internal/attrs`: attribute merge — user attributes win by name, `class` concatenates.
+- Icon system: `tools/gen-icons.mjs` validates the icon grammar (24px grid, 2px round stroke, currentColor, path-only, safe-zone walker) and generates one typed function per glyph; 48 stroke masters across 8 category modules plus aliases (`close`, `edit`).

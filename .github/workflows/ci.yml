@@ -42,3 +42,18 @@ jobs:
 
       - name: Docs build
         run: gleam docs build
+
+  showcase:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/showcase
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          gleam-version: "1.19.2"
+      - name: Download dependencies
+        run: gleam deps download
+      - name: Build showcase
+        run: gleam build

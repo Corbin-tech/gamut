@@ -21,4 +21,5 @@
 - `tools/check-design.mjs` — CI design gates: WCAG contrast matrix (126 pairs × 6 themes, oklch→linear sRGB), the `max ≤ 2.5 × min` fluid rule, and the component-CSS grammar. Scales tuned to pass: solids darkened (light 9/10 → L .50/.44; dark .52/.46 with dark-mode hover darkening), focus ring = accent-9.
 - Icon catalog module (`gamut/ui/icons/catalog`) for docs/showcase; catalog codegen bug fixed (aliases only).
 - Hexdocs pages: theming, icons, motion, accessibility.
-- GitHub Actions CI: build both targets, test, generated-code sync check, icon grammar, design gates, docs build.
+- GitHub Actions CI: build both targets, test, generated-code sync check, icon grammar, design gates, docs build, showcase build.
+- Showcase app (`examples/showcase`): every component, token, and the 105-icon catalog with root-level theme/brand toggles — verified in a real browser (82 automated checks). Run: `./dev.sh && gleam run -m lustre/dev start`.

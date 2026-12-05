@@ -1,11 +1,12 @@
 //// gamut showcase — every component, token, and icon on one page.
 ////
-//// One lustre application. The full-page wrapper carries `data-theme` and
-//// `data-brand` (the `gamut/theme` helpers work on any element), a sticky
-//// header holds the mode and brand toggles, and each section exercises one
-//// area of the system with its documented wiring recipe: tabs follow the
-//// tabs module's keyboard contract, the accordion keeps its open set in the
-//// model, dialogs trap and release focus from `update`.
+//// One lustre application. Theming follows the library's contract: it
+//// lives on `<html>`, so the model keeps the mode and brand and the
+//// toggles dispatch `theme.set` / `theme.set_brand` effects from `update`.
+//// Each section exercises one area of the system with its documented
+//// wiring recipe: tabs follow the tabs module's keyboard contract, the
+//// accordion keeps its open set in the model, dialogs trap and release
+//// focus from `update`.
 ////
 //// Run it with:
 ////
@@ -27,10 +28,11 @@ import gamut/ui/checkbox
 import gamut/ui/collapsible
 import gamut/ui/dialog
 import gamut/ui/field
+import gamut/ui/icons/actions
+import gamut/ui/icons/catalog
+import gamut/ui/icons/status
 import gamut/ui/input
 import gamut/ui/kbd
-import gamut/ui/icons/actions
-import gamut/ui/icons/status
 import gamut/ui/progress
 import gamut/ui/radio
 import gamut/ui/separator
@@ -56,7 +58,6 @@ import lustre/effect.{type Effect}
 import lustre/element.{type Element, text}
 import lustre/element/html
 import lustre/event
-import showcase/icons
 
 // ——— constants ——————————————————————————————————————————————————————————
 
@@ -71,8 +72,8 @@ fn steps_1_to_12() -> List(Int) {
 
 // ——— model ——————————————————————————————————————————————————————————————
 
-/// Which brand preset is active. `Default` maps to `data-brand="default"`,
-/// which matches no preset file and so keeps the base accent scale.
+/// Which brand preset is active. `Default` maps to the library's empty
+/// brand string, which clears `data-brand` and keeps the base accent scale.
 pub type Brand {
   Default
   Tidewater
@@ -141,6 +142,8 @@ pub fn main() -> Nil {
 }
 
 pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
+  // Theming lives on <html> (the library's contract), so the initial mode
+  // and brand are applied to the document root alongside the model.
   #(
     Model(
       mode: theme.Light,
@@ -161,14 +164,19 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       sheet_open: False,
       progress: 40,
     ),
-    effect.none(),
+    effect.batch([theme.set(theme.Light), theme.set_brand("")]),
   )
 }
 
 pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
   case msg {
-    SetMode(mode) -> #(Model(..model, mode: mode), effect.none())
-    SetBrand(brand) -> #(Model(..model, brand: brand), effect.none())
+    // The toggles return the library's document-root effects: data-theme
+    // and data-brand land on <html>, where every scope resolves.
+    SetMode(mode) -> #(Model(..model, mode: mode), theme.set(mode))
+    SetBrand(brand) -> #(
+      Model(..model, brand: brand),
+      theme.set_brand(brand_name(brand)),
+    )
 
     EmailChanged(email) -> #(Model(..model, email: email), effect.none())
     NotesChanged(notes) -> #(Model(..model, notes: notes), effect.none())
@@ -253,13 +261,9 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
 // ——— view ——————————————————————————————————————————————————————————————————
 
 pub fn view(model: Model) -> Element(Msg) {
-  html.div(
-    [
-      theme.mode(model.mode),
-      theme.brand(brand_name(model.brand)),
-      attribute.class("showcase"),
-    ],
-    [
+  // No theme attributes here: the model drives <html> through the
+  // theme.set / theme.set_brand effects returned from update.
+  html.div([attribute.class("showcase")], [
       header(model),
       html.main([attribute.class("showcase-main")], [
         tokens_section(),
@@ -283,7 +287,7 @@ pub fn view(model: Model) -> Element(Msg) {
 
 fn brand_name(brand: Brand) -> String {
   case brand {
-    Default -> "default"
+    Default -> ""
     Tidewater -> "tidewater"
     Flare -> "flare"
   }
@@ -405,13 +409,15 @@ fn scale_panel(mode: theme.Mode) -> Element(Msg) {
   }
   html.div(
     [
-      // Subtree theming: the theme helpers work on any element, so each
-      // panel pins its own mode whatever the page is doing.
+      // Subtree theming, scoped to the demo: primitives re-declare at any
+      // scope, so each panel pins its own mode whatever the page is doing.
+      // The panel chrome consumes primitives directly for the same reason —
+      // semantic chains resolve at :root by design.
       theme.mode(mode),
       attribute.class("scale-panel"),
       attribute.styles([
-        #("background", "var(--gamut-bg-app)"),
-        #("color", "var(--gamut-text)"),
+        #("background", "var(--gamut-gray-1)"),
+        #("color", "var(--gamut-gray-12)"),
       ]),
     ],
     [
@@ -1115,7 +1121,7 @@ fn tabs_demo(model: Model) -> Element(Msg) {
   html.div([attribute.class("demo-grid")], [
     tabs.tablist(
       props: tabs.props(),
-      attrs: [event.prevent_default(event.on_keydown(TabKeyed))],
+      attrs: [event.on_keydown(TabKeyed)],
       content: strip,
     ),
     panel(0, "Deploy #128 went out in 42 seconds. Three instances, all healthy."),
@@ -1358,16 +1364,11 @@ fn icons_section() -> Element(Msg) {
   section(
     id: "icons",
     title: "Icons",
-    intro: "Every icon in the set — 105 masters across 13 category modules, one glyph per name. Icons are 1em squares that inherit the text color.",
+    intro: "Every icon in the set — 105 masters across 13 category modules, rendered straight from the library's own icon catalog. Icons are 1em squares that inherit the text color.",
     content: [
-      html.p([attribute.class("showcase-section-intro")], [
-        text(
-          "gamut/ui/icons/catalog is incomplete in v0.1 (a generator bug), so this grid renders the showcase's own catalog module with the full set.",
-        ),
-      ]),
       html.div(
         [attribute.class("icon-grid")],
-        list.map(icons.all(), fn(icon) {
+        list.map(catalog.all(), fn(icon) {
           html.figure([attribute.class("icon-cell")], [
             icon.render([]),
             html.figcaption([attribute.class("icon-name")], [

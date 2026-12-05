@@ -1,72 +1,14 @@
 /* gamut showcase — page chrome only. Components come from gamut.css; this
- * file arranges the page and rides the same semantic tokens.
+ * file arranges the page and rides the same tokens.
  *
- * ── Workaround for a gamut v0.1 bug (see README "Library notes") ──────────
- * gamut's semantic tokens (--gamut-text, --gamut-bg-app, --gamut-border*,
- * --gamut-primary*, every --gamut-{tone}* group, --gamut-ring-color) are
- * declared only on :root as var() chains into the primitive scales. Custom
- * properties substitute their var() references on the element where they are
- * DECLARED, so a wrapper carrying data-theme / data-brand re-declares the
- * primitives at its own scope (gamut-scales.css and the brand presets do
- * target any element) but the semantic layer keeps its :root-resolved values
- * — wrapper-level theming silently stops at the second tier.
- *
- * This block re-declares the same chains at every data-theme / data-brand
- * scope so they re-resolve against the scoped primitives. It is unlayered
- * author CSS, which beats every gamut layer by cascade design (the
- * documented escape hatch), and it changes nothing when the scope matches
- * the page mode: the values are identical, just resolved at the right scope.
+ * Theming lives on <html> (gamut's contract): the app applies data-theme /
+ * data-brand to the document root through gamut/theme's effects, so every
+ * rule below resolves against the root scope. The color-scale panels in
+ * the Tokens section are the one deliberate exception — each panel pins
+ * its own mode with data-theme, and primitives re-declare at any scope,
+ * so the panel chrome consumes primitive vars directly to stay
+ * scope-correct inside its own mode.
  */
-[data-theme="light"],
-[data-theme="dark"],
-[data-brand] {
-  --gamut-bg-app: var(--gamut-gray-1);
-  --gamut-bg-subtle: var(--gamut-gray-2);
-  --gamut-text: var(--gamut-gray-12);
-  --gamut-text-muted: var(--gamut-gray-11);
-
-  --gamut-bg-element: var(--gamut-gray-3);
-  --gamut-bg-element-hover: var(--gamut-gray-4);
-  --gamut-bg-element-active: var(--gamut-gray-5);
-
-  --gamut-border-subtle: var(--gamut-gray-6);
-  --gamut-border: var(--gamut-gray-7);
-  --gamut-border-hover: var(--gamut-gray-8);
-
-  --gamut-primary: var(--gamut-accent-9);
-  --gamut-primary-hover: var(--gamut-accent-10);
-  --gamut-primary-active: color-mix(in oklch, var(--gamut-primary) 88%, black);
-  --gamut-primary-subtle: var(--gamut-accent-3);
-  --gamut-primary-subtle-hover: var(--gamut-accent-4);
-  --gamut-primary-text: var(--gamut-accent-11);
-
-  --gamut-success: var(--gamut-success-9);
-  --gamut-success-hover: var(--gamut-success-10);
-  --gamut-success-subtle: var(--gamut-success-3);
-  --gamut-success-subtle-hover: var(--gamut-success-4);
-  --gamut-success-text: var(--gamut-success-11);
-
-  --gamut-warning: var(--gamut-warning-9);
-  --gamut-warning-hover: var(--gamut-warning-10);
-  --gamut-warning-subtle: var(--gamut-warning-3);
-  --gamut-warning-subtle-hover: var(--gamut-warning-4);
-  --gamut-warning-text: var(--gamut-warning-11);
-
-  --gamut-danger: var(--gamut-danger-9);
-  --gamut-danger-hover: var(--gamut-danger-10);
-  --gamut-danger-subtle: var(--gamut-danger-3);
-  --gamut-danger-subtle-hover: var(--gamut-danger-4);
-  --gamut-danger-text: var(--gamut-danger-11);
-
-  --gamut-info: var(--gamut-info-9);
-  --gamut-info-hover: var(--gamut-info-10);
-  --gamut-info-subtle: var(--gamut-info-3);
-  --gamut-info-subtle-hover: var(--gamut-info-4);
-  --gamut-info-text: var(--gamut-info-11);
-
-  --gamut-ring-color: var(--gamut-accent-8);
-}
-/* ── end workaround ─────────────────────────────────────────────────────── */
 
 /* Full-viewport mount point (the generated index.html ships <div id="app">). */
 #app {
@@ -243,7 +185,9 @@ section[id] {
   flex-direction: column;
   gap: var(--gamut-space-2xs);
   padding: var(--gamut-space-s);
-  border: 1px solid var(--gamut-border-subtle);
+  /* Primitives, not semantics: each panel pins its own mode, and primitive
+     scales re-declare at any scope while semantic chains resolve at :root. */
+  border: 1px solid var(--gamut-gray-6);
   border-radius: var(--gamut-radius-md);
   overflow-x: auto;
 }
@@ -264,7 +208,7 @@ section[id] {
   padding-top: var(--gamut-space-3xs);
   font-family: var(--gamut-font-mono);
   font-size: var(--gamut-text-xs);
-  color: var(--gamut-text-muted);
+  color: var(--gamut-gray-11);
 }
 
 .scale-grid {
@@ -287,7 +231,7 @@ section[id] {
 .scale-step {
   font-family: var(--gamut-font-mono);
   font-size: var(--gamut-text-xs);
-  color: var(--gamut-text-muted);
+  color: var(--gamut-gray-11);
   text-align: center;
 }
 

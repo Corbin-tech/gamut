@@ -42,37 +42,30 @@ examples/showcase/
 ├── gleam.toml           app config + the generated page's head (title, styles)
 ├── dev.sh               copies library statics + static/ into assets/
 ├── static/
-│   ├── showcase.css     page chrome (layout, grids) + one library workaround
+│   ├── showcase.css     page chrome (layout, grids); theme lands on <html>
 │   └── avatar.svg       stand-in portrait for the image-avatar demo
 └── src/
-    ├── showcase.gleam   the app: model/update/view, sticky header, 9 sections
-    └── showcase/
-        └── icons.gleam  the full 105-icon catalog (see library notes)
+    └── showcase.gleam   the app: model/update/view, sticky header, 9 sections
 ```
 
 Sections, in page order: tokens (color scales in both modes, radius,
 elevation, fluid type and space scales) · typography · buttons · form
 controls · data display · feedback · disclosures (tabs, accordion,
-collapsibles, tooltip) · dialogs (dialog, alert dialog, sheet) · icons.
+collapsibles, tooltip) · dialogs (dialog, alert dialog, sheet) · icons
+(the library's `gamut/ui/icons/catalog`, all 105 glyphs).
 
-## Library notes (v0.1 workarounds, reported upstream)
+## Theming
 
-1. **`icons/catalog.gleam` is stale.** `catalog.all()` returns only two
-   entries ("pencil", "x") because `tools/gen-icons.mjs` pushes to the
-   catalog only inside its alias loop — icons without aliases never make
-   the list. This app ships its own catalog (`src/showcase/icons.gleam`)
-   with all 105 masters so the Icons section is complete.
-2. **Wrapper-level theming stops at the semantic tier.** gamut's semantic
-   tokens (`--gamut-text`, `--gamut-bg-app`, the border/primary/tone
-   groups) are declared only on `:root` as `var()` chains into the
-   primitives. CSS substitutes those references on the element where the
-   property is *declared*, so a wrapper carrying `data-theme`/`data-brand`
-   re-declares the primitives at its scope (the scale and preset files do
-   target any element) but the semantic tier keeps its `:root`-resolved
-   values. `theme.gleam` documents wrapper theming as working on any
-   element; today only the primitives, `--gamut-surface`,
-   `--gamut-shadow-strength`, and `--gamut-overlay` actually follow.
-   `static/showcase.css` re-declares the same chains at every
-   `[data-theme]`/`[data-brand]` scope — unlayered CSS, the documented
-   escape hatch — so the toggles work on the wrapper element as the library
-   intends.
+Theming follows the library's contract: it lives on the document root.
+The model keeps the color mode and brand preset; the header toggles
+dispatch messages whose `update` arms return `theme.set` /
+`theme.set_brand` effects, which set `data-theme` / `data-brand` on
+`<html>` — so every scope on the page resolves. The default brand is the
+empty string, which clears `data-brand`.
+
+The two color-scale panels in the Tokens section are a deliberate
+exception: each pins its own mode with a `data-theme` attribute. Primitives
+re-declare at any scope while semantic `var()` chains resolve at `:root`,
+so the panel chrome consumes primitive variables directly to stay
+scope-correct inside its own mode — the documented escape hatch.
+

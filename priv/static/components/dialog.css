@@ -1,1 +1,139 @@
-/* gamut dialog — component styles (owned file; see DESIGN.md grammar). */
+/* gamut dialog — modal dialog, alert dialog, and sheet presets.
+   Follows the APG dialog-modal pattern. Semantic tokens only; the enter
+   animation is @starting-style over transform/opacity, ≤200ms, and
+   reduced motion collapses it via the duration tokens. Exit animations
+   are v0.2: for now the panel simply unmounts — removing it loses no
+   information, so it passes the motion policy's clarity-if-removed test. */
+
+.gamut-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: var(--gamut-z-overlay);
+  display: grid;
+  place-items: center;
+  padding: var(--gamut-space-s);
+}
+
+.gamut-dialog__overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--gamut-overlay);
+  transition: opacity var(--gamut-motion-duration-moderate) var(--gamut-motion-easing-standard);
+}
+
+.gamut-dialog__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gamut-space-s);
+  width: min(92vw, 32rem);
+  max-height: 85vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--gamut-space-m);
+  background-color: var(--gamut-surface);
+  color: var(--gamut-text);
+  border-radius: var(--gamut-radius-lg);
+  box-shadow: var(--gamut-shadow-lg);
+  transition:
+    opacity var(--gamut-motion-duration-moderate) var(--gamut-motion-easing-standard),
+    transform var(--gamut-motion-duration-moderate) var(--gamut-motion-easing-standard);
+}
+
+.gamut-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gamut-space-s);
+}
+
+.gamut-dialog__title {
+  font-size: var(--gamut-text-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* The close affordance is a ghost sm button made square; its class ships
+   after button.css, so these win the cascade ties. */
+.gamut-dialog__close {
+  flex: none;
+  width: 2rem;
+  padding-inline: 0;
+  font-size: var(--gamut-text-md);
+  color: var(--gamut-text-muted);
+}
+
+.gamut-dialog__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gamut-space-s);
+}
+
+/* Alert dialog preset: the same panel with a subtle danger edge.
+   Set the accent token to transparent (or another tone) for
+   non-destructive messages. */
+.gamut-alert-dialog {
+  --gamut-alert-dialog-accent: var(--gamut-danger);
+
+  border-inline-start: 3px solid var(--gamut-alert-dialog-accent);
+}
+
+/* Sheet presets: the panel pulls to a viewport edge and slides in.
+   Absolutely-positioned panels ignore the root's padding, so they sit
+   flush at their edge. */
+.gamut-sheet--left {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: min(92vw, 24rem);
+  max-height: none;
+  border-radius: 0 var(--gamut-radius-lg) var(--gamut-radius-lg) 0;
+}
+
+.gamut-sheet--right {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: min(92vw, 24rem);
+  max-height: none;
+  border-radius: var(--gamut-radius-lg) 0 0 var(--gamut-radius-lg);
+}
+
+.gamut-sheet--bottom {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  width: auto;
+  max-height: 75vh;
+  border-radius: var(--gamut-radius-lg) var(--gamut-radius-lg) 0 0;
+}
+
+/* Enter animation. The dialog fades and settles upward; the overlay fades
+   in; sheets slide from their edge without fading (their rules come later
+   in the block, so they override the panel's opacity). */
+@starting-style {
+  .gamut-dialog__overlay {
+    opacity: 0;
+  }
+
+  .gamut-dialog__panel {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  .gamut-sheet--left {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+
+  .gamut-sheet--right {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+
+  .gamut-sheet--bottom {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+}

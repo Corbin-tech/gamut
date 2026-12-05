@@ -1,1 +1,54 @@
-/* gamut tooltip — component styles (owned file; see DESIGN.md grammar). */
+/* gamut tooltip — CSS-only hover/focus bubble (APG tooltip; Escape
+   dismissal is the caller's job — see the tooltip module docs).
+   Composition: span.gamut-tooltip > (trigger…) + span.gamut-tooltip__bubble. */
+
+.gamut-tooltip {
+  --gamut-tooltip-show-delay: 400ms;
+  /* Inverted bubble on semantic tokens: text/app flip with the theme, so
+     the primitive gray steps stay off-limits to components. */
+  --gamut-tooltip-bg: var(--gamut-text);
+  --gamut-tooltip-fg: var(--gamut-bg-app);
+
+  position: relative;
+  display: inline-flex;
+}
+
+.gamut-tooltip__bubble {
+  position: absolute;
+  z-index: var(--gamut-z-tooltip);
+  width: max-content;
+  max-width: 20rem;
+  padding: var(--gamut-space-3xs) var(--gamut-space-2xs);
+  background-color: var(--gamut-tooltip-bg);
+  color: var(--gamut-tooltip-fg);
+  font-size: var(--gamut-text-xs);
+  border-radius: var(--gamut-radius-sm);
+  box-shadow: var(--gamut-shadow-md);
+  user-select: none;
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    transform var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-tooltip--top .gamut-tooltip__bubble {
+  bottom: calc(100% + 2px);
+  left: 0;
+}
+
+.gamut-tooltip--bottom .gamut-tooltip__bubble {
+  top: calc(100% + 2px);
+  left: 0;
+  transform: translateY(-2px);
+}
+
+/* Reveal on hover or focus within the wrapper; the bubble keeps pointer
+   events, so the cursor can rest on it while it stays open (APG). */
+.gamut-tooltip:hover .gamut-tooltip__bubble,
+.gamut-tooltip:focus-within .gamut-tooltip__bubble {
+  opacity: 1;
+  transform: translateY(0);
+  /* Appear after a beat; hide immediately (base delay is zero). */
+  transition-delay: var(--gamut-tooltip-show-delay);
+}

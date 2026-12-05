@@ -1,1 +1,14 @@
-/* gamut kbd — component styles (owned file; see DESIGN.md grammar). */
+/* gamut kbd — inline keyboard-key chip. */
+
+.gamut-kbd {
+  display: inline-block;
+  padding: var(--gamut-space-3xs) var(--gamut-space-2xs);
+  font-family: var(--gamut-font-mono);
+  font-size: var(--gamut-text-xs);
+  line-height: 1;
+  color: var(--gamut-text);
+  background-color: var(--gamut-bg-subtle);
+  border: 1px solid var(--gamut-border-subtle);
+  border-radius: var(--gamut-radius-sm);
+  white-space: nowrap;
+}

@@ -1,1 +1,51 @@
-/* gamut progress — component styles (owned file; see DESIGN.md grammar). */
+/* gamut progress — determinate/indeterminate bar (see DESIGN.md grammar). */
+
+.gamut-progress {
+  --gamut-progress-track-height: 0.5rem;
+
+  width: 100%;
+  height: var(--gamut-progress-track-height);
+  background-color: var(--gamut-bg-element);
+  border-radius: var(--gamut-radius-full);
+  overflow: hidden;
+}
+
+.gamut-progress--sm {
+  --gamut-progress-track-height: 0.25rem;
+}
+
+.gamut-progress-fill {
+  height: 100%;
+  border-radius: var(--gamut-radius-full);
+  background-color: var(--gamut-primary);
+  /* The bar communicates change: value widths settle within the motion budget. */
+  transition:
+    width var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+/* Indeterminate: a transform-only translateX loop. The loop duration is a
+   literal, not a motion token — duration tokens collapse to 0.01ms under
+   prefers-reduced-motion, which would strobe an infinite animation; the
+   media query below stops it instead. translateX(250%) of a 40% fill moves
+   it fully off the right edge of the track. */
+.gamut-progress--indeterminate .gamut-progress-fill {
+  width: 40%;
+  animation: gamut-progress-indeterminate 1.2s var(--gamut-motion-easing-standard) infinite;
+}
+
+@keyframes gamut-progress-indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* Infinite animation: stopped outright under reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .gamut-progress--indeterminate .gamut-progress-fill {
+    animation: none;
+  }
+}

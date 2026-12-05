@@ -1,1 +1,36 @@
-/* gamut spinner — component styles (owned file; see DESIGN.md grammar). */
+/* gamut spinner — indeterminate arc, currentColor ring, rotate loop. */
+
+.gamut-spinner {
+  --gamut-spinner-size: 1.5rem;
+  --gamut-spinner-thickness: 2px;
+  --gamut-spinner-duration: 0.75s;
+  display: inline-block;
+  flex: none;
+  width: var(--gamut-spinner-size);
+  height: var(--gamut-spinner-size);
+  vertical-align: -0.125em;
+  border: var(--gamut-spinner-thickness) solid color-mix(in oklab, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: var(--gamut-radius-full);
+  animation: gamut-spinner-rotate var(--gamut-spinner-duration) linear infinite;
+}
+
+.gamut-spinner--sm {
+  --gamut-spinner-size: 1rem;
+}
+
+.gamut-spinner--lg {
+  --gamut-spinner-size: 2rem;
+}
+
+@keyframes gamut-spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gamut-spinner {
+    animation: none;
+  }
+}

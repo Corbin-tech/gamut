@@ -1,1 +1,33 @@
-/* gamut card — component styles (owned file; see DESIGN.md grammar). */
+/* gamut card — surface panel with header/content/footer sections. */
+
+.gamut-card {
+  --gamut-card-padding: var(--gamut-space-m);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background-color: var(--gamut-surface);
+  border: 1px solid var(--gamut-border-subtle);
+  border-radius: var(--gamut-radius-lg);
+  box-shadow: var(--gamut-shadow-sm);
+}
+
+.gamut-card-header,
+.gamut-card-content,
+.gamut-card-footer {
+  padding: var(--gamut-card-padding);
+}
+
+.gamut-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gamut-space-3xs);
+  border-bottom: 1px solid var(--gamut-border-subtle);
+}
+
+.gamut-card-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--gamut-space-2xs);
+  border-top: 1px solid var(--gamut-border-subtle);
+  margin-block-start: auto;
+}

@@ -1,1 +1,113 @@
-/* gamut radio — component styles (owned file; see DESIGN.md grammar). */
+/* gamut radio — native input[type=radio], appearance: none, CSS-only inner
+   dot. The visible circle IS the input; the dot hangs off a decorative
+   sibling span (`.gamut-radio__visual`) driven by `:checked`, because Firefox
+   generates no pseudo-elements on inputs and a data-URI dot could not follow
+   `--gamut-primary`. */
+
+.gamut-radio {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  --gamut-radio-box: 1.25rem;
+}
+
+.gamut-radio--sm {
+  --gamut-radio-box: 1rem;
+}
+
+.gamut-radio--lg {
+  --gamut-radio-box: 1.5rem;
+}
+
+.gamut-radio__input {
+  appearance: none;
+  flex: none;
+  width: var(--gamut-radio-box);
+  height: var(--gamut-radio-box);
+  background-color: transparent;
+  border: 1px solid var(--gamut-border);
+  border-radius: var(--gamut-radius-full);
+  cursor: pointer;
+  transition:
+    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    border-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-radio__input:hover {
+  border-color: var(--gamut-border-hover);
+}
+
+.gamut-radio__input:disabled {
+  opacity: var(--gamut-opacity-disabled);
+  pointer-events: none;
+}
+
+.gamut-radio__input:disabled + .gamut-radio__visual {
+  opacity: var(--gamut-opacity-disabled);
+}
+
+.gamut-radio__input:checked,
+.gamut-radio__input:checked:hover {
+  border-color: var(--gamut-primary);
+}
+
+.gamut-radio__visual {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.gamut-radio__visual::after {
+  content: "";
+  width: 45%;
+  aspect-ratio: 1;
+  border-radius: var(--gamut-radius-full);
+  background-color: var(--gamut-primary);
+  transform: scale(0);
+  transition:
+    transform var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-radio__input:checked + .gamut-radio__visual::after {
+  transform: scale(1);
+}
+
+.gamut-radio__input:checked:hover + .gamut-radio__visual::after {
+  background-color: var(--gamut-primary-hover);
+}
+
+/* radio.group: the APG radio pattern's native grouping — fieldset + legend. */
+.gamut-radio-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gamut-space-2xs);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.gamut-radio-group--inline {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.gamut-radio-group__legend {
+  padding: 0;
+  font-size: var(--gamut-text-sm);
+  font-weight: 500;
+  color: var(--gamut-text);
+}
+
+/* Convenience label wrapper from radio.labeled/1. */
+.gamut-radio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gamut-space-2xs);
+  cursor: pointer;
+}

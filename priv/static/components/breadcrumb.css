@@ -1,1 +1,41 @@
-/* gamut breadcrumb — component styles (owned file; see DESIGN.md grammar). */
+/* gamut breadcrumb — nav > ol > li trail, CSS "/" separators. */
+
+.gamut-breadcrumb {
+  --gamut-breadcrumb-separator-gap: var(--gamut-space-2xs);
+}
+
+.gamut-breadcrumb-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0;
+  list-style: none;
+}
+
+.gamut-breadcrumb-item {
+  display: flex;
+  align-items: center;
+}
+
+/* Separator on every item after the first: muted slash, no extra DOM. */
+.gamut-breadcrumb-item + .gamut-breadcrumb-item::before {
+  content: "/";
+  padding-inline: var(--gamut-breadcrumb-separator-gap);
+  color: var(--gamut-text-muted);
+}
+
+.gamut-breadcrumb-link {
+  color: var(--gamut-text-muted);
+  text-decoration: none;
+  transition:
+    color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-breadcrumb-link:hover {
+  color: var(--gamut-text);
+  text-decoration: underline;
+}
+
+.gamut-breadcrumb-current {
+  color: var(--gamut-text);
+}

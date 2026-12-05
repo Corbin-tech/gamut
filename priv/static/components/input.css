@@ -1,1 +1,44 @@
-/* gamut input — component styles (owned file; see DESIGN.md grammar). */
+/* gamut input — native text input, sm/md/lg. */
+
+.gamut-input {
+  --gamut-input-height: 2.5rem;
+  width: 100%;
+  height: var(--gamut-input-height);
+  padding-inline: var(--gamut-space-xs);
+  font-size: var(--gamut-text-sm);
+  color: var(--gamut-text);
+  background-color: var(--gamut-surface);
+  border: 1px solid var(--gamut-border);
+  border-radius: var(--gamut-radius-sm);
+  transition:
+    border-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-input::placeholder {
+  color: var(--gamut-text-muted);
+  opacity: 1;
+}
+
+.gamut-input:hover {
+  border-color: var(--gamut-border-hover);
+}
+
+.gamut-input[aria-invalid="true"] {
+  border-color: var(--gamut-danger);
+}
+
+.gamut-input:disabled,
+.gamut-input[aria-disabled="true"] {
+  opacity: var(--gamut-opacity-disabled);
+  pointer-events: none;
+}
+
+.gamut-input--sm {
+  --gamut-input-height: 2rem;
+  font-size: var(--gamut-text-xs);
+}
+
+.gamut-input--lg {
+  --gamut-input-height: 3rem;
+  font-size: var(--gamut-text-md);
+}

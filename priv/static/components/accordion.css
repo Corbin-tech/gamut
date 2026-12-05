@@ -1,1 +1,77 @@
-/* gamut accordion — component styles (owned file; see DESIGN.md grammar). */
+/* gamut accordion — APG accordion: heading > button + region panel.
+   Composition: .gamut-accordion > .gamut-accordion__item
+   > h{level}.gamut-accordion__heading > button.gamut-accordion__button,
+   then div.gamut-accordion__panel. */
+
+.gamut-accordion {
+  display: flex;
+  flex-direction: column;
+}
+
+.gamut-accordion--hairline {
+  border-top: 1px solid var(--gamut-border-subtle);
+}
+
+.gamut-accordion--hairline .gamut-accordion__item {
+  border-bottom: 1px solid var(--gamut-border-subtle);
+}
+
+.gamut-accordion--gap {
+  gap: var(--gamut-space-xs);
+}
+
+.gamut-accordion--gap .gamut-accordion__item {
+  border: 1px solid var(--gamut-border-subtle);
+  border-radius: var(--gamut-radius-sm);
+  background-color: var(--gamut-surface);
+}
+
+.gamut-accordion__heading {
+  font-size: var(--gamut-text-md);
+  font-weight: 600;
+}
+
+.gamut-accordion__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gamut-space-s);
+  width: 100%;
+  padding: var(--gamut-space-xs) var(--gamut-space-2xs);
+  color: var(--gamut-text);
+  cursor: pointer;
+  transition:
+    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-accordion__button:hover {
+  background-color: var(--gamut-bg-subtle);
+}
+
+.gamut-accordion--gap .gamut-accordion__button {
+  border-radius: calc(var(--gamut-radius-sm) - 1px);
+}
+
+.gamut-accordion__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gamut-space-3xs);
+}
+
+.gamut-accordion__chevron {
+  flex-shrink: 0;
+  transition:
+    transform var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-accordion__button[aria-expanded="true"] .gamut-accordion__chevron {
+  transform: rotate(180deg);
+}
+
+.gamut-accordion__panel {
+  padding: var(--gamut-space-2xs) var(--gamut-space-2xs) var(--gamut-space-s);
+}
+
+.gamut-accordion--gap .gamut-accordion__panel {
+  padding-inline: var(--gamut-space-s);
+}

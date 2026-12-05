@@ -1,1 +1,35 @@
-/* gamut avatar — component styles (owned file; see DESIGN.md grammar). */
+/* gamut avatar — circular image with initials fallback, sm/md/lg. */
+
+.gamut-avatar {
+  --gamut-avatar-size: 2.5rem;
+  --gamut-avatar-font-size: var(--gamut-text-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--gamut-avatar-size);
+  height: var(--gamut-avatar-size);
+  overflow: clip;
+  background-color: var(--gamut-bg-element);
+  color: var(--gamut-text-muted);
+  font-size: var(--gamut-avatar-font-size);
+  font-weight: 500;
+  line-height: 1;
+  border-radius: var(--gamut-radius-full);
+}
+
+.gamut-avatar--sm {
+  --gamut-avatar-size: 2rem;
+  --gamut-avatar-font-size: var(--gamut-text-xs);
+}
+
+.gamut-avatar--lg {
+  --gamut-avatar-size: 3rem;
+  --gamut-avatar-font-size: var(--gamut-text-md);
+}
+
+.gamut-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

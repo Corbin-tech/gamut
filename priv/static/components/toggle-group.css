@@ -1,1 +1,69 @@
-/* gamut toggle-group — component styles (owned file; see DESIGN.md grammar). */
+/* gamut toggle-group — a div[role=group] of native toggle buttons
+   (button[aria-pressed]). Pressed styling is CSS-only, keyed off the
+   aria-pressed attribute; sizes mirror the button control heights
+   (sm 2rem / md 2.5rem / lg 3rem). */
+
+.gamut-toggle-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gamut-space-2xs);
+}
+
+.gamut-toggle-group--stacked {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.gamut-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gamut-space-2xs);
+  height: 2.5rem;
+  padding-inline: var(--gamut-space-m);
+  font-size: var(--gamut-text-sm);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--gamut-text);
+  background-color: transparent;
+  border: 1px solid var(--gamut-border);
+  border-radius: var(--gamut-radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    border-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-toggle:hover {
+  background-color: var(--gamut-bg-subtle);
+  border-color: var(--gamut-border-hover);
+}
+
+.gamut-toggle:disabled {
+  opacity: var(--gamut-opacity-disabled);
+  pointer-events: none;
+}
+
+.gamut-toggle[aria-pressed="true"] {
+  background-color: var(--gamut-primary-subtle);
+  border-color: var(--gamut-primary);
+  color: var(--gamut-primary-text);
+}
+
+.gamut-toggle[aria-pressed="true"]:hover {
+  background-color: var(--gamut-primary-subtle-hover);
+  border-color: var(--gamut-primary);
+}
+
+.gamut-toggle--sm {
+  height: 2rem;
+  padding-inline: var(--gamut-space-s);
+  font-size: var(--gamut-text-xs);
+}
+
+.gamut-toggle--lg {
+  height: 3rem;
+  padding-inline: var(--gamut-space-l);
+  font-size: var(--gamut-text-md);
+}

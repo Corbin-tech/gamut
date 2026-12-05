@@ -1,1 +1,45 @@
-/* gamut textarea — component styles (owned file; see DESIGN.md grammar). */
+/* gamut textarea — native multiline input, sm/md/lg minimum heights. */
+
+.gamut-textarea {
+  --gamut-textarea-min-height: 2.5rem;
+  width: 100%;
+  min-height: var(--gamut-textarea-min-height);
+  padding: var(--gamut-space-2xs) var(--gamut-space-xs);
+  font-size: var(--gamut-text-sm);
+  color: var(--gamut-text);
+  background-color: var(--gamut-surface);
+  border: 1px solid var(--gamut-border);
+  border-radius: var(--gamut-radius-sm);
+  resize: vertical;
+  transition:
+    border-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-textarea::placeholder {
+  color: var(--gamut-text-muted);
+  opacity: 1;
+}
+
+.gamut-textarea:hover {
+  border-color: var(--gamut-border-hover);
+}
+
+.gamut-textarea[aria-invalid="true"] {
+  border-color: var(--gamut-danger);
+}
+
+.gamut-textarea:disabled,
+.gamut-textarea[aria-disabled="true"] {
+  opacity: var(--gamut-opacity-disabled);
+  pointer-events: none;
+}
+
+.gamut-textarea--sm {
+  --gamut-textarea-min-height: 2rem;
+  font-size: var(--gamut-text-xs);
+}
+
+.gamut-textarea--lg {
+  --gamut-textarea-min-height: 3rem;
+  font-size: var(--gamut-text-md);
+}

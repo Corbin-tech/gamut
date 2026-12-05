@@ -21,8 +21,9 @@ pub fn merge(
   let kept =
     list.filter(defaults, fn(attr) {
       case attr {
-        Attribute(name: name, ..) ->
-          name == "class" || !list.contains(user_names, name)
+        // Library classes are carried by the merged class attribute below.
+        Attribute(name: "class", ..) -> False
+        Attribute(name: name, ..) -> !list.contains(user_names, name)
         _ -> True
       }
     })

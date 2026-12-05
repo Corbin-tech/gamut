@@ -1,1 +1,90 @@
-/* gamut switch — component styles (owned file; see DESIGN.md grammar). */
+/* gamut switch — native input[type=checkbox][role=switch], appearance: none,
+   CSS-only knob. The visible track IS the input; the knob is a decorative
+   sibling span (`.gamut-switch__visual`) sliding via transform, driven by
+   `:checked`. Knob inset is (track height − knob) / 2 on both axes, so knob
+   travel is simply track width − track height. */
+
+.gamut-switch {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  --gamut-switch-track-width: 2.5rem;
+  --gamut-switch-track-height: 1.5rem;
+  --gamut-switch-knob: 1.125rem;
+}
+
+.gamut-switch--sm {
+  --gamut-switch-track-width: 2rem;
+  --gamut-switch-track-height: 1.25rem;
+  --gamut-switch-knob: 0.875rem;
+}
+
+.gamut-switch--lg {
+  --gamut-switch-track-width: 3rem;
+  --gamut-switch-track-height: 2rem;
+  --gamut-switch-knob: 1.5rem;
+}
+
+.gamut-switch__input {
+  appearance: none;
+  flex: none;
+  width: var(--gamut-switch-track-width);
+  height: var(--gamut-switch-track-height);
+  background-color: var(--gamut-bg-element);
+  border: none;
+  border-radius: var(--gamut-radius-full);
+  cursor: pointer;
+  transition:
+    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-switch__input:hover {
+  background-color: var(--gamut-bg-element-hover);
+}
+
+.gamut-switch__input:disabled {
+  opacity: var(--gamut-opacity-disabled);
+  pointer-events: none;
+}
+
+.gamut-switch__input:disabled + .gamut-switch__visual {
+  opacity: var(--gamut-opacity-disabled);
+}
+
+.gamut-switch__input:checked,
+.gamut-switch__input:checked:hover {
+  background-color: var(--gamut-primary);
+}
+
+.gamut-switch__input:checked:hover {
+  background-color: var(--gamut-primary-hover);
+}
+
+.gamut-switch__visual {
+  position: absolute;
+  top: calc((var(--gamut-switch-track-height) - var(--gamut-switch-knob)) / 2);
+  left: calc((var(--gamut-switch-track-height) - var(--gamut-switch-knob)) / 2);
+  width: var(--gamut-switch-knob);
+  height: var(--gamut-switch-knob);
+  background-color: var(--gamut-surface);
+  border-radius: var(--gamut-radius-full);
+  pointer-events: none;
+  transform: translateX(0);
+  transition:
+    transform var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-switch__input:checked + .gamut-switch__visual {
+  transform: translateX(
+    calc(var(--gamut-switch-track-width) - var(--gamut-switch-track-height))
+  );
+}
+
+/* Convenience label wrapper from switch.labeled/1. Per the APG switch
+   pattern the label must stay stable across state changes. */
+.gamut-switch-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gamut-space-2xs);
+  cursor: pointer;
+}

@@ -1,1 +1,90 @@
-/* gamut checkbox — component styles (owned file; see DESIGN.md grammar). */
+/* gamut checkbox — native input[type=checkbox], appearance: none, CSS-only
+   tick. The visible box IS the input; the tick hangs off a decorative
+   sibling span (`.gamut-checkbox__visual`) driven by `:checked`, because
+   Firefox generates no pseudo-elements on inputs and a data-URI tick could
+   not follow `--gamut-primary-fg`. */
+
+.gamut-checkbox {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  --gamut-checkbox-box: 1.25rem;
+}
+
+.gamut-checkbox--sm {
+  --gamut-checkbox-box: 1rem;
+}
+
+.gamut-checkbox--lg {
+  --gamut-checkbox-box: 1.5rem;
+}
+
+.gamut-checkbox__input {
+  appearance: none;
+  flex: none;
+  width: var(--gamut-checkbox-box);
+  height: var(--gamut-checkbox-box);
+  background-color: transparent;
+  border: 1px solid var(--gamut-border);
+  border-radius: var(--gamut-radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    border-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-checkbox__input:hover {
+  border-color: var(--gamut-border-hover);
+}
+
+.gamut-checkbox__input:disabled {
+  opacity: var(--gamut-opacity-disabled);
+  pointer-events: none;
+}
+
+.gamut-checkbox__input:disabled + .gamut-checkbox__visual {
+  opacity: var(--gamut-opacity-disabled);
+}
+
+.gamut-checkbox__input:checked,
+.gamut-checkbox__input:checked:hover {
+  background-color: var(--gamut-primary);
+  border-color: var(--gamut-primary);
+}
+
+.gamut-checkbox__input:checked:hover {
+  background-color: var(--gamut-primary-hover);
+  border-color: var(--gamut-primary-hover);
+}
+
+.gamut-checkbox__visual {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.gamut-checkbox__visual::after {
+  content: "";
+  width: 25%;
+  height: 50%;
+  border: solid var(--gamut-primary-fg);
+  border-width: 0 0.125rem 0.125rem 0;
+  transform: rotate(45deg) scale(0);
+  transition:
+    transform var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-checkbox__input:checked + .gamut-checkbox__visual::after {
+  transform: rotate(45deg) scale(1);
+}
+
+/* Convenience label wrapper from checkbox.labeled/1: implicit association,
+   pointer target spanning control + text. */
+.gamut-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gamut-space-2xs);
+  cursor: pointer;
+}

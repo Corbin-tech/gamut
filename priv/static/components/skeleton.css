@@ -1,1 +1,44 @@
-/* gamut skeleton — component styles (owned file; see DESIGN.md grammar). */
+/* gamut skeleton — line/circle/rect placeholders with an opacity pulse. */
+
+.gamut-skeleton {
+  --gamut-skeleton-pulse-duration: 1.5s;
+  --gamut-skeleton-pulse-min-opacity: 0.55;
+  flex: none;
+  background-color: var(--gamut-bg-element);
+  animation: gamut-skeleton-pulse var(--gamut-skeleton-pulse-duration) ease-in-out infinite;
+}
+
+.gamut-skeleton--line {
+  width: 100%;
+  height: 0.75rem;
+  border-radius: var(--gamut-radius-sm);
+}
+
+.gamut-skeleton--circle {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--gamut-radius-full);
+}
+
+.gamut-skeleton--rect {
+  width: 6rem;
+  height: 4rem;
+  border-radius: var(--gamut-radius-md);
+}
+
+@keyframes gamut-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: var(--gamut-skeleton-pulse-min-opacity);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gamut-skeleton {
+    animation: none;
+  }
+}

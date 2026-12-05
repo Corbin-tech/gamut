@@ -1,1 +1,23 @@
-/* gamut field — component styles (owned file; see DESIGN.md grammar). */
+/* gamut field — label + control + help + error wiring. */
+
+.gamut-field {
+  --gamut-field-gap: var(--gamut-space-2xs);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gamut-field-gap);
+}
+
+.gamut-field__label {
+  font-size: var(--gamut-text-sm);
+  font-weight: 500;
+}
+
+.gamut-field__help {
+  font-size: var(--gamut-text-xs);
+  color: var(--gamut-text-muted);
+}
+
+.gamut-field__error {
+  font-size: var(--gamut-text-xs);
+  color: var(--gamut-danger-text);
+}

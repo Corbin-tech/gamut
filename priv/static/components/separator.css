@@ -1,1 +1,17 @@
-/* gamut separator — component styles (owned file; see DESIGN.md grammar). */
+/* gamut separator — horizontal rule / vertical divider, 1px hairline. */
+
+.gamut-separator {
+  --gamut-separator-thickness: 1px;
+  --gamut-separator-color: var(--gamut-border-subtle);
+  flex: none;
+  border: none;
+  border-top: var(--gamut-separator-thickness) solid var(--gamut-separator-color);
+}
+
+.gamut-separator--vertical {
+  width: var(--gamut-separator-thickness);
+  height: 100%;
+  align-self: stretch;
+  border: none;
+  border-left: var(--gamut-separator-thickness) solid var(--gamut-separator-color);
+}

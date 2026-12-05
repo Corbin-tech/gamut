@@ -1,1 +1,47 @@
-/* gamut alert — component styles (owned file; see DESIGN.md grammar). */
+/* gamut alert — neutral + five tone callouts (see DESIGN.md grammar). */
+
+.gamut-alert {
+  --gamut-alert-padding: var(--gamut-space-m);
+  --gamut-alert-gap: var(--gamut-space-2xs);
+  --gamut-alert-radius: var(--gamut-radius-md);
+  --gamut-alert-border-color: var(--gamut-border-subtle);
+
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gamut-alert-gap);
+  padding: var(--gamut-alert-padding);
+  border: 1px solid var(--gamut-alert-border-color);
+  border-radius: var(--gamut-alert-radius);
+  background-color: var(--gamut-bg-subtle);
+  color: var(--gamut-text);
+}
+
+.gamut-alert--primary {
+  --gamut-alert-border-color: var(--gamut-primary);
+  background-color: var(--gamut-primary-subtle);
+  color: var(--gamut-primary-text);
+}
+
+.gamut-alert--success {
+  --gamut-alert-border-color: var(--gamut-success);
+  background-color: var(--gamut-success-subtle);
+  color: var(--gamut-success-text);
+}
+
+.gamut-alert--warning {
+  --gamut-alert-border-color: var(--gamut-warning);
+  background-color: var(--gamut-warning-subtle);
+  color: var(--gamut-warning-text);
+}
+
+.gamut-alert--danger {
+  --gamut-alert-border-color: var(--gamut-danger);
+  background-color: var(--gamut-danger-subtle);
+  color: var(--gamut-danger-text);
+}
+
+.gamut-alert--info {
+  --gamut-alert-border-color: var(--gamut-info);
+  background-color: var(--gamut-info-subtle);
+  color: var(--gamut-info-text);
+}

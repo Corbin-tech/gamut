@@ -1,1 +1,57 @@
-/* gamut tabs — component styles (owned file; see DESIGN.md grammar). */
+/* gamut tabs — APG tabs: underline strip, roving focus, hidden panels.
+   Composition: .gamut-tabs__list > .gamut-tabs__tab, panels as siblings. */
+
+.gamut-tabs__list {
+  --gamut-tabs-underline-width: 2px;
+
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--gamut-border-subtle);
+}
+
+.gamut-tabs__list--vertical {
+  flex-direction: column;
+  align-items: stretch;
+  border-bottom: none;
+  border-inline-start: 1px solid var(--gamut-border-subtle);
+}
+
+.gamut-tabs__tab {
+  padding: var(--gamut-space-2xs) var(--gamut-space-s);
+  font-size: var(--gamut-text-sm);
+  font-weight: 500;
+  color: var(--gamut-text-muted);
+  /* The underline overlays the strip's hairline: same line, no layout shift. */
+  border-bottom: var(--gamut-tabs-underline-width) solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+  transition:
+    color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    border-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-tabs__tab:hover {
+  color: var(--gamut-text);
+}
+
+.gamut-tabs__tab[aria-selected="true"] {
+  color: var(--gamut-text);
+  border-bottom-color: var(--gamut-primary);
+}
+
+.gamut-tabs__list--vertical .gamut-tabs__tab {
+  justify-content: flex-start;
+  text-align: start;
+  border-bottom: none;
+  margin-bottom: 0;
+  border-inline-start: var(--gamut-tabs-underline-width) solid transparent;
+  margin-inline-start: -1px;
+}
+
+.gamut-tabs__list--vertical .gamut-tabs__tab[aria-selected="true"] {
+  border-inline-start-color: var(--gamut-primary);
+}
+
+.gamut-tabs__panel {
+  padding-block: var(--gamut-space-s);
+}

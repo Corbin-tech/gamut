@@ -1,1 +1,72 @@
-/* gamut collapsible — component styles (owned file; see DESIGN.md grammar). */
+/* gamut collapsible — APG disclosure with the grid-rows height animation.
+   Composition: div.gamut-collapsible[data-open] > button.gamut-collapsible__button
+   + div.gamut-collapsible__panel (grid, 0fr -> 1fr)
+   > div.gamut-collapsible__inner (clips + hides closed content). */
+
+.gamut-collapsible__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gamut-space-s);
+  width: 100%;
+  padding: var(--gamut-space-2xs) var(--gamut-space-3xs);
+  font-size: var(--gamut-text-sm);
+  font-weight: 500;
+  color: var(--gamut-text);
+  cursor: pointer;
+  border-radius: var(--gamut-radius-sm);
+  transition:
+    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-collapsible__button:hover {
+  background-color: var(--gamut-bg-subtle);
+}
+
+.gamut-collapsible__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gamut-space-3xs);
+  text-align: start;
+}
+
+.gamut-collapsible__marker {
+  flex-shrink: 0;
+  transition:
+    transform var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-collapsible[data-open="true"] .gamut-collapsible__marker--chevron {
+  transform: rotate(180deg);
+}
+
+.gamut-collapsible[data-open="true"] .gamut-collapsible__marker--plus {
+  transform: rotate(45deg);
+}
+
+/* Height animation without JS: the single row goes 0fr (closed) -> 1fr (open). */
+.gamut-collapsible__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition:
+    grid-template-rows var(--gamut-motion-duration-moderate) var(--gamut-motion-easing-standard);
+}
+
+.gamut-collapsible[data-open="true"] .gamut-collapsible__panel {
+  grid-template-rows: 1fr;
+}
+
+.gamut-collapsible__inner {
+  min-height: 0;
+  overflow: hidden;
+  /* Closed content is out of the tab order and the accessibility tree.
+     visibility interpolates discretely: flips to visible immediately on
+     open, and only after the collapse finishes on close. */
+  visibility: hidden;
+  transition:
+    visibility var(--gamut-motion-duration-moderate) var(--gamut-motion-easing-standard);
+}
+
+.gamut-collapsible[data-open="true"] .gamut-collapsible__inner {
+  visibility: visible;
+}

@@ -1,1 +1,84 @@
-/* gamut badge — component styles (owned file; see DESIGN.md grammar). */
+/* gamut badge — solid/subtle × neutral/primary/success/warning/danger/info × sm/md. */
+
+.gamut-badge {
+  --gamut-badge-height: 1.5rem;
+  --gamut-badge-padding-inline: var(--gamut-space-2xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gamut-space-3xs);
+  height: var(--gamut-badge-height);
+  padding-inline: var(--gamut-badge-padding-inline);
+  font-size: var(--gamut-text-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  border-radius: var(--gamut-radius-full);
+}
+
+.gamut-badge--sm {
+  --gamut-badge-height: 1.25rem;
+  --gamut-badge-padding-inline: var(--gamut-space-3xs);
+}
+
+/* ——— solid: filled tone surface, tone foreground ——— */
+.gamut-badge--solid.gamut-badge--neutral {
+  background-color: var(--gamut-bg-element);
+  color: var(--gamut-text);
+}
+
+.gamut-badge--solid.gamut-badge--primary {
+  background-color: var(--gamut-primary);
+  color: var(--gamut-primary-fg);
+}
+
+.gamut-badge--solid.gamut-badge--success {
+  background-color: var(--gamut-success);
+  color: var(--gamut-success-fg);
+}
+
+.gamut-badge--solid.gamut-badge--warning {
+  background-color: var(--gamut-warning);
+  color: var(--gamut-warning-fg);
+}
+
+.gamut-badge--solid.gamut-badge--danger {
+  background-color: var(--gamut-danger);
+  color: var(--gamut-danger-fg);
+}
+
+.gamut-badge--solid.gamut-badge--info {
+  background-color: var(--gamut-info);
+  color: var(--gamut-info-fg);
+}
+
+/* ——— subtle: tinted surface, tone text ——— */
+.gamut-badge--subtle.gamut-badge--neutral {
+  background-color: var(--gamut-bg-subtle);
+  color: var(--gamut-text-muted);
+}
+
+.gamut-badge--subtle.gamut-badge--primary {
+  background-color: var(--gamut-primary-subtle);
+  color: var(--gamut-primary-text);
+}
+
+.gamut-badge--subtle.gamut-badge--success {
+  background-color: var(--gamut-success-subtle);
+  color: var(--gamut-success-text);
+}
+
+.gamut-badge--subtle.gamut-badge--warning {
+  background-color: var(--gamut-warning-subtle);
+  color: var(--gamut-warning-text);
+}
+
+.gamut-badge--subtle.gamut-badge--danger {
+  background-color: var(--gamut-danger-subtle);
+  color: var(--gamut-danger-text);
+}
+
+.gamut-badge--subtle.gamut-badge--info {
+  background-color: var(--gamut-info-subtle);
+  color: var(--gamut-info-text);
+}

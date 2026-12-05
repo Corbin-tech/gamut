@@ -1,7 +1,8 @@
 //// Theme mode and brand preset helpers.
 ////
-//// Set these on `<html>`. Omitting the attribute entirely follows the OS
-//// preference (`prefers-color-scheme`).
+//// Apply these to `<html>` for app-wide theming, or to any wrapper element
+//// to theme a subtree (the stylesheet re-declares every scope so both work).
+//// Omitting the attribute entirely follows the OS preference.
 
 import lustre/attribute.{type Attribute}
 

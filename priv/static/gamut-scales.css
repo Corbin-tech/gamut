@@ -81,6 +81,87 @@
     --gamut-info-12: oklch(0.280 0.100 250);
 }
 
+/* Light: forced via data-theme="light" (any scope — supports wrapper theming). */
+[data-theme="light"] {
+    --gamut-gray-1: oklch(0.985 0.002 264);
+    --gamut-gray-2: oklch(0.970 0.004 264);
+    --gamut-gray-3: oklch(0.940 0.006 264);
+    --gamut-gray-4: oklch(0.910 0.008 264);
+    --gamut-gray-5: oklch(0.885 0.010 264);
+    --gamut-gray-6: oklch(0.830 0.010 264);
+    --gamut-gray-7: oklch(0.760 0.010 264);
+    --gamut-gray-8: oklch(0.685 0.012 264);
+    --gamut-gray-9: oklch(0.550 0.014 264);
+    --gamut-gray-10: oklch(0.490 0.012 264);
+    --gamut-gray-11: oklch(0.430 0.010 264);
+    --gamut-gray-12: oklch(0.280 0.008 264);
+
+    --gamut-accent-1: oklch(0.985 0.004 285);
+    --gamut-accent-2: oklch(0.970 0.008 285);
+    --gamut-accent-3: oklch(0.940 0.014 285);
+    --gamut-accent-4: oklch(0.910 0.020 285);
+    --gamut-accent-5: oklch(0.885 0.026 285);
+    --gamut-accent-6: oklch(0.830 0.028 285);
+    --gamut-accent-7: oklch(0.760 0.032 285);
+    --gamut-accent-8: oklch(0.685 0.040 285);
+    --gamut-accent-9: oklch(0.550 0.185 285);
+    --gamut-accent-10: oklch(0.490 0.170 285);
+    --gamut-accent-11: oklch(0.430 0.150 285);
+    --gamut-accent-12: oklch(0.280 0.110 285);
+
+    --gamut-success-1: oklch(0.985 0.004 150);
+    --gamut-success-2: oklch(0.970 0.008 150);
+    --gamut-success-3: oklch(0.940 0.014 150);
+    --gamut-success-4: oklch(0.910 0.020 150);
+    --gamut-success-5: oklch(0.885 0.026 150);
+    --gamut-success-6: oklch(0.830 0.028 150);
+    --gamut-success-7: oklch(0.760 0.032 150);
+    --gamut-success-8: oklch(0.685 0.040 150);
+    --gamut-success-9: oklch(0.550 0.170 150);
+    --gamut-success-10: oklch(0.490 0.155 150);
+    --gamut-success-11: oklch(0.430 0.135 150);
+    --gamut-success-12: oklch(0.280 0.100 150);
+
+    --gamut-warning-1: oklch(0.985 0.004 75);
+    --gamut-warning-2: oklch(0.970 0.008 75);
+    --gamut-warning-3: oklch(0.940 0.014 75);
+    --gamut-warning-4: oklch(0.910 0.020 75);
+    --gamut-warning-5: oklch(0.885 0.026 75);
+    --gamut-warning-6: oklch(0.830 0.028 75);
+    --gamut-warning-7: oklch(0.760 0.032 75);
+    --gamut-warning-8: oklch(0.685 0.040 75);
+    --gamut-warning-9: oklch(0.550 0.150 75);
+    --gamut-warning-10: oklch(0.490 0.140 75);
+    --gamut-warning-11: oklch(0.430 0.120 75);
+    --gamut-warning-12: oklch(0.280 0.090 75);
+
+    --gamut-danger-1: oklch(0.985 0.004 25);
+    --gamut-danger-2: oklch(0.970 0.008 25);
+    --gamut-danger-3: oklch(0.940 0.014 25);
+    --gamut-danger-4: oklch(0.910 0.020 25);
+    --gamut-danger-5: oklch(0.885 0.026 25);
+    --gamut-danger-6: oklch(0.830 0.028 25);
+    --gamut-danger-7: oklch(0.760 0.032 25);
+    --gamut-danger-8: oklch(0.685 0.040 25);
+    --gamut-danger-9: oklch(0.550 0.190 25);
+    --gamut-danger-10: oklch(0.490 0.175 25);
+    --gamut-danger-11: oklch(0.430 0.155 25);
+    --gamut-danger-12: oklch(0.280 0.115 25);
+
+    --gamut-info-1: oklch(0.985 0.004 250);
+    --gamut-info-2: oklch(0.970 0.008 250);
+    --gamut-info-3: oklch(0.940 0.014 250);
+    --gamut-info-4: oklch(0.910 0.020 250);
+    --gamut-info-5: oklch(0.885 0.026 250);
+    --gamut-info-6: oklch(0.830 0.028 250);
+    --gamut-info-7: oklch(0.760 0.032 250);
+    --gamut-info-8: oklch(0.685 0.040 250);
+    --gamut-info-9: oklch(0.550 0.170 250);
+    --gamut-info-10: oklch(0.490 0.155 250);
+    --gamut-info-11: oklch(0.430 0.135 250);
+    --gamut-info-12: oklch(0.280 0.100 250);
+}
+
 /* Dark-mode primitive scales: automatic (OS preference) unless data-theme="light". */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -164,7 +245,7 @@
   }
 }
 
-/* Dark-mode primitive scales: forced via data-theme="dark". */
+/* Dark-mode primitive scales: forced via data-theme="dark" (any scope). */
 [data-theme="dark"] {
     --gamut-gray-1: oklch(0.160 0.004 264);
     --gamut-gray-2: oklch(0.190 0.006 264);

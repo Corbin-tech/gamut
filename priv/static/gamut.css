@@ -176,6 +176,14 @@
     }
   }
 
+  /* Light: re-declared at any scope so wrapper-level theming works. */
+  [data-theme="light"] {
+    color-scheme: light;
+    --gamut-surface: #fff;
+    --gamut-shadow-strength: 12%;
+    --gamut-overlay: color-mix(in oklab, oklch(0.25 0 0) 45%, transparent);
+  }
+
   /* Dark semantic overrides (primitive scales swap via gamut-scales.css). */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -190,10 +198,6 @@
     --gamut-surface: var(--gamut-gray-2);
     --gamut-shadow-strength: 40%;
     --gamut-overlay: color-mix(in oklab, oklch(0 0 0) 65%, transparent);
-  }
-
-  [data-theme="light"] {
-    color-scheme: light;
   }
 }
 

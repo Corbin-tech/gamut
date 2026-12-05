@@ -1,6 +1,6 @@
 # gamut design
 
-The enforceable rules behind the library. CI gates (planned) mark every rule that becomes a test.
+The enforceable rules behind the library. `tools/check-design.mjs` enforces the rules marked **CI** (`node tools/check-design.mjs`, wired into the GitHub Actions workflow).
 
 ## The locked token contract
 
@@ -57,7 +57,7 @@ CSS-first: transitions, `@starting-style`, and keyframes, all reading `--gamut-m
 - WAI-ARIA APG keyboard contracts are the *only* behavior; per-component axe + keyboard-contract tests. (**CI**)
 - Focus ring: 2px `outline` (survives forced-colors; shadows do not), ≥3:1 against every surface it can appear on.
 - Pointer targets ≥ 24×24. No color-only state. Live regions exist in the DOM before announcements.
-- The default face is pending: until the self-hosted grotesque ships, `--gamut-font-ui` resolves to the system stack (token already points at it).
+- The default face is **Instrument Sans** — a self-hosted characterful variable grotesque (SIL OFL 1.1, license in `priv/static/fonts/OFL.txt`), subset to latin + latin-ext, loaded by `fonts.css` from the entry stylesheet.
 
 ## Icon grammar (v0.1: ~100 stroke masters)
 

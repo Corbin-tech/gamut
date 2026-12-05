@@ -125,6 +125,7 @@ for (const category of categories) {
     if (paths.length === 0) errors.push(`${category}/${name}: no path data`);
 
     iconCount++;
+    catalog.push([category, name, fnName(name)]);
     const call = paths.length === 1
       ? `  icon.icon(attrs, [icon.glyph("${paths[0]}")])`
       : `  icon.icon(\n    attrs,\n    [\n${paths.map((p) => `      icon.glyph("${p}"),`).join("\n")}\n    ],\n  )`;
@@ -134,7 +135,6 @@ for (const category of categories) {
     for (const alias of ALIASES[name] ?? []) {
       if (!KEBAB.test(alias)) errors.push(`${category}/${name}: alias '${alias}' is not kebab-case`);
       iconCount++;
-      catalog.push([category, name, fnName(name)]);
       fns.push(
         `/// Alias of \`${name}\`.\npub fn ${fnName(alias)}(attrs: List(Attribute(msg))) -> Element(msg) {\n  ${fnName(name)}(attrs)\n}\n`,
       );

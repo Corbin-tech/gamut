@@ -11,8 +11,8 @@
     --gamut-accent-6: oklch(0.830 0.028 195);
     --gamut-accent-7: oklch(0.760 0.032 195);
     --gamut-accent-8: oklch(0.685 0.040 195);
-    --gamut-accent-9: oklch(0.550 0.185 195);
-    --gamut-accent-10: oklch(0.490 0.170 195);
+    --gamut-accent-9: oklch(0.500 0.185 195);
+    --gamut-accent-10: oklch(0.440 0.170 195);
     --gamut-accent-11: oklch(0.430 0.150 195);
     --gamut-accent-12: oklch(0.280 0.110 195);
 }
@@ -29,8 +29,8 @@
     --gamut-accent-6: oklch(0.440 0.038 195);
     --gamut-accent-7: oklch(0.500 0.044 195);
     --gamut-accent-8: oklch(0.560 0.050 195);
-    --gamut-accent-9: oklch(0.580 0.160 195);
-    --gamut-accent-10: oklch(0.640 0.150 195);
+    --gamut-accent-9: oklch(0.520 0.160 195);
+    --gamut-accent-10: oklch(0.460 0.150 195);
     --gamut-accent-11: oklch(0.830 0.120 195);
     --gamut-accent-12: oklch(0.930 0.060 195);
   }
@@ -46,8 +46,8 @@
     --gamut-accent-6: oklch(0.440 0.038 195);
     --gamut-accent-7: oklch(0.500 0.044 195);
     --gamut-accent-8: oklch(0.560 0.050 195);
-    --gamut-accent-9: oklch(0.580 0.160 195);
-    --gamut-accent-10: oklch(0.640 0.150 195);
+    --gamut-accent-9: oklch(0.520 0.160 195);
+    --gamut-accent-10: oklch(0.460 0.150 195);
     --gamut-accent-11: oklch(0.830 0.120 195);
     --gamut-accent-12: oklch(0.930 0.060 195);
 }

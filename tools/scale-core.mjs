@@ -10,12 +10,16 @@
 // tools/check-design.mjs verifies the result end to end.
 
 export const LIGHT_L = [
-  0.985, 0.970, 0.940, 0.910, 0.885, 0.830, 0.760, 0.685, 0.550, 0.490,
+  0.985, 0.970, 0.940, 0.910, 0.885, 0.830, 0.760, 0.685, 0.500, 0.440,
   0.430, 0.280,
 ];
 
+// Dark solids are darker than you might expect: every hue must hold a
+// white foreground at 4.5:1, and greens/teals/ambers run bright at equal
+// lightness. Hover in dark mode darkens (step 10 < step 9) so white
+// contrast improves on hover, mirroring light mode.
 export const DARK_L = [
-  0.160, 0.190, 0.230, 0.300, 0.370, 0.440, 0.500, 0.560, 0.580, 0.640,
+  0.160, 0.190, 0.230, 0.300, 0.370, 0.440, 0.500, 0.560, 0.520, 0.460,
   0.830, 0.930,
 ];
 

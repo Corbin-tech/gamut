@@ -1,0 +1,510 @@
+/* gamut showcase — page chrome only. Components come from gamut.css; this
+ * file arranges the page and rides the same semantic tokens.
+ *
+ * ── Workaround for a gamut v0.1 bug (see README "Library notes") ──────────
+ * gamut's semantic tokens (--gamut-text, --gamut-bg-app, --gamut-border*,
+ * --gamut-primary*, every --gamut-{tone}* group, --gamut-ring-color) are
+ * declared only on :root as var() chains into the primitive scales. Custom
+ * properties substitute their var() references on the element where they are
+ * DECLARED, so a wrapper carrying data-theme / data-brand re-declares the
+ * primitives at its own scope (gamut-scales.css and the brand presets do
+ * target any element) but the semantic layer keeps its :root-resolved values
+ * — wrapper-level theming silently stops at the second tier.
+ *
+ * This block re-declares the same chains at every data-theme / data-brand
+ * scope so they re-resolve against the scoped primitives. It is unlayered
+ * author CSS, which beats every gamut layer by cascade design (the
+ * documented escape hatch), and it changes nothing when the scope matches
+ * the page mode: the values are identical, just resolved at the right scope.
+ */
+[data-theme="light"],
+[data-theme="dark"],
+[data-brand] {
+  --gamut-bg-app: var(--gamut-gray-1);
+  --gamut-bg-subtle: var(--gamut-gray-2);
+  --gamut-text: var(--gamut-gray-12);
+  --gamut-text-muted: var(--gamut-gray-11);
+
+  --gamut-bg-element: var(--gamut-gray-3);
+  --gamut-bg-element-hover: var(--gamut-gray-4);
+  --gamut-bg-element-active: var(--gamut-gray-5);
+
+  --gamut-border-subtle: var(--gamut-gray-6);
+  --gamut-border: var(--gamut-gray-7);
+  --gamut-border-hover: var(--gamut-gray-8);
+
+  --gamut-primary: var(--gamut-accent-9);
+  --gamut-primary-hover: var(--gamut-accent-10);
+  --gamut-primary-active: color-mix(in oklch, var(--gamut-primary) 88%, black);
+  --gamut-primary-subtle: var(--gamut-accent-3);
+  --gamut-primary-subtle-hover: var(--gamut-accent-4);
+  --gamut-primary-text: var(--gamut-accent-11);
+
+  --gamut-success: var(--gamut-success-9);
+  --gamut-success-hover: var(--gamut-success-10);
+  --gamut-success-subtle: var(--gamut-success-3);
+  --gamut-success-subtle-hover: var(--gamut-success-4);
+  --gamut-success-text: var(--gamut-success-11);
+
+  --gamut-warning: var(--gamut-warning-9);
+  --gamut-warning-hover: var(--gamut-warning-10);
+  --gamut-warning-subtle: var(--gamut-warning-3);
+  --gamut-warning-subtle-hover: var(--gamut-warning-4);
+  --gamut-warning-text: var(--gamut-warning-11);
+
+  --gamut-danger: var(--gamut-danger-9);
+  --gamut-danger-hover: var(--gamut-danger-10);
+  --gamut-danger-subtle: var(--gamut-danger-3);
+  --gamut-danger-subtle-hover: var(--gamut-danger-4);
+  --gamut-danger-text: var(--gamut-danger-11);
+
+  --gamut-info: var(--gamut-info-9);
+  --gamut-info-hover: var(--gamut-info-10);
+  --gamut-info-subtle: var(--gamut-info-3);
+  --gamut-info-subtle-hover: var(--gamut-info-4);
+  --gamut-info-text: var(--gamut-info-11);
+
+  --gamut-ring-color: var(--gamut-accent-8);
+}
+/* ── end workaround ─────────────────────────────────────────────────────── */
+
+/* Full-viewport mount point (the generated index.html ships <div id="app">). */
+#app {
+  min-height: 100vh;
+}
+
+/* The themed full-page wrapper: theme.mode/brand land their data attributes
+ * here, so the wrapper paints the themed app background itself. */
+.showcase {
+  min-height: 100vh;
+  background: var(--gamut-bg-app);
+  color: var(--gamut-text);
+}
+
+/* ——— sticky header ——— */
+
+.showcase-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gamut-space-2xs) var(--gamut-space-s);
+  padding: var(--gamut-space-2xs) var(--gamut-space-m);
+  background: var(--gamut-surface);
+  border-bottom: 1px solid var(--gamut-border-subtle);
+}
+
+.showcase-brandmark {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gamut-space-2xs);
+}
+
+.showcase-title {
+  font-size: var(--gamut-text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.showcase-subtitle {
+  font-size: var(--gamut-text-sm);
+  color: var(--gamut-text-muted);
+}
+
+.showcase-header-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gamut-space-s);
+  margin-inline-start: auto;
+}
+
+.showcase-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gamut-space-3xs);
+  flex-basis: 100%;
+}
+
+.showcase-nav a {
+  padding: var(--gamut-space-3xs) var(--gamut-space-2xs);
+  font-size: var(--gamut-text-sm);
+  color: var(--gamut-text-muted);
+  text-decoration: none;
+  border-radius: var(--gamut-radius-sm);
+  transition: color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.showcase-nav a:hover {
+  color: var(--gamut-text);
+  background: var(--gamut-bg-subtle);
+}
+
+/* ——— page ——— */
+
+.showcase-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gamut-space-2xl);
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: var(--gamut-space-l) var(--gamut-space-m) var(--gamut-space-3xl);
+}
+
+section[id] {
+  scroll-margin-top: 7rem;
+}
+
+.showcase-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gamut-space-m);
+}
+
+.showcase-section-title {
+  font-size: var(--gamut-text-2xl);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+
+.showcase-section-intro {
+  max-width: 65ch;
+  font-size: var(--gamut-text-sm);
+  color: var(--gamut-text-muted);
+}
+
+.demo-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gamut-space-2xs);
+}
+
+.demo-label {
+  font-size: var(--gamut-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gamut-text-muted);
+}
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gamut-space-s);
+}
+
+.demo-grid {
+  display: grid;
+  gap: var(--gamut-space-s);
+}
+
+.demo-grid--2 {
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  align-items: start;
+}
+
+.demo-grid--cards {
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+}
+
+.token-name {
+  font-family: var(--gamut-font-mono);
+  font-size: var(--gamut-text-xs);
+  color: var(--gamut-text-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* ——— tokens: color scales ——— */
+
+.scale-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr));
+  gap: var(--gamut-space-s);
+}
+
+.scale-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gamut-space-2xs);
+  padding: var(--gamut-space-s);
+  border: 1px solid var(--gamut-border-subtle);
+  border-radius: var(--gamut-radius-md);
+  overflow-x: auto;
+}
+
+.scale-panel-title {
+  font-size: var(--gamut-text-sm);
+  font-weight: 600;
+}
+
+.scale-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: var(--gamut-space-2xs);
+  align-items: start;
+}
+
+.scale-family {
+  padding-top: var(--gamut-space-3xs);
+  font-family: var(--gamut-font-mono);
+  font-size: var(--gamut-text-xs);
+  color: var(--gamut-text-muted);
+}
+
+.scale-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2px;
+}
+
+.scale-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.scale-swatch {
+  height: 2.25rem;
+  border-radius: var(--gamut-radius-sm);
+}
+
+.scale-step {
+  font-family: var(--gamut-font-mono);
+  font-size: var(--gamut-text-xs);
+  color: var(--gamut-text-muted);
+  text-align: center;
+}
+
+/* ——— tokens: radius / elevation / type / space ——— */
+
+.radius-demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gamut-space-2xs);
+}
+
+.radius-shape {
+  width: 4.5rem;
+  height: 4.5rem;
+  background: var(--gamut-primary-subtle);
+  border: 1px solid var(--gamut-primary);
+}
+
+.elevation-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gamut-space-3xs);
+  padding: var(--gamut-space-s);
+  background: var(--gamut-surface);
+  border-radius: var(--gamut-radius-md);
+}
+
+.elevation-demo strong {
+  font-weight: 600;
+}
+
+.type-scale-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--gamut-space-2xs) var(--gamut-space-s);
+}
+
+.type-scale-row .token-name:first-child {
+  width: 11rem;
+}
+
+.type-scale-row .token-name:nth-child(2) {
+  width: 8rem;
+}
+
+.type-sample {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.space-row {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: var(--gamut-space-s);
+  align-items: center;
+}
+
+.space-track {
+  height: var(--gamut-space-xs);
+  background: var(--gamut-bg-subtle);
+  border-radius: var(--gamut-radius-sm);
+  overflow: hidden;
+}
+
+.space-bar {
+  height: 100%;
+  background: var(--gamut-primary);
+  border-radius: inherit;
+}
+
+/* ——— typography specimen ——— */
+
+.specimen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gamut-space-2xs);
+  max-width: 65ch;
+}
+
+.specimen-display {
+  font-size: var(--gamut-text-3xl);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.specimen-lead {
+  font-size: var(--gamut-text-lg);
+}
+
+.specimen-muted {
+  font-size: var(--gamut-text-sm);
+  color: var(--gamut-text-muted);
+}
+
+.specimen-mono {
+  font-family: var(--gamut-font-mono);
+  font-size: var(--gamut-text-xs);
+  color: var(--gamut-text-muted);
+  background: var(--gamut-bg-subtle);
+  padding: var(--gamut-space-2xs) var(--gamut-space-xs);
+  border-radius: var(--gamut-radius-sm);
+}
+
+/* ——— data display extras ——— */
+
+.demo-card h3 {
+  font-size: var(--gamut-text-lg);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.card-kicker {
+  font-size: var(--gamut-text-sm);
+  color: var(--gamut-text-muted);
+}
+
+.card-meta {
+  font-size: var(--gamut-text-xs);
+  color: var(--gamut-text-muted);
+}
+
+.demo-card .gamut-card-footer {
+  justify-content: space-between;
+}
+
+.avatar-demo {
+  display: flex;
+  align-items: center;
+  gap: var(--gamut-space-2xs);
+}
+
+.avatar-name {
+  font-size: var(--gamut-text-sm);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--gamut-space-3xs) var(--gamut-space-2xs);
+  background: var(--gamut-bg-subtle);
+  border-radius: var(--gamut-radius-full);
+  font-size: var(--gamut-text-sm);
+}
+
+.separator-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gamut-space-s);
+}
+
+.separator-row .gamut-separator--vertical {
+  align-self: stretch;
+}
+
+.skeleton-profile {
+  display: flex;
+  align-items: center;
+  gap: var(--gamut-space-s);
+}
+
+.skeleton-lines {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: var(--gamut-space-2xs);
+}
+
+.spinner-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gamut-space-2xs);
+  font-size: var(--gamut-text-sm);
+}
+
+/* ——— forms ——— */
+
+.kbd-line {
+  font-size: var(--gamut-text-sm);
+}
+
+/* ——— dialogs ——— */
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--gamut-space-2xs);
+}
+
+/* ——— icons ——— */
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--gamut-space-2xs);
+}
+
+.icon-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gamut-space-2xs);
+  padding: var(--gamut-space-s) var(--gamut-space-2xs);
+  background: var(--gamut-surface);
+  border: 1px solid var(--gamut-border-subtle);
+  border-radius: var(--gamut-radius-md);
+}
+
+.icon-cell svg {
+  font-size: 1.75rem;
+}
+
+.icon-name {
+  font-family: var(--gamut-font-mono);
+  font-size: var(--gamut-text-xs);
+  color: var(--gamut-text-muted);
+}

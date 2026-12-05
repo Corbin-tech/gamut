@@ -1,0 +1,34 @@
+name = "showcase"
+version = "0.1.0"
+target = "javascript"
+description = "gamut's living showcase: every component, token, and icon on one page, with working theme and brand toggles."
+
+[dependencies]
+gamut = { path = "../.." }
+gleam_json = ">= 1.0.0 and < 4.0.0"
+gleam_stdlib = ">= 1.3.0 and < 2.0.0"
+lustre = ">= 5.7.0 and < 6.0.0"
+
+[dev-dependencies]
+lustre_dev_tools = ">= 2.4.0 and < 3.0.0"
+
+# lustre_dev_tools 2.x has no index.html file to hand-edit: both `start` (dev
+# server) and `build` generate the page from this table. Verified against its
+# source — lustre_dev_tools/build/html.gleam reads tools.lustre.html.* and
+# lustre_dev_tools/dev/server.gleam serves it in SPA mode for every
+# extension-less GET. Stylesheets resolve from the project's assets/ directory
+# (populated by dev.sh); brand presets must link AFTER gamut.css.
+[tools.lustre.html]
+title = "gamut — design system showcase"
+
+[[tools.lustre.html.stylesheets]]
+href = "/gamut.css"
+
+[[tools.lustre.html.stylesheets]]
+href = "/brands/tidewater.css"
+
+[[tools.lustre.html.stylesheets]]
+href = "/brands/flare.css"
+
+[[tools.lustre.html.stylesheets]]
+href = "/showcase.css"

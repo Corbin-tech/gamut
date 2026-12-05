@@ -16,3 +16,9 @@
 - v0.1 component surface (24 modules): field (APG name/description wiring via a control callback), input, textarea, kbd; badge, card, avatar, separator, skeleton, spinner; alert, breadcrumb, progress; checkbox, radio (+ fieldset/legend group), switch, toggle_group (native controls, CSS-only state via `:checked`/`aria-pressed`); tabs (roving tabindex + wrap helpers), accordion (heading levels + region), collapsible (grid-rows height animation), tooltip (CSS-only reveal, delay token); dialog (+ alert_dialog, sheet presets) with dual-target focus-trap/scroll-lock FFI and `trap`/`release` effect helpers.
 - Per-component CSS files (`priv/static/components/*.css`) imported into the `gamut.components` layer; shared `Tone` type; semantic tokens for element surfaces, overlays, stacking, disabled.
 - Fixed `attrs.merge` emitting library classes twice; `gleam_stdlib` declared as a direct dependency.
+- Default face: Instrument Sans (SIL OFL 1.1) self-hosted in `priv/static/fonts` (latin + latin-ext variable subsets), loaded via `fonts.css`.
+- Brand presets: `tools/gen-brand.mjs` + shipped examples `tidewater` (hue 195) and `flare` (hue 350); wrapper-level theming supported in all generated scopes.
+- `tools/check-design.mjs` — CI design gates: WCAG contrast matrix (126 pairs × 6 themes, oklch→linear sRGB), the `max ≤ 2.5 × min` fluid rule, and the component-CSS grammar. Scales tuned to pass: solids darkened (light 9/10 → L .50/.44; dark .52/.46 with dark-mode hover darkening), focus ring = accent-9.
+- Icon catalog module (`gamut/ui/icons/catalog`) for docs/showcase; catalog codegen bug fixed (aliases only).
+- Hexdocs pages: theming, icons, motion, accessibility.
+- GitHub Actions CI: build both targets, test, generated-code sync check, icon grammar, design gates, docs build.

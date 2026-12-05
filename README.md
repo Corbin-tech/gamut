@@ -38,11 +38,40 @@ fn view() {
 }
 ```
 
+## Theming
+
+Link `gamut.css` — it pulls in the generated color scales, the default face (Instrument Sans), and every component stylesheet. Pick a mode with `data-theme` and a brand preset with `data-brand`, on `<html>` or any wrapper element for scoped theming:
+
+```gleam
+import gamut/theme
+
+// on the html element (SSR) or any wrapper div:
+// theme.mode(theme.Dark), theme.brand("tidewater")
+```
+
+Generate your own brand: `node tools/gen-brand.mjs <name> <hue>` → `priv/static/brands/<name>.css` (stay clear of the status hues: 150/75/25/250).
+
+## Showcase
+
+```sh
+cd examples/showcase && ./dev.sh && gleam run -m lustre_dev_tools serve
+```
+
+Every component, token, and icon with live theme/brand toggles.
+
+## Quality gates
+
+```sh
+node tools/check-design.mjs
+```
+
+The CI-enforceable rules: a WCAG contrast matrix over every semantic pair across light, dark, and each brand preset; the `max ≤ 2.5 × min` zoom-safety rule for fluid tokens; and the component-CSS grammar (semantic tokens only, no gradients, token-only radius/shadow, motion-token durations). Runs on every push via `.github/workflows/ci.yml`.
+
 ## Milestones
 
 | Milestone | Scope |
 |---|---|
-| **v0.1 Foundation** | Token contract, fluid scales, motion system, brand presets, ~22 components (button → dialog) + ~100 stroke icons |
+| **v0.1 Foundation** | Token contract, fluid scales, motion system, brand presets, 24 typed components (button → dialog) + 105 stroke icons |
 | **v0.2 Overlays** | Collision-aware positioning engine: popover, dropdown menu, select, toast, table, slider… |
 | **v0.3 Power patterns** | Combobox, command palette, carousel, tree view, resizable… |
 

@@ -100,7 +100,7 @@
     --gamut-info-text: var(--gamut-info-11);
 
     /* ——— focus ring (outline, not shadow: survives forced-colors) ——— */
-    --gamut-ring-color: var(--gamut-accent-8);
+    --gamut-ring-color: var(--gamut-accent-9);
     --gamut-ring-width: 2px;
     --gamut-ring-offset: 2px;
 

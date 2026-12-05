@@ -6,8 +6,8 @@
 
 import lustre/attribute.{type Attribute}
 
-/// Color mode. `System` (the default state) means "no data-theme attribute":
-/// the stylesheet follows `prefers-color-scheme`.
+/// Color mode. Omit the attribute entirely (the default) and the stylesheet
+/// follows the OS preference via `prefers-color-scheme`.
 pub type Mode {
   Light
   Dark

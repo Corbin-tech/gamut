@@ -1,1 +1,122 @@
-Placeholder — being written now.
+# Accessibility
+
+gamut's floor is **WCAG 2.2 AA** — a design floor, not a checklist bolted
+on at the end. Two commitments make that concrete: contrast passes *by
+construction* (the generated scales are tuned so semantic pairs pass before
+any component is written, and a CI gate recomputes the ratios), and
+**WAI-ARIA APG keyboard contracts are the only behavior** — where the APG
+defines a pattern, the component implements it and its module doc cites it;
+where the platform is already accessible (a plain text input), gamut adds
+no ARIA at all and lets it be.
+
+## Every component, and its pattern
+
+Drawn from the module docstrings in `src/gamut/ui/`:
+
+| Component | Basis | Notes |
+|---|---|---|
+| `accordion` | APG Accordion | Controlled; native header buttons in headings, `aria-expanded`/`aria-controls`, panels as labelled regions. The pattern defines no arrow-key behavior — arrows keep page semantics. |
+| `alert` | APG Alert | Static region, no role emitted; pass `attribute.role("alert")` in `attrs` when the message appears dynamically. Never captures focus or auto-dismisses (WCAG 2.2.1 / 2.2.3). |
+| `alert_dialog` | APG Alert Dialog example | Built on the dialog core; `role="alertdialog"`, labelled *and* described. Least destructive action first, never a pre-selected destructive default. |
+| `avatar` | No APG pattern | `img` with `alt` (empty when the name is adjacent); initials fallback is `role="img"` + `aria-label`, never blank. |
+| `badge` | No APG pattern | Static chip: the text carries the status, the tone only reinforces it. An interactive chip is a button, not a badge. |
+| `breadcrumb` | APG Breadcrumb | `nav` landmark with `aria-label` (default `"Breadcrumb"`), current page marked `aria-current="page"`. |
+| `button` | Native `<button>` | Semantics and Enter/Space activation come from the platform; typed variants compile-time the rest. |
+| `card` | No APG pattern | A grouping, not a widget: give the header a real heading; interactivity belongs to an element inside. |
+| `checkbox` | APG Checkbox (dual-state) | Native `input[type=checkbox]`, so Space toggling is native. |
+| `collapsible` | APG Disclosure | Native disclosure button with `aria-expanded`/`aria-controls`; closed content is `visibility: hidden` — out of the tab order and the a11y tree. |
+| `dialog` | APG Dialog (Modal) | Controlled; `trap`/`release` effects own focus movement, Tab cycling, and scroll lock; `aria-modal`, labelled by its title. |
+| `field` | APG *Names and Descriptions* practice | `label[for]` names the control; help/error referenced with `aria-describedby`; `aria-invalid` on error. |
+| `input` | Native `<input>` | The APG has no widget pattern for a plain text box — the native control is the accessible baseline. |
+| `kbd` | Native `<kbd>` | Semantics from the element; no ARIA added. |
+| `progress` | `role="progressbar"` | Per the WAI-ARIA guidance the APG Meter pattern points to; requires an accessible name; `Indeterminate` omits `aria-valuenow`. |
+| `radio` | APG Radio Group | Native inputs sharing a `name`; `group` renders the fieldset + legend grouping the pattern calls for; arrows are native. |
+| `separator` | Native `<hr>` / `role="separator"` | Static divider only; the APG window-splitter contract (focusable, arrow keys) is deliberately not taken on. |
+| `sheet` | APG Dialog (Modal) | A dialog preset anchored to an edge; the dialog's contract, unchanged. |
+| `skeleton` | No APG pattern | `aria-hidden="true"` baked in — announce loading from a parent `role="status"` live region. |
+| `spinner` | No APG pattern | `aria-hidden="true"` baked in; same live-region guidance as skeleton. |
+| `switch` | APG Switch | Native `input[type=checkbox] role="switch"` — the HTML `checked` attribute, not `aria-checked`, per the pattern. |
+| `tabs` | APG Tabs | Controlled; roving `tabindex`, `aria-selected`, panels labelled and focusable. |
+| `textarea` | Native `<textarea>` | Same reasoning as `input`. |
+| `toggle_group` | APG Button (toggle variant) | Native buttons with `aria-pressed`; pressed styling keys off the attribute, so it is CSS-only. |
+| `tooltip` | APG Tooltip | CSS-only in v0.1; never focusable, focus stays on the trigger, association via `aria-describedby` is caller-wired. |
+| `tone` | — | The shared `Tone` type behind status-colored components; not a component. |
+
+Generated icons are decorative by default (`aria-hidden="true"`); see
+[Icons](icons.html).
+
+## What the library guarantees
+
+- **Focus ring.** One global `:focus-visible` rule draws a 2px `outline`
+  (never a shadow — outlines survive `forced-colors`) with a 2px offset,
+  from the `--gamut-ring-*` tokens. CI holds `--gamut-ring-color` at ≥ 3:1
+  against every surface it can appear on.
+- **Pointer targets.** Buttons clear 24×24 by their sizes (32–48px). The
+  small controls — checkbox, radio, switch — are under the floor on their
+  own; their `labeled` variants wrap the control in a `<label>`, which
+  enlarges the hit area *and* supplies the accessible name at once.
+- **No color-only state.** Tone is always paired: alerts and badges carry
+  icons and wording that stand alone, toggle pressed state is exposed via
+  `aria-pressed` (an attribute, not a color), and the checkbox tick is a
+  visible glyph, not a tint.
+- **Live regions.** Decorative indicators (spinner, skeleton) bake
+  `aria-hidden` and are never the announcement; guidance is to announce
+  from a parent `role="status"` region that exists in the DOM *before* the
+  state changes.
+- **Contrast by construction + CI.** `tools/check-design.mjs` computes WCAG
+  ratios over every semantic text/background pair across light, dark, and
+  every brand preset, and fails below 4.5:1 (3:1 for the ring). The same
+  gate enforces the zoom-safety bound on fluid tokens (WCAG 1.4.4).
+
+## Honest limitations of v0.1
+
+Read the module docs for the full wording; the gaps:
+
+- **Tabs: arrow keys move the selection, but DOM focus does not follow.**
+  The roving `tabindex` means `Tab` still lands on the selected tab, but a
+  held arrow updates `aria-selected` without moving focus — v0.1 ships no
+  focus-management effect. The `tabs` module doc shows the one-line effect
+  to focus the newly selected tab from your `update`; a first-class effect
+  is the planned fix.
+- **Tooltip: `Escape` dismissal is caller-wired.** v0.1 tooltips are
+  CSS-only (`:hover` / `:focus-within`), so there is no script listening
+  for `Escape` — hide the bubble from your `update` when the trigger
+  reports an Escape keydown, exactly as the module example does. This is
+  on the roadmap as overlay behavior grows.
+- **Checkbox `indeterminate` is deferred.** It is a DOM property with no
+  HTML attribute, so a declarative render cannot reflect it without
+  client-only scripting. Deferred until gamut ships a client-effects tier;
+  the dual-state pattern is complete today.
+- **Dialog exit animations are deferred.** Enter animations use
+  `@starting-style` over transform/opacity; on close the panel simply
+  unmounts. That passes the motion policy's clarity-if-removed test (see
+  [Motion](motion.html)); exit transitions are planned for v0.2.
+- **`alert` is static.** It emits no role: `role="alert"` announces
+  *dynamically appearing* messages, and a callout present at page load
+  gains nothing from it. Pass `attribute.role("alert")` in `attrs` when
+  the alert appears in response to an event.
+
+## Extending it
+
+The wiring recipe for anything form-shaped is `gamut/ui/field`: give it
+one `id` plus label, help, and error content, and it hands your control its
+`id`, the `aria-describedby` references, and `aria-invalid` — the APG
+names-and-descriptions practice in one call:
+
+```gleam
+field.field(
+  props: field.props(),
+  attrs: [],
+  id: "email",
+  label: [html.text("Email")],
+  help: [html.text("We only use it to sign you in.")],
+  error: option.Some([html.text("That address has no @.")]),
+  control: fn(attrs) { input.input(input.props(), attrs) },
+)
+```
+
+The control is a callback, so any gamut control (or a raw element) plugs
+in and is wired for free. For overlays, the dialog module's `trap`/`release`
+effects own the focus contract; your `update` owns what opening and closing
+mean. The token vocabulary those components read is covered in
+[Theming](theming.html).

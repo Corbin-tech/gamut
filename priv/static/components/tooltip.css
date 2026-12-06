@@ -52,3 +52,11 @@
   /* Appear after a beat; hide immediately (base delay is zero). */
   transition-delay: var(--gamut-tooltip-show-delay);
 }
+
+/* Reduced motion: the show delay is part of the motion budget — collapse it
+   with the duration tokens so the bubble appears without the beat. */
+@media (prefers-reduced-motion: reduce) {
+  .gamut-tooltip {
+    --gamut-tooltip-show-delay: var(--gamut-motion-duration-instant);
+  }
+}

@@ -1,14 +1,16 @@
 /* gamut checkbox — native input[type=checkbox], appearance: none, CSS-only
-   tick. The visible box IS the input; the tick hangs off a decorative
-   sibling span (`.gamut-checkbox__visual`) driven by `:checked`, because
-   Firefox generates no pseudo-elements on inputs and a data-URI tick could
-   not follow `--gamut-primary-fg`. */
+   tick. The input is a transparent hit area (never below the 24 CSS px
+   pointer-target floor, WCAG 2.5.8 / DESIGN.md); the visible box and the
+   tick hang off a decorative sibling span (`.gamut-checkbox__visual`)
+   driven by `:checked`, because Firefox generates no pseudo-elements on
+   inputs and a data-URI tick could not follow `--gamut-primary-fg`. */
 
 .gamut-checkbox {
   position: relative;
   display: inline-flex;
   vertical-align: middle;
   --gamut-checkbox-box: 1.25rem;
+  --gamut-checkbox-hit: max(var(--gamut-checkbox-box), 1.5rem);
 }
 
 .gamut-checkbox--sm {
@@ -22,19 +24,11 @@
 .gamut-checkbox__input {
   appearance: none;
   flex: none;
-  width: var(--gamut-checkbox-box);
-  height: var(--gamut-checkbox-box);
+  width: var(--gamut-checkbox-hit);
+  height: var(--gamut-checkbox-hit);
   background-color: transparent;
-  border: 1px solid var(--gamut-border);
-  border-radius: var(--gamut-radius-sm);
+  border: none;
   cursor: pointer;
-  transition:
-    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
-    border-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
-}
-
-.gamut-checkbox__input:hover {
-  border-color: var(--gamut-border-hover);
 }
 
 .gamut-checkbox__input:disabled {
@@ -46,23 +40,35 @@
   opacity: var(--gamut-opacity-disabled);
 }
 
-.gamut-checkbox__input:checked,
-.gamut-checkbox__input:checked:hover {
+.gamut-checkbox__visual {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--gamut-checkbox-box);
+  height: var(--gamut-checkbox-box);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background-color: transparent;
+  border: 1px solid var(--gamut-border);
+  border-radius: var(--gamut-radius-sm);
+  transition:
+    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    border-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-checkbox__input:hover + .gamut-checkbox__visual {
+  border-color: var(--gamut-border-hover);
+}
+
+.gamut-checkbox__input:checked + .gamut-checkbox__visual {
   background-color: var(--gamut-primary);
   border-color: var(--gamut-primary);
 }
 
-.gamut-checkbox__input:checked:hover {
+.gamut-checkbox__input:checked:hover + .gamut-checkbox__visual {
   background-color: var(--gamut-primary-hover);
   border-color: var(--gamut-primary-hover);
-}
-
-.gamut-checkbox__visual {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
 }
 
 .gamut-checkbox__visual::after {

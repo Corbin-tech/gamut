@@ -1,8 +1,11 @@
 /* gamut switch — native input[type=checkbox][role=switch], appearance: none,
-   CSS-only knob. The visible track IS the input; the knob is a decorative
-   sibling span (`.gamut-switch__visual`) sliding via transform, driven by
-   `:checked`. Knob inset is (track height − knob) / 2 on both axes, so knob
-   travel is simply track width − track height. */
+   CSS-only knob. The input is the hit area: never below the 24 CSS px
+   pointer-target floor (WCAG 2.5.8 / DESIGN.md), even when the visible track
+   is shorter — the track is the input's background clipped to the content
+   box, so the extra height is invisible but clickable. The knob is a
+   decorative sibling span (`.gamut-switch__visual`) sliding via transform,
+   driven by `:checked`. Knob inset is (hit height − knob) / 2 on both axes,
+   so knob travel is simply track width − track height. */
 
 .gamut-switch {
   position: relative;
@@ -11,6 +14,7 @@
   --gamut-switch-track-width: 2.5rem;
   --gamut-switch-track-height: 1.5rem;
   --gamut-switch-knob: 1.125rem;
+  --gamut-switch-hit: max(var(--gamut-switch-track-height), 1.5rem);
 }
 
 .gamut-switch--sm {
@@ -28,9 +32,12 @@
 .gamut-switch__input {
   appearance: none;
   flex: none;
+  box-sizing: border-box;
   width: var(--gamut-switch-track-width);
-  height: var(--gamut-switch-track-height);
+  height: var(--gamut-switch-hit);
+  padding-block: calc((var(--gamut-switch-hit) - var(--gamut-switch-track-height)) / 2);
   background-color: var(--gamut-bg-element);
+  background-clip: content-box;
   border: none;
   border-radius: var(--gamut-radius-full);
   cursor: pointer;
@@ -62,8 +69,8 @@
 
 .gamut-switch__visual {
   position: absolute;
-  top: calc((var(--gamut-switch-track-height) - var(--gamut-switch-knob)) / 2);
-  left: calc((var(--gamut-switch-track-height) - var(--gamut-switch-knob)) / 2);
+  top: calc((var(--gamut-switch-hit) - var(--gamut-switch-knob)) / 2);
+  left: calc((var(--gamut-switch-hit) - var(--gamut-switch-knob)) / 2);
   width: var(--gamut-switch-knob);
   height: var(--gamut-switch-knob);
   background-color: var(--gamut-surface);

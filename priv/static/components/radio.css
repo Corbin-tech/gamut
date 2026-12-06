@@ -1,14 +1,16 @@
 /* gamut radio — native input[type=radio], appearance: none, CSS-only inner
-   dot. The visible circle IS the input; the dot hangs off a decorative
-   sibling span (`.gamut-radio__visual`) driven by `:checked`, because Firefox
-   generates no pseudo-elements on inputs and a data-URI dot could not follow
-   `--gamut-primary`. */
+   dot. The input is a transparent hit area (never below the 24 CSS px
+   pointer-target floor, WCAG 2.5.8 / DESIGN.md); the visible circle and the
+   dot hang off a decorative sibling span (`.gamut-radio__visual`) driven by
+   `:checked`, because Firefox generates no pseudo-elements on inputs and a
+   data-URI dot could not follow `--gamut-primary`. */
 
 .gamut-radio {
   position: relative;
   display: inline-flex;
   vertical-align: middle;
   --gamut-radio-box: 1.25rem;
+  --gamut-radio-hit: max(var(--gamut-radio-box), 1.5rem);
 }
 
 .gamut-radio--sm {
@@ -22,19 +24,11 @@
 .gamut-radio__input {
   appearance: none;
   flex: none;
-  width: var(--gamut-radio-box);
-  height: var(--gamut-radio-box);
+  width: var(--gamut-radio-hit);
+  height: var(--gamut-radio-hit);
   background-color: transparent;
-  border: 1px solid var(--gamut-border);
-  border-radius: var(--gamut-radius-full);
+  border: none;
   cursor: pointer;
-  transition:
-    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
-    border-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
-}
-
-.gamut-radio__input:hover {
-  border-color: var(--gamut-border-hover);
 }
 
 .gamut-radio__input:disabled {
@@ -46,17 +40,28 @@
   opacity: var(--gamut-opacity-disabled);
 }
 
-.gamut-radio__input:checked,
-.gamut-radio__input:checked:hover {
-  border-color: var(--gamut-primary);
-}
-
 .gamut-radio__visual {
   position: absolute;
   inset: 0;
+  margin: auto;
+  width: var(--gamut-radio-box);
+  height: var(--gamut-radio-box);
   display: grid;
   place-items: center;
   pointer-events: none;
+  background-color: transparent;
+  border: 1px solid var(--gamut-border);
+  border-radius: var(--gamut-radius-full);
+  transition:
+    border-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-radio__input:hover + .gamut-radio__visual {
+  border-color: var(--gamut-border-hover);
+}
+
+.gamut-radio__input:checked + .gamut-radio__visual {
+  border-color: var(--gamut-primary);
 }
 
 .gamut-radio__visual::after {

@@ -3,4 +3,8 @@
 erl_crash.dump
 node_modules/
 .DS_Store
+dist/
+examples/showcase/build/
+examples/showcase/assets/
+.lustre/
 icons/preview.html

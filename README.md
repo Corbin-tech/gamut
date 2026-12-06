@@ -1,5 +1,9 @@
 # gamut
 
+[![CI](https://github.com/Corbin-tech/ui-components/actions/workflows/ci.yml/badge.svg)](https://github.com/Corbin-tech/ui-components/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![gleam](https://img.shields.io/badge/gleam-%3E%3D%201.18.0-ffaff3.svg)](https://gleam.run/)
+
 The opinionated design system for [Lustre](https://lustre.build) — typed Gleam UI primitives, a locked semantic CSS token contract, built-in fluid (Utopia-style) scales, and subtle, spec-derived motion.
 
 > **Status:** pre-release. v0.1 “Foundation” ships as a git dependency until it is published to Hex.
@@ -84,4 +88,5 @@ The CI-enforceable rules: a WCAG contrast matrix over every semantic pair across
 ## Documentation
 
 - [DESIGN.md](DESIGN.md) — the token contract, motion policy, unslop principles, icon grammar.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — dev setup, quality gates, and the rules for component changes.
 - Each component module is documented with its Gleam type signatures and the tokens it consumes.

@@ -2,7 +2,11 @@
 
 The opinionated design system for [Lustre](https://lustre.build) — typed Gleam UI primitives, a locked semantic CSS token contract, built-in fluid (Utopia-style) scales, and subtle, spec-derived motion.
 
-> **Status:** pre-release. v0.1 “Foundation” is in development; not yet published to Hex.
+> **Status:** pre-release. v0.1 “Foundation” ships as a git dependency until it is published to Hex.
+
+![gamut showcase — light mode](docs/showcase-light.png)
+![gamut showcase — dark mode](docs/showcase-dark.png)
+![gamut showcase — button component detail](docs/showcase-buttons.png)
 
 ## Why gamut
 
@@ -12,11 +16,13 @@ The opinionated design system for [Lustre](https://lustre.build) — typed Gleam
 - **Motion as policy.** ≤200ms, transform/opacity only, `prefers-reduced-motion` honored. Every animation must pass three tests: understandability, clarity-if-removed, zero performance degradation.
 - **Unslop defaults, enforced in CI.** No gradients in defaults, no glassmorphism, tokenized radius and shadow, and a default face that is not Inter.
 
-## Install (once published)
+## Install
+
+Pre-release: install from git until v0.1.0 is published to Hex.
 
 ```toml
 [dependencies]
-gamut = ">= 0.1.0 and < 1.0.0"
+gamut = { git = "https://github.com/Corbin-tech/ui-components", ref = "v0.1.0" }
 ```
 
 Link the stylesheet (ships in the package’s `priv/static/`):
@@ -54,7 +60,7 @@ Generate your own brand: `node tools/gen-brand.mjs <name> <hue>` → `priv/stati
 ## Showcase
 
 ```sh
-cd examples/showcase && ./dev.sh && gleam run -m lustre_dev_tools serve
+cd examples/showcase && ./dev.sh && gleam run -m lustre/dev start
 ```
 
 Every component, token, and icon with live theme/brand toggles.

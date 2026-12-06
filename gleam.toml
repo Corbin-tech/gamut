@@ -4,6 +4,16 @@ description = "The opinionated design system for Lustre: typed Gleam UI primitiv
 licences = ["MIT"]
 gleam = ">= 1.18.0"
 
+[repository]
+type = "github"
+user = "Corbin-tech"
+repo = "ui-components"
+
+links = [
+  { title = "Repository", href = "https://github.com/Corbin-tech/ui-components" },
+  { title = "Homepage", href = "https://github.com/Corbin-tech/ui-components" },
+]
+
 [dependencies]
 lustre = ">= 5.7.0 and < 6.0.0"
 easings_gleam = ">= 2.0.0 and < 3.0.0"

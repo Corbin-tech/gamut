@@ -28,10 +28,17 @@ pub fn on_key(
 }
 
 /// Add `key` to the characters typed so far and return them all. The run
-/// starts again after half a second without a key. On the server every
-/// key is its own run.
+/// starts again after half a second without a key, when focus moves to
+/// another widget, or after [`reset`](#reset). On the server every key is
+/// its own run.
 pub fn typed(key: String) -> String {
   push(key)
+}
+
+/// Clear the buffered characters (called when a non-typeahead key such as
+/// an arrow, Escape, Enter, or Tab is handled).
+pub fn reset() -> Nil {
+  ffi_reset()
 }
 
 /// The index of the item that `typed` selects, searching from the item
@@ -70,3 +77,7 @@ pub fn search(
 @external(erlang, "gamut_typeahead_ffi", "push")
 @external(javascript, "./typeahead.ffi.mjs", "push")
 fn push(key: String) -> String
+
+@external(erlang, "gamut_typeahead_ffi", "reset")
+@external(javascript, "./typeahead.ffi.mjs", "reset")
+fn ffi_reset() -> Nil

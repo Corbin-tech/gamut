@@ -6,7 +6,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { extname, join, normalize, resolve } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 
@@ -23,8 +23,8 @@ const TYPES = {
   ".woff2": "font/woff2",
 };
 
-// The browser: $CHROME_BIN, then a Chrome or Chromium on the PATH, then the
-// one Playwright installs (`npx playwright-core install chromium`).
+// The browser: $CHROME_BIN, then a Chrome or Chromium on the PATH (or macOS
+// Google Chrome.app), then Playwright's own installed Chromium.
 function chromePath() {
   if (process.env.CHROME_BIN) return process.env.CHROME_BIN;
   for (const name of ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]) {
@@ -34,7 +34,15 @@ function chromePath() {
       // not on the PATH: try the next name
     }
   }
+  const macChrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+  if (existsSync(macChrome)) return macChrome;
   return undefined;
+}
+
+function safeResolve(base, relPath) {
+  const candidate = resolve(base, relPath.replace(/^\/+/, ""));
+  if (candidate !== base && !candidate.startsWith(base + sep)) return null;
+  return candidate;
 }
 
 export async function start() {
@@ -46,8 +54,12 @@ export async function start() {
     // /ffi/<name>.ffi.mjs serves the library's own FFI module, so a test
     // can call it directly for cases the showcase has no demo of.
     const file = path.startsWith("/ffi/")
-      ? join(SRC, normalize(path.slice(4)))
-      : join(DIST, normalize(path === "/" ? "/index.html" : path));
+      ? safeResolve(SRC, path.slice(5))
+      : safeResolve(DIST, path === "/" ? "index.html" : path);
+    if (file == null) {
+      response.writeHead(403).end();
+      return;
+    }
     try {
       const body = await readFile(file);
       response.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
@@ -64,6 +76,7 @@ export async function start() {
     // Keep real scrollbars: the scroll lock is tested against their width.
     ignoreDefaultArgs: ["--hide-scrollbars"],
   });
+  const contexts = [];
 
   // A fresh context per page: no theme or brand left over in localStorage.
   async function open(hash = "", options = {}) {
@@ -71,7 +84,9 @@ export async function start() {
       viewport: options.viewport ?? { width: 1280, height: 800 },
       reducedMotion: options.reducedMotion ?? "reduce",
       colorScheme: options.colorScheme ?? "light",
+      forcedColors: options.forcedColors ?? "none",
     });
+    contexts.push(context);
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -85,6 +100,9 @@ export async function start() {
   }
 
   async function stop() {
+    for (const context of contexts) {
+      await context.close().catch(() => {});
+    }
     await browser.close();
     await new Promise((done) => server.close(done));
   }

@@ -90,6 +90,26 @@ pub fn field_empty_error_list_is_no_error_test() {
   should.be_false(string.contains(rendered, "email-error"))
 }
 
+pub fn field_empty_error_list_preserves_help_test() {
+  let rendered =
+    element.to_string(
+      field.field(
+        props: field.props(),
+        attrs: [],
+        id: "email",
+        label: [html.text("Email")],
+        help: [html.text("Work address preferred.")],
+        error: option.Some([]),
+        control: fn(attrs) { input.input(input.props(), attrs) },
+      ),
+    )
+
+  should.be_false(string.contains(rendered, "aria-invalid"))
+  should.be_false(string.contains(rendered, "email-error"))
+  should.be_true(string.contains(rendered, "id=\"email-help\""))
+  should.be_true(string.contains(rendered, "aria-describedby=\"email-help\""))
+}
+
 pub fn field_disabled_prop_reaches_control_test() {
   let rendered =
     element.to_string(

@@ -3,7 +3,10 @@
 %% alone.
 
 -module(gamut_typeahead_ffi).
--export([push/1]).
+-export([push/1, reset/0]).
 
 push(Key) ->
     Key.
+
+reset() ->
+    nil.

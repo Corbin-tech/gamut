@@ -24,17 +24,25 @@ function run(timer) {
 }
 
 function pause(timer) {
+  if (timer.handle === 0) return
   globalThis.clearTimeout(timer.handle)
+  timer.handle = 0
   timer.remaining = Math.max(timer.remaining - (now() - timer.started), 0)
 }
 
 // Timers stop while the pointer is over the region or focus is inside it,
 // and carry on with the time they had left.
 function check() {
+  if (typeof document === "undefined") return
   const hold = document.querySelector(`${REGION}:hover, ${REGION}:focus-within`) != null
   if (hold === held) return
   held = hold
   for (const timer of timers) (held ? pause : run)(timer)
+}
+
+// focusout / pointerout fire before :focus-within / :hover finish updating.
+function deferredCheck() {
+  queueMicrotask(check)
 }
 
 function on_focusin(event) {
@@ -46,15 +54,23 @@ function on_focusin(event) {
 // focus to the next toast's button, or back to where it was before.
 function on_click(event) {
   const button = event.target.closest?.(DISMISS)
-  if (button == null || document.activeElement !== button) return
+  if (button == null) return
+  const wasFocused = document.activeElement === button
   const region = button.closest(REGION)
   const after = () => {
     if (button.isConnected || region == null) return
-    const active = document.activeElement
-    if (active != null && active !== document.body) return
-    const next = region.querySelector(DISMISS)
-    if (next != null) next.focus()
-    else if (outside != null && outside.isConnected) outside.focus()
+    if (wasFocused) {
+      const active = document.activeElement
+      if (
+        active == null ||
+        active === document.body ||
+        active === document.documentElement
+      ) {
+        const next = region.querySelector(DISMISS)
+        if (next != null) next.focus()
+        else if (outside != null && outside.isConnected) outside.focus()
+      }
+    }
     check()
   }
   requestAnimationFrame(() => requestAnimationFrame(after))
@@ -63,18 +79,25 @@ function on_click(event) {
 function listen() {
   if (listening || typeof document === "undefined") return
   listening = true
-  for (const type of ["pointerover", "pointerout", "focusout"]) {
-    document.addEventListener(type, check, true)
-  }
+  document.addEventListener("pointerover", check, true)
+  document.addEventListener("pointerout", deferredCheck, true)
+  document.addEventListener("focusout", deferredCheck, true)
   document.addEventListener("focusin", on_focusin, true)
   document.addEventListener("click", on_click, true)
+  if (typeof window !== "undefined") {
+    window.addEventListener("blur", deferredCheck)
+  }
 }
 
 listen()
 
 export function setTimeout_(ms, callback) {
+  if (typeof document === "undefined") {
+    globalThis.setTimeout(callback, ms)
+    return
+  }
+  check()
   const timer = { remaining: ms, started: 0, handle: 0, callback }
   timers.add(timer)
-  check()
   if (!held) run(timer)
 }

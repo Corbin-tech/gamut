@@ -64,7 +64,8 @@
   font-weight: 500;
   color: var(--gamut-text-muted);
   text-decoration: none;
-  border-radius: var(--gamut-radius-sm);
+  border-bottom: 2px solid transparent;
+  border-radius: var(--gamut-radius-sm) var(--gamut-radius-sm) 0 0;
 }
 
 .showcase-primary a:hover {
@@ -72,11 +73,18 @@
   background: var(--gamut-bg-subtle);
 }
 
-/* The current place: text color, weight and an underline bar. */
+/* The current place: text color, weight and an underline bar that survives
+   forced-colors mode. */
 .showcase-primary a[aria-current] {
   color: var(--gamut-text);
   font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--gamut-primary);
+  border-bottom-color: var(--gamut-primary);
+}
+
+@media (forced-colors: active) {
+  .showcase-primary a[aria-current] {
+    border-bottom-color: Highlight;
+  }
 }
 
 .showcase-controls-toggle {
@@ -690,10 +698,6 @@ h3.demo-label,
   flex-wrap: wrap;
   gap: var(--gamut-space-2xs) var(--gamut-space-s);
   margin-block: var(--gamut-space-xs) var(--gamut-space-s);
-}
-
-.icon-cell svg {
-  font-size: 1.5rem;
 }
 
 .icon-name {

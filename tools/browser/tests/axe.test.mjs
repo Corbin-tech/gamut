@@ -41,3 +41,100 @@ for (const scheme of ["light", "dark"]) {
     assert.deepEqual(found, []);
   });
 }
+
+test("axe: open overlays and visible toasts pass WCAG 2.2 AA", async () => {
+  const page = await app.open();
+  await page.addScriptTag({ path: axe });
+  const found = [];
+  const check = async (name) => {
+    for (const v of await violations(page)) found.push(`${name}: ${v}`);
+  };
+
+  // Open combobox listbox
+  await page.locator("#city").focus();
+  await page.keyboard.type("li");
+  await settle(page);
+  await check("combobox-open");
+  await page.keyboard.press("Escape");
+  await settle(page);
+
+  // Open select listbox
+  await page.locator("#plan").click();
+  await settle(page);
+  await check("select-open");
+  await page.keyboard.press("Escape");
+  await settle(page);
+
+  // Open date picker calendar
+  await page.locator("#due-trigger").click();
+  await settle(page);
+  await check("date-picker-open");
+  await page.keyboard.press("Escape");
+  await settle(page);
+
+  // Open popover
+  await page.locator("#share-trigger").click();
+  await settle(page);
+  await check("popover-open");
+  await page.keyboard.press("Escape");
+  await settle(page);
+
+  // Open dropdown menu
+  await page.locator("#row-actions-trigger").click();
+  await settle(page);
+  await check("dropdown-menu-open");
+  await page.keyboard.press("Escape");
+  await settle(page);
+
+  // Open navigation menu panel
+  await page.locator("#docs-nav-guides-trigger").click();
+  await settle(page);
+  await check("nav-menu-open");
+  await page.keyboard.press("Escape");
+  await settle(page);
+
+  // Trigger a visible toast
+  await page.getByRole("button", { name: "Save draft" }).first().click();
+  await settle(page);
+  await check("toast-visible");
+
+  // Open modal dialog
+  await page.getByRole("button", { name: "Open dialog", exact: true }).first().click();
+  await page.waitForSelector("#draft");
+  await check("dialog-open");
+  await page.keyboard.press("Escape");
+  await settle(page);
+
+  // Open command palette
+  await page.getByRole("button", { name: "Open the palette", exact: true }).first().click();
+  await page.waitForSelector("#palette");
+  await check("command-palette-open");
+  await page.keyboard.press("Escape");
+  await settle(page);
+
+  assert.deepEqual(found, []);
+});
+
+test("forced-colors: active options and solid buttons keep system-color contrast", async () => {
+  const page = await app.open("", { forcedColors: "active" });
+  // Open combobox and highlight an option: active option must paint Highlight/HighlightText.
+  await page.locator("#city").focus();
+  await page.keyboard.type("li");
+  await settle(page);
+  await page.keyboard.press("ArrowDown");
+  await settle(page);
+  const comboActive = await page.locator("#city-listbox .gamut-select__option--active").evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, color: cs.color };
+  });
+  assert.notEqual(comboActive.bg, comboActive.color, "active combobox option has invisible text in forced-colors");
+
+  // Verify solid button keeps distinct background & text on hover in forced-colors.
+  const btn = page.locator(".gamut-button--solid").first();
+  await btn.hover();
+  const btnStyle = await btn.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { bg: cs.backgroundColor, color: cs.color };
+  });
+  assert.notEqual(btnStyle.bg, btnStyle.color, "solid button lost contrast on hover in forced-colors");
+});

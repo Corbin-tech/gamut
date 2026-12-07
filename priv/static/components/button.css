@@ -1,4 +1,4 @@
-/* gamut button — solid/soft/outline/ghost × sm/md/lg. */
+/* gamut button — solid/soft/outline/ghost/danger × sm/md/lg. */
 
 .gamut-button {
   display: inline-flex;
@@ -38,6 +38,7 @@
 }
 
 .gamut-button--solid {
+  --gamut-icon-tone: color-mix(in oklch, currentColor 65%, var(--gamut-primary));
   background-color: var(--gamut-primary);
   color: var(--gamut-primary-fg);
 }
@@ -51,6 +52,7 @@
 }
 
 .gamut-button--soft {
+  --gamut-icon-tone: color-mix(in oklch, currentColor 65%, var(--gamut-primary-subtle));
   background-color: var(--gamut-primary-subtle);
   color: var(--gamut-primary-text);
 }
@@ -81,6 +83,7 @@
 
 /* Danger: the confirming action of a destructive choice. */
 .gamut-button--danger {
+  --gamut-icon-tone: color-mix(in oklch, currentColor 65%, var(--gamut-danger));
   background-color: var(--gamut-danger);
   color: var(--gamut-danger-fg);
 }
@@ -134,6 +137,10 @@
   animation: gamut-button-busy 0.8s linear infinite;
 }
 
+.gamut-button--icon[aria-busy="true"] > .gamut-icon {
+  display: none;
+}
+
 @keyframes gamut-button-busy {
   to {
     transform: rotate(1turn);
@@ -147,14 +154,32 @@
 }
 
 @media (forced-colors: active) {
-  .gamut-button {
+  .gamut-button,
+  .gamut-button:hover,
+  .gamut-button:active {
     border-color: ButtonBorder;
   }
 
   .gamut-button--solid,
-  .gamut-button--danger {
+  .gamut-button--solid:hover,
+  .gamut-button--solid:active,
+  .gamut-button--danger,
+  .gamut-button--danger:hover,
+  .gamut-button--danger:active {
     background-color: ButtonText;
     color: ButtonFace;
-    forced-color-adjust: none;
+    border-color: ButtonText;
+  }
+
+  .gamut-button:disabled,
+  .gamut-button[aria-disabled="true"],
+  .gamut-button--solid:disabled,
+  .gamut-button--solid[aria-disabled="true"],
+  .gamut-button--danger:disabled,
+  .gamut-button--danger[aria-disabled="true"] {
+    opacity: 1;
+    background-color: ButtonFace;
+    color: GrayText;
+    border-color: GrayText;
   }
 }

@@ -8,7 +8,7 @@
 }
 
 .gamut-combobox__input {
-  padding-inline-end: 2rem;
+  padding-inline-end: calc(var(--gamut-space-xs) * 2 + 1em);
 }
 
 .gamut-combobox__chevron {
@@ -16,6 +16,7 @@
   inset-inline-end: var(--gamut-space-xs);
   top: 50%;
   transform: translateY(-50%);
+  font-size: var(--gamut-text-sm);
   color: var(--gamut-text-muted);
   pointer-events: none;
 }
@@ -38,4 +39,16 @@
   padding: var(--gamut-space-2xs) var(--gamut-space-xs);
   font-size: var(--gamut-text-sm);
   color: var(--gamut-text-muted);
+}
+
+@media (forced-colors: active) {
+  .gamut-combobox .gamut-select__option--active,
+  .gamut-combobox .gamut-select__option--active:hover,
+  .gamut-combobox .gamut-select__option--active[aria-selected="true"],
+  .gamut-combobox .gamut-select__option--active.gamut-select__option--selected,
+  .gamut-combobox .gamut-select__option--active.gamut-select__option--selected[aria-selected="true"] {
+    background-color: Highlight;
+    color: HighlightText;
+    outline-color: HighlightText;
+  }
 }

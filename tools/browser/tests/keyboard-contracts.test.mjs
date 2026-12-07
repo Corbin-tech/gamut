@@ -24,6 +24,9 @@ test("checkbox and switch: Space toggles the native control", async () => {
   assert.equal(await switchControl.getAttribute("role"), "switch");
   await press(page, " ");
   assert.equal(await switchControl.isChecked(), true);
+  await press(page, " ");
+  assert.equal(await switchControl.isChecked(), false);
+  assert.deepEqual(page.errors, []);
 });
 
 test("radio group: arrow keys move selection and focus together", async () => {

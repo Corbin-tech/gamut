@@ -473,6 +473,12 @@ pub const space_m_l: Token(Length) = Token("--gamut-space-m-l")
 /// `--gamut-space-l-xl`. Default: `clamp(2rem, 1.3913rem + 3.0435vw, 3.75rem)`.
 pub const space_l_xl: Token(Length) = Token("--gamut-space-l-xl")
 
+/// `--gamut-icon-stroke`. Default: `2`.
+pub const icon_stroke: Token(Number) = Token("--gamut-icon-stroke")
+
+/// `--gamut-icon-tone`. Default: `color-mix(in oklch, currentColor 62%, var(--gamut-bg-app))`.
+pub const icon_tone: Token(Color) = Token("--gamut-icon-tone")
+
 /// `--gamut-motion-duration-instant`. Default: `50ms`.
 pub const motion_duration_instant: Token(Duration) =
   Token("--gamut-motion-duration-instant")
@@ -519,6 +525,10 @@ pub const alert_border_color: Token(Color) = Token("--gamut-alert-border-color")
 
 /// `--gamut-alert-accent`. A alert override point. Default: `var(--gamut-text)`.
 pub const alert_accent: Token(Color) = Token("--gamut-alert-accent")
+
+/// `--gamut-alert-dismiss-hover`. A alert override point. Default: `var(--gamut-bg-element)`.
+pub const alert_dismiss_hover: Token(Color) =
+  Token("--gamut-alert-dismiss-hover")
 
 // ——— avatar: set in the component's own attrs ———
 
@@ -762,6 +772,9 @@ pub const toast_width: Token(Length) = Token("--gamut-toast-width")
 
 /// `--gamut-toast-accent`. A toast override point. Default: `var(--gamut-border)`.
 pub const toast_accent: Token(Color) = Token("--gamut-toast-accent")
+
+/// `--gamut-toast-icon`. A toast override point. Default: `var(--gamut-text-muted)`.
+pub const toast_icon: Token(Color) = Token("--gamut-toast-icon")
 
 // ——— tooltip: set in the component's own attrs ———
 

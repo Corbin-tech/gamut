@@ -102,14 +102,22 @@ pub fn resizable(
           attribute.attribute("aria-valuemin", int.to_string(props.min)),
           attribute.attribute("aria-valuemax", int.to_string(props.max)),
           key_listener(props, size, on_action),
-          event.advanced(
-            "pointerdown",
-            decode.success(event.handler(
-              dispatch: on_action(DragStarted),
-              prevent_default: True,
-              stop_propagation: False,
-            )),
-          ),
+          event.advanced("pointerdown", {
+            use button <- decode.field("button", decode.int)
+            case button {
+              0 ->
+                decode.success(event.handler(
+                  dispatch: on_action(DragStarted),
+                  prevent_default: True,
+                  stop_propagation: False,
+                ))
+              _ ->
+                decode.failure(
+                  event.handler(on_action(DragStarted), False, False),
+                  "primary button",
+                )
+            }
+          }),
         ],
         [],
       ),

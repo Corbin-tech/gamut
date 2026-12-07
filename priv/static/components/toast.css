@@ -21,6 +21,7 @@
 
 .gamut-toast {
   --gamut-toast-accent: var(--gamut-border);
+  --gamut-toast-icon: var(--gamut-text-muted);
   display: flex;
   align-items: flex-start;
   gap: var(--gamut-space-2xs);
@@ -44,16 +45,35 @@
   }
 }
 
-.gamut-toast--primary { --gamut-toast-accent: var(--gamut-primary); }
-.gamut-toast--success { --gamut-toast-accent: var(--gamut-success); }
-.gamut-toast--warning { --gamut-toast-accent: var(--gamut-warning); }
-.gamut-toast--danger { --gamut-toast-accent: var(--gamut-danger); }
-.gamut-toast--info { --gamut-toast-accent: var(--gamut-info); }
+.gamut-toast--primary {
+  --gamut-toast-accent: var(--gamut-primary);
+  --gamut-toast-icon: var(--gamut-primary-text);
+}
+
+.gamut-toast--success {
+  --gamut-toast-accent: var(--gamut-success);
+  --gamut-toast-icon: var(--gamut-success-text);
+}
+
+.gamut-toast--warning {
+  --gamut-toast-accent: var(--gamut-warning);
+  --gamut-toast-icon: var(--gamut-warning-text);
+}
+
+.gamut-toast--danger {
+  --gamut-toast-accent: var(--gamut-danger);
+  --gamut-toast-icon: var(--gamut-danger-text);
+}
+
+.gamut-toast--info {
+  --gamut-toast-accent: var(--gamut-info);
+  --gamut-toast-icon: var(--gamut-info-text);
+}
 
 .gamut-toast > .gamut-icon {
   flex: none;
   margin-block-start: 0.2em;
-  color: var(--gamut-toast-accent);
+  color: var(--gamut-toast-icon);
 }
 
 .gamut-toast__body {
@@ -75,6 +95,7 @@
 }
 
 .gamut-toast__dismiss {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -85,6 +106,9 @@
   color: var(--gamut-text-muted);
   border-radius: var(--gamut-radius-sm);
   cursor: pointer;
+  transition:
+    color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
 }
 
 .gamut-toast__dismiss:hover {

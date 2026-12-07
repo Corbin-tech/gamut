@@ -76,11 +76,12 @@ test("input and textarea pages: sizes and states are demonstrated", async () => 
   assert.equal(await page.locator("#input-invalid").getAttribute("aria-invalid"), "true");
   await page.evaluate(() => (location.hash = "#/components/textarea"));
   await settle(page);
-  for (const id of ["textarea-sm", "textarea-md", "textarea-lg", "textarea-disabled", "textarea-readonly"]) {
+  for (const id of ["textarea-sm", "textarea-md", "textarea-lg", "textarea-disabled", "textarea-readonly", "textarea-invalid"]) {
     assert.equal(await page.locator(`#${id}`).count(), 1, id);
   }
   assert.equal(await page.locator("#textarea-disabled").isDisabled(), true);
   assert.equal(await page.locator("#textarea-readonly").evaluate((el) => el.readOnly), true);
+  assert.equal(await page.locator("#textarea-invalid").getAttribute("aria-invalid"), "true");
 });
 
 test("alert: the standard dismiss slot removes and restores the demo notice", async () => {
@@ -158,4 +159,31 @@ test("component pages: every page renders without an error", async () => {
   }
   assert.deepEqual(page.errors, []);
   assert.notEqual(await focused(page), null);
+});
+
+test("component pages: vertical tabs, pagination, radio variants, and soft icon imports", async () => {
+  // Vertical tabs stay inside side-tab-* rather than jumping to deploy-tab-*.
+  const tabsPage = await app.open("#/components/tabs");
+  await tabsPage.locator("#side-tab-0").focus();
+  await press(tabsPage, "ArrowDown");
+  assert.equal(await tabsPage.evaluate(() => document.activeElement?.id), "side-tab-1");
+  // Pagination stays on the pagination component page.
+  const pagPage = await app.open("#/components/pagination");
+  await pagPage.getByRole("link", { name: "Page 2", exact: true }).click();
+  await settle(pagPage);
+  assert.match(await pagPage.evaluate(() => location.hash), /^#\/components\/pagination\/page-2$/);
+  assert.match(await pagPage.locator("main").textContent(), /Showing page 2 of 24\./);
+  // Radio variants share one group name so checking Medium unchecks Small.
+  const radioPage = await app.open("#/components/radio");
+  const density = radioPage.locator('input[name="static-density"]');
+  assert.equal(await density.count(), 3);
+  await density.nth(1).click();
+  assert.equal(await density.nth(0).isChecked(), false);
+  assert.equal(await density.nth(1).isChecked(), true);
+  // Soft icon catalogue displays gamut/ui/icons/soft/<category>.
+  const overview = await app.open();
+  await overview.getByRole("button", { name: "Soft pilot", exact: true }).click();
+  await settle(overview);
+  const groupCode = await overview.locator(".icon-group-title code").first().textContent();
+  assert.match(groupCode, /^gamut\/ui\/icons\/soft\//);
 });

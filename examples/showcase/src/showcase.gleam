@@ -198,6 +198,8 @@ pub type Model {
     icon_style: IconStyle,
     icons_animated: Bool,
     icon_size: Int,
+    // interactive state for toggle variant previews
+    preview_toggles: Set(String),
   )
 }
 
@@ -236,8 +238,9 @@ pub type Msg {
   ShippingSelected(String)
   AutoplayChanged(Bool)
   ChartOptionToggled(String)
+  PreviewToggled(String)
   TabClicked(Int)
-  TabKeyed(String)
+  TabKeyed(prefix: String, orientation: tabs.Orientation, key: String)
   AccordionToggled(Int)
   ReleaseNotesToggled
   ShortcutsToggled
@@ -323,7 +326,7 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       icon_query: "",
       index_query: "",
       route: route,
-      active_section: "tokens",
+      active_section: "start",
       hue: hue,
       radius_px: radius_px,
       page_tokens: TokensLoading,
@@ -357,7 +360,7 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       next_toast: 0,
       volume: 60,
       sort: table.Ascending,
-      page: page_from_hash(current_hash()),
+      page: page_from_hash(current_hash(), 1),
       bold: True,
       italic: False,
       city_query: "",
@@ -380,6 +383,12 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       icon_style: Stroke,
       icons_animated: False,
       icon_size: 24,
+      preview_toggles: set.from_list([
+        "toggle-sm",
+        "tg-Small",
+        "tg-Medium",
+        "tg-Large",
+      ]),
     ),
     effect.batch([
       mode_effect(mode),
@@ -395,10 +404,18 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
 
 // ——— routing ———————————————————————————————————————————————————————————
 
+fn trim_trailing_slash(value: String) -> String {
+  case string.ends_with(value, "/") && value != "#/" {
+    True -> string.drop_end(value, 1)
+    False -> value
+  }
+}
+
 fn parse_route(hash: String) -> Route {
-  case hash {
-    "#/components" | "#/components/" -> ComponentIndex
+  case trim_trailing_slash(hash) {
+    "#/components" -> ComponentIndex
     "#/guides" -> Guides
+    "#/components/pagination/page-" <> _ -> ComponentPage("pagination")
     "#/components/" <> slug -> ComponentPage(slug)
     "#data-page-" <> _ -> Overview("demo-pagination")
     "#" <> anchor -> Overview(anchor)
@@ -411,6 +428,7 @@ fn parse_route(hash: String) -> Route {
 /// load does not move focus, so the skip link stays the first tab stop.
 fn route_effect(route: Route, focus_page: Bool) -> Effect(Msg) {
   let title = effect.from(fn(_) { set_title(route_title(route)) })
+  let stop_sections = effect.from(fn(_) { stop_observing_sections() })
   let page = case focus_page {
     True -> effect.before_paint(fn(_, _) { focus_page_heading() })
     False -> effect.none()
@@ -423,12 +441,17 @@ fn route_effect(route: Route, focus_page: Bool) -> Effect(Msg) {
         title,
         effect.before_paint(fn(dispatch, _) {
           scroll_to_anchor(anchor)
+          case focus_page && anchor == "" {
+            True -> focus_main()
+            False -> Nil
+          }
           observe_sections(fn(id) { dispatch(SectionSeen(id)) })
         }),
       ])
-    ComponentIndex | Guides -> effect.batch([title, page])
+    ComponentIndex | Guides -> effect.batch([stop_sections, title, page])
     ComponentPage(slug) ->
       effect.batch([
+        stop_sections,
         title,
         page,
         // The sidebar is a scroll box: bring the current page into it.
@@ -515,6 +538,9 @@ fn copy_text(text: String, callback: fn(Bool) -> Nil) -> Nil
 @external(javascript, "./showcase/route.ffi.mjs", "observeSections")
 fn observe_sections(callback: fn(String) -> Nil) -> Nil
 
+@external(javascript, "./showcase/route.ffi.mjs", "stopObservingSections")
+fn stop_observing_sections() -> Nil
+
 @external(javascript, "./showcase/route.ffi.mjs", "fetchTokens")
 fn fetch_tokens(css: String, callback: fn(String, String) -> Nil) -> Nil
 
@@ -522,21 +548,58 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
   case msg {
     RouteChanged(hash) -> {
       let route = parse_route(hash)
-      // An anchor inside the overview: the browser has already jumped
-      // there and the scroll spy is running. Doing either again flashes.
-      let fx = case model.route, route {
-        Overview(_), Overview(_) -> effect.none()
-        _, _ -> route_effect(route, True)
+      let same_page = case model.route, route {
+        Overview(_), Overview(_) -> True
+        ComponentPage(a), ComponentPage(b) if a == b -> True
+        _, _ -> False
       }
-      #(
-        Model(
-          ..model,
-          route: route,
-          page_tokens: TokensLoading,
-          page: page_from_hash(hash),
-        ),
-        fx,
-      )
+      // An anchor inside the overview or a page change inside pagination:
+      // keep the page in place without re-focusing or flashing.
+      let fx = case same_page {
+        True -> effect.none()
+        False -> route_effect(route, True)
+      }
+      let next_tokens = case same_page {
+        True -> model.page_tokens
+        False -> TokensLoading
+      }
+      let release_fx = case same_page {
+        True -> effect.none()
+        False ->
+          effect.batch([
+            floating.release("filters"),
+            floating.release("file-menu"),
+            select.release("size"),
+            combobox.release("city"),
+            floating.release("due"),
+            floating.release("file"),
+            case model.nav_open {
+              Some(section) ->
+                floating.release(navigation_menu.section_id("docs-nav", section))
+              None -> effect.none()
+            },
+          ])
+      }
+      let next_model = case same_page {
+        True ->
+          Model(..model, route: route, page: page_from_hash(hash, model.page))
+        False ->
+          Model(
+            ..model,
+            route: route,
+            controls_open: False,
+            popover_open: False,
+            menu_open: False,
+            size_open: False,
+            city_open: False,
+            due_open: False,
+            nav_open: None,
+            file_menu: None,
+            page_tokens: next_tokens,
+            page: page_from_hash(hash, model.page),
+          )
+      }
+      #(next_model, effect.batch([release_fx, fx]))
     }
     SectionSeen(id) -> #(Model(..model, active_section: id), effect.none())
     // Set the URL; the hashchange listener then routes, as for a link.
@@ -633,22 +696,31 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       }
       #(Model(..model, chart_options: chart_options), effect.none())
     }
+    PreviewToggled(key) -> {
+      let preview_toggles = case set.contains(model.preview_toggles, key) {
+        True -> set.delete(model.preview_toggles, key)
+        False -> set.insert(model.preview_toggles, key)
+      }
+      #(Model(..model, preview_toggles: preview_toggles), effect.none())
+    }
 
     // The tabs module's keyboard recipe: arrows wrap, Home/End jump to the
     // ends. Selection follows the key (automatic activation), and
     // tabs.focus moves DOM focus to the newly selected tab.
     TabClicked(index) -> #(Model(..model, tab: index), effect.none())
-    TabKeyed(key) -> {
-      let tab = case key {
-        "ArrowRight" | "ArrowDown" -> tabs.next_index(model.tab, tab_count)
-        "ArrowLeft" | "ArrowUp" -> tabs.prev_index(model.tab, tab_count)
-        "Home" -> 0
-        "End" -> tab_count - 1
-        _ -> model.tab
+    TabKeyed(prefix, orientation, key) -> {
+      let tab = case orientation, key {
+        tabs.Horizontal, "ArrowRight" | tabs.Vertical, "ArrowDown" ->
+          tabs.next_index(model.tab, tab_count)
+        tabs.Horizontal, "ArrowLeft" | tabs.Vertical, "ArrowUp" ->
+          tabs.prev_index(model.tab, tab_count)
+        _, "Home" -> 0
+        _, "End" -> tab_count - 1
+        _, _ -> model.tab
       }
       let fx = case tab == model.tab {
         True -> effect.none()
-        False -> tabs.focus("deploy-tab-" <> int.to_string(tab))
+        False -> tabs.focus(prefix <> int.to_string(tab))
       }
       #(Model(..model, tab: tab), fx)
     }
@@ -807,19 +879,20 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       {
         Ok(existing) -> {
           // A fresh id invalidates the previous timer, so the repeat also
-          // restarts the time the reader has to read it.
+          // restarts the time the reader has to read it. Update in place
+          // so keyboard focus on another toast's dismiss button never shifts.
           let id = model.next_toast
           let updated =
             ToastEntry(..existing, id: id, count: existing.count + 1)
           #(
             Model(
               ..model,
-              toasts: [
-                updated,
-                ..list.filter(model.toasts, fn(entry) {
-                  entry.id != existing.id
-                })
-              ],
+              toasts: list.map(model.toasts, fn(entry) {
+                case entry.id == existing.id {
+                  True -> updated
+                  False -> entry
+                }
+              }),
               next_toast: id + 1,
             ),
             timer_for(id),
@@ -969,12 +1042,22 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     )
 
     NavToggled(section) ->
-      case model.nav_open == Some(section) {
-        True -> #(
+      case model.nav_open {
+        Some(prev) if prev == section -> #(
           Model(..model, nav_open: None),
           floating.release(navigation_menu.section_id("docs-nav", section)),
         )
-        False -> #(
+        Some(prev) -> #(
+          Model(..model, nav_open: Some(section)),
+          effect.batch([
+            floating.release(navigation_menu.section_id("docs-nav", prev)),
+            floating.dismiss(
+              navigation_menu.section_id("docs-nav", section),
+              NavDismissed,
+            ),
+          ]),
+        )
+        None -> #(
           Model(..model, nav_open: Some(section)),
           floating.dismiss(
             navigation_menu.section_id("docs-nav", section),
@@ -1112,12 +1195,14 @@ fn result_or(result: Result(a, b), default: a) -> a {
   }
 }
 
-/// Pagination links in the demo are `#data-page-N`: the page lives in
-/// the URL, as it would with real routing.
-fn page_from_hash(hash: String) -> Int {
-  case hash {
-    "#data-page-" <> n -> result_or(int.parse(n), 1)
-    _ -> 1
+/// Pagination links in the demo carry the page in the URL, as they would
+/// with real routing: `#data-page-N` on the overview and
+/// `#/components/pagination/page-N` on the component page.
+fn page_from_hash(hash: String, current: Int) -> Int {
+  case trim_trailing_slash(hash) {
+    "#data-page-" <> n | "#/components/pagination/page-" <> n ->
+      result_or(int.parse(n), current)
+    _ -> current
   }
 }
 
@@ -1240,12 +1325,6 @@ fn header(model: Model) -> Element(Msg) {
     Overview(_) -> True
     _ -> False
   }
-  // The brandmark is the page heading on the overview; every other page
-  // has its own h1.
-  let brand_wrapper = case on_overview {
-    True -> html.h1
-    False -> html.div
-  }
   // Second row, on the overview only: the sections of this page.
   let sections = case on_overview {
     False -> []
@@ -1281,7 +1360,7 @@ fn header(model: Model) -> Element(Msg) {
   }
   html.header([attribute.class("showcase-header")], [
     html.div([attribute.class("showcase-header-inner")], [
-      brand_wrapper([attribute.class("showcase-brand")], [
+      html.div([attribute.class("showcase-brand")], [
         html.a([attribute.class("showcase-brandmark"), attribute.href("#")], [
           html.img([
             attribute.src("logo.svg"),
@@ -1388,7 +1467,7 @@ fn footer() -> Element(Msg) {
   html.footer([attribute.class("showcase-footer")], [
     html.div([attribute.class("showcase-footer-inner")], [
       html.p([], [
-        text("gamut v" <> gamut.version <> " · Apache-2.0 · built with "),
+        text("gamut v" <> gamut.version <> " · MIT · built with "),
         html.a([attribute.href("https://gleam.run")], [text("Gleam")]),
         text(" and "),
         html.a([attribute.href("https://lustre.build")], [text("Lustre")]),
@@ -1709,7 +1788,7 @@ fn semantic_tokens() -> Element(Msg) {
     #("warning", "amber 9", "Caution"),
     #("danger", "red 9", "Errors and destructive actions"),
     #("info", "blue 9", "Neutral information"),
-    #("ring-color", "accent 8", "The focus ring"),
+    #("ring-color", "accent 9", "The focus ring"),
   ]
   table.table(
     props: table.Props(density: table.Compact, striped: False),
@@ -2076,6 +2155,7 @@ fn textarea_state_field(
   field_props: field.Props,
   control_attrs: List(Attribute(Msg)),
   value: String,
+  error: Option(List(Element(Msg))),
 ) -> Element(Msg) {
   field.field(
     props: field_props,
@@ -2083,7 +2163,7 @@ fn textarea_state_field(
     id: id,
     label: [text(label)],
     help: [],
-    error: None,
+    error: error,
     control: fn(attrs) {
       textarea.textarea(
         props: textarea.Props(size: size),
@@ -2106,6 +2186,7 @@ fn textarea_states_demo() -> Element(Msg) {
           field.props(),
           [attribute.rows(2), attribute.placeholder("Small textarea")],
           "",
+          None,
         ),
         textarea_state_field(
           "textarea-md",
@@ -2114,6 +2195,7 @@ fn textarea_states_demo() -> Element(Msg) {
           field.props(),
           [attribute.rows(3), attribute.placeholder("Medium textarea")],
           "",
+          None,
         ),
         textarea_state_field(
           "textarea-lg",
@@ -2122,6 +2204,7 @@ fn textarea_states_demo() -> Element(Msg) {
           field.props(),
           [attribute.rows(4), attribute.placeholder("Large textarea")],
           "",
+          None,
         ),
         textarea_state_field(
           "textarea-disabled",
@@ -2130,6 +2213,7 @@ fn textarea_states_demo() -> Element(Msg) {
           field.Props(disabled: True),
           [attribute.rows(3)],
           "Can't edit this.",
+          None,
         ),
         textarea_state_field(
           "textarea-readonly",
@@ -2138,6 +2222,16 @@ fn textarea_states_demo() -> Element(Msg) {
           field.props(),
           [attribute.rows(3), attribute.readonly(True)],
           "Read, don't edit.",
+          None,
+        ),
+        textarea_state_field(
+          "textarea-invalid",
+          "Invalid",
+          textarea.Md,
+          field.props(),
+          [attribute.rows(3)],
+          "Too short",
+          Some([text("Add a short note for the courier.")]),
         ),
       ]),
     ],
@@ -2490,7 +2584,11 @@ fn tabs_demo(model: Model) -> Element(Msg) {
   html.div([attribute.class("demo-grid")], [
     tabs.tablist(
       props: tabs.props(),
-      attrs: [event.on_keydown(TabKeyed)],
+      attrs: [
+        event.on_keydown(fn(key) {
+          TabKeyed("deploy-tab-", tabs.Horizontal, key)
+        }),
+      ],
       content: strip,
     ),
     panel(
@@ -2960,13 +3058,17 @@ fn table_demo(model: Model) -> Element(Msg) {
 }
 
 fn pagination_demo(model: Model) -> Element(Msg) {
+  let prefix = case model.route {
+    ComponentPage("pagination") -> "#/components/pagination/page-"
+    _ -> "#data-page-"
+  }
   html.div([attribute.class("demo-grid")], [
     pagination.pagination(
       props: pagination.props(),
       attrs: [],
       current: model.page,
       total: 24,
-      href: fn(page) { "#data-page-" <> int.to_string(page) },
+      href: fn(page) { prefix <> int.to_string(page) },
     ),
     html.p([attribute.class("card-meta")], [
       text("Showing page " <> int.to_string(model.page) <> " of 24."),
@@ -3096,7 +3198,7 @@ fn navigation_demo(model: Model) -> Element(Msg) {
     id: "docs-nav",
     open: model.nav_open,
     items: [
-      navigation_menu.Page(navigation_menu.Link("Overview", "#power", True, "")),
+      navigation_menu.Page(navigation_menu.Link("Overview", "#start", True, "")),
       navigation_menu.Section("guides", "Guides", [
         navigation_menu.Link(
           "Theming",
@@ -3106,7 +3208,7 @@ fn navigation_demo(model: Model) -> Element(Msg) {
         ),
         navigation_menu.Link(
           "Motion",
-          "#disclosures",
+          "#/guides",
           False,
           "Durations under 200ms",
         ),
@@ -3186,9 +3288,9 @@ fn resizable_demo(model: Model) -> Element(Msg) {
     size: model.split,
     first: [
       sidebar.links([
-        sidebar.Link("showcase.gleam", "#power", True),
-        sidebar.Link("reference.gleam", "#power", False),
-        sidebar.Link("route.ffi.mjs", "#power", False),
+        sidebar.Link("showcase.gleam", "#layout", True),
+        sidebar.Link("reference.gleam", "#navigation", False),
+        sidebar.Link("route.ffi.mjs", "#forms", False),
       ]),
     ],
     second: [
@@ -3247,7 +3349,7 @@ fn sidebar_demo(model: Model) -> Element(Msg) {
       open: model.sidebar_open,
       sidebar: [
         sidebar.links([
-          sidebar.Link("Overview", "#power", True),
+          sidebar.Link("Overview", "#start", True),
           sidebar.Link("Invoices", "#overlays", False),
           sidebar.Link("Settings", "#forms", False),
         ]),
@@ -3444,7 +3546,7 @@ button.button(
 )"
   html.section([attribute.id("start"), attribute.class("showcase-section")], [
     html.div([attribute.class("intro")], [
-      html.p([attribute.class("intro-lead")], [
+      html.h1([attribute.class("intro-lead")], [
         text(
           "Typed UI components and a design-token system for Gleam and Lustre.",
         ),
@@ -3615,7 +3717,7 @@ fn warning_alert(model: Model) -> Element(Msg) {
       alert.alert(props: alert.Props(tone: tone.Neutral), attrs: [], content: [
         status.bell([]),
         alert.body(title: [text("Warning dismissed")], content: [
-          text("The comparison alert is hidden."),
+          text("The contrast warning is hidden."),
           alert.actions(attrs: [], content: [
             button.button(
               props: button.Props(variant: button.Outline, size: button.Sm),
@@ -3782,28 +3884,32 @@ fn icons_section(model: Model) -> Element(Msg) {
   let query = string.lowercase(string.trim(model.icon_query))
   let stroke_entries =
     list.map(list.zip(icon_index.all(), catalog.all()), fn(pair) {
-      let #(#(category, name, function), icon) = pair
-      #(category, name, function, icon.render)
+      let #(#(category, name, function, has_motion), icon) = pair
+      #(category, name, function, has_motion, icon.render)
     })
   let soft_entries =
     list.map(list.zip(icon_index.soft_all(), soft_catalog.all()), fn(pair) {
-      let #(#(category, name, function), icon) = pair
-      #(category, name, function, icon.render)
+      let #(#(category, name, function, has_motion), icon) = pair
+      #(category, name, function, has_motion, icon.render)
     })
   let entries = case model.icon_style {
     Stroke -> stroke_entries
     Soft -> soft_entries
   }
+  let module_base = case model.icon_style {
+    Stroke -> "gamut/ui/icons/"
+    Soft -> "gamut/ui/icons/soft/"
+  }
   let matches =
     list.filter(entries, fn(entry) {
-      let #(category, name, _, _) = entry
+      let #(category, name, _, _, _) = entry
       query == ""
       || string.contains(name, query)
       || string.contains(category, query)
     })
   let groups =
     list.chunk(matches, fn(entry) {
-      let #(category, _, _, _) = entry
+      let #(category, _, _, _, _) = entry
       category
     })
   let motion_attrs = case model.icons_animated {
@@ -3815,16 +3921,27 @@ fn icons_section(model: Model) -> Element(Msg) {
     ..motion_attrs
   ]
   let cell = fn(
-    entry: #(String, String, String, fn(List(Attribute(Msg))) -> Element(Msg)),
+    entry: #(
+      String,
+      String,
+      String,
+      Bool,
+      fn(List(Attribute(Msg))) -> Element(Msg),
+    ),
   ) {
-    let #(category, name, function, render) = entry
+    let #(category, name, function, has_motion, render) = entry
+    let args = case model.icons_animated && has_motion {
+      True -> "[icon.animated()]"
+      False -> "[]"
+    }
+    let call = category <> "." <> function <> "(" <> args <> ")"
     html.li([], [
       html.button(
         [
           attribute.type_("button"),
           attribute.class("icon-cell"),
-          attribute.title("Copy " <> category <> "." <> function <> "([])"),
-          event.on_click(CodeCopied(category <> "." <> function <> "([])")),
+          attribute.title("Copy " <> call),
+          event.on_click(CodeCopied(call)),
         ],
         [
           render(icon_attrs),
@@ -3845,7 +3962,9 @@ fn icons_section(model: Model) -> Element(Msg) {
     intro: int.to_string(total)
       <> " "
       <> style_name
-      <> " icons, drawn on one 24 px grid. An icon is a 1em square in the text color. Press one to copy its call; import its module from gamut/ui/icons/. Soft is a piloted second tone style; Animate opts in to the icons that carry a motion. Preview them at 16, 20 or 24 px.",
+      <> " icons, drawn on one 24 px grid. An icon is a 1em square in the text color. Press one to copy its call; import its module from "
+      <> module_base
+      <> ". Soft is a piloted second tone style; Animate opts in to the icons that carry a motion. Preview them at 16, 20 or 24 px.",
     content: [
       html.div([attribute.class("filter-row")], [
         label.label(
@@ -3890,7 +4009,7 @@ fn icons_section(model: Model) -> Element(Msg) {
           ],
         ),
         toggle.toggle(
-          props: toggle.props(),
+          props: toggle.Props(..toggle.props(), size: toggle.Sm),
           attrs: [event.on_click(IconsAnimatedToggled)],
           pressed: model.icons_animated,
           content: [text("Animate")],
@@ -3898,13 +4017,13 @@ fn icons_section(model: Model) -> Element(Msg) {
       ]),
       ..list.map(groups, fn(group) {
         let category = case group {
-          [#(category, _, _, _), ..] -> category
+          [#(category, _, _, _, _), ..] -> category
           [] -> ""
         }
         html.div([attribute.class("icon-group")], [
           html.h3([attribute.class("icon-group-title")], [
             text(string.capitalise(category)),
-            html.code([], [text("gamut/ui/icons/" <> category)]),
+            html.code([], [text(module_base <> category)]),
           ]),
           html.ul([attribute.class("icon-grid")], list.map(group, cell)),
         ])
@@ -4304,81 +4423,6 @@ fn variants_demo(model: Model, slug: String) -> List(Element(Msg)) {
     html.div([attribute.class("demo-grid variant-stack")], content)
   }
   case slug {
-    "input" -> [
-      demo_block("Sizes", [
-        stack([
-          input.input(props: input.Props(size: input.Sm), attrs: [
-            attribute.aria_label("Small input"),
-            attribute.placeholder("Small"),
-          ]),
-          input.input(props: input.Props(size: input.Md), attrs: [
-            attribute.aria_label("Medium input"),
-            attribute.placeholder("Medium"),
-          ]),
-          input.input(props: input.Props(size: input.Lg), attrs: [
-            attribute.aria_label("Large input"),
-            attribute.placeholder("Large"),
-          ]),
-        ]),
-      ]),
-      demo_block("States", [
-        stack([
-          input.input(props: input.props(), attrs: [
-            attribute.aria_label("Disabled input"),
-            attribute.value("Disabled"),
-            attribute.disabled(True),
-          ]),
-          input.input(props: input.props(), attrs: [
-            attribute.aria_label("Read-only input"),
-            attribute.value("Read-only"),
-            attribute.readonly(True),
-          ]),
-          input.input(props: input.props(), attrs: [
-            attribute.aria_label("Invalid input"),
-            attribute.value("not-an-address"),
-            attribute.aria_invalid("true"),
-          ]),
-        ]),
-      ]),
-    ]
-    "textarea" -> [
-      demo_block("Sizes", [
-        stack([
-          textarea.textarea(
-            props: textarea.Props(size: textarea.Sm),
-            attrs: [attribute.aria_label("Small textarea"), attribute.rows(2)],
-            value: "Small",
-          ),
-          textarea.textarea(
-            props: textarea.Props(size: textarea.Lg),
-            attrs: [attribute.aria_label("Large textarea"), attribute.rows(2)],
-            value: "Large",
-          ),
-        ]),
-      ]),
-      demo_block("States", [
-        stack([
-          textarea.textarea(
-            props: textarea.props(),
-            attrs: [
-              attribute.aria_label("Disabled textarea"),
-              attribute.rows(2),
-              attribute.disabled(True),
-            ],
-            value: "Disabled",
-          ),
-          textarea.textarea(
-            props: textarea.props(),
-            attrs: [
-              attribute.aria_label("Invalid textarea"),
-              attribute.rows(2),
-              attribute.aria_invalid("true"),
-            ],
-            value: "Invalid",
-          ),
-        ]),
-      ]),
-    ]
     "field" -> [
       demo_block("Disabled", [
         field.field(
@@ -4391,10 +4435,7 @@ fn variants_demo(model: Model, slug: String) -> List(Element(Msg)) {
           control: fn(attrs) {
             input.input(
               props: input.props(),
-              attrs: list.append(attrs, [
-                attribute.value("Northwind"),
-                attribute.disabled(True),
-              ]),
+              attrs: list.append(attrs, [attribute.value("Northwind")]),
             )
           },
         ),
@@ -4474,9 +4515,9 @@ fn variants_demo(model: Model, slug: String) -> List(Element(Msg)) {
           attrs: [],
           legend: [text("Density")],
           content: [
-            static_radio(radio.Sm, True, False, "Small"),
-            static_radio(radio.Md, False, False, "Medium"),
-            static_radio(radio.Lg, False, False, "Large"),
+            static_radio("static-density", radio.Sm, True, False, "Small"),
+            static_radio("static-density", radio.Md, False, False, "Medium"),
+            static_radio("static-density", radio.Lg, False, False, "Large"),
           ],
         ),
       ]),
@@ -4486,8 +4527,8 @@ fn variants_demo(model: Model, slug: String) -> List(Element(Msg)) {
           attrs: [],
           legend: [text("Plan (locked)")],
           content: [
-            static_radio(radio.Md, True, True, "Team"),
-            static_radio(radio.Md, False, True, "Business"),
+            static_radio("static-plan", radio.Md, True, True, "Team"),
+            static_radio("static-plan", radio.Md, False, True, "Business"),
           ],
         ),
       ]),
@@ -4495,10 +4536,38 @@ fn variants_demo(model: Model, slug: String) -> List(Element(Msg)) {
     "toggle" -> [
       demo_block("Outline, three sizes", [
         row([
-          static_toggle(toggle.Outline, toggle.Sm, True, False, "Small"),
-          static_toggle(toggle.Outline, toggle.Md, False, False, "Medium"),
-          static_toggle(toggle.Outline, toggle.Lg, False, False, "Large"),
-          static_toggle(toggle.Outline, toggle.Md, True, True, "Disabled"),
+          preview_toggle(
+            model,
+            "toggle-sm",
+            toggle.Outline,
+            toggle.Sm,
+            False,
+            "Small",
+          ),
+          preview_toggle(
+            model,
+            "toggle-md",
+            toggle.Outline,
+            toggle.Md,
+            False,
+            "Medium",
+          ),
+          preview_toggle(
+            model,
+            "toggle-lg",
+            toggle.Outline,
+            toggle.Lg,
+            False,
+            "Large",
+          ),
+          preview_toggle(
+            model,
+            "toggle-dis",
+            toggle.Outline,
+            toggle.Md,
+            True,
+            "Disabled",
+          ),
         ]),
       ]),
     ]
@@ -4523,20 +4592,22 @@ fn variants_demo(model: Model, slug: String) -> List(Element(Msg)) {
               #(toggle_group.Lg, "Large"),
             ],
             fn(pair) {
+              let on_key = "tg-" <> pair.1
+              let off_key = "tg-off-" <> pair.1
               toggle_group.toggle_group(
                 props: toggle_group.props(),
                 attrs: [attribute.aria_label(pair.1 <> " toggle group")],
                 content: [
                   toggle_group.toggle(
                     props: toggle_group.ToggleProps(size: pair.0),
-                    attrs: [],
-                    pressed: True,
+                    attrs: [event.on_click(PreviewToggled(on_key))],
+                    pressed: set.contains(model.preview_toggles, on_key),
                     content: [text(pair.1)],
                   ),
                   toggle_group.toggle(
                     props: toggle_group.ToggleProps(size: pair.0),
-                    attrs: [],
-                    pressed: False,
+                    attrs: [event.on_click(PreviewToggled(off_key))],
+                    pressed: set.contains(model.preview_toggles, off_key),
                     content: [text("Off")],
                   ),
                 ],
@@ -4692,6 +4763,7 @@ fn static_switch(
 }
 
 fn static_radio(
+  group_name: String,
   size: radio.Size,
   checked: Bool,
   disabled: Bool,
@@ -4700,7 +4772,7 @@ fn static_radio(
   radio.labeled(
     props: radio.Props(size: size),
     attrs: [
-      attribute.name("static-" <> label),
+      attribute.name(group_name),
       attribute.disabled(disabled),
     ],
     checked: checked,
@@ -4708,16 +4780,24 @@ fn static_radio(
   )
 }
 
-fn static_toggle(
+fn preview_toggle(
+  model: Model,
+  key: String,
   variant: toggle.Variant,
   size: toggle.Size,
-  pressed: Bool,
   disabled: Bool,
   label: String,
 ) -> Element(Msg) {
+  let pressed = case disabled {
+    True -> True
+    False -> set.contains(model.preview_toggles, key)
+  }
   toggle.toggle(
     props: toggle.Props(variant: variant, size: size),
-    attrs: [attribute.disabled(disabled)],
+    attrs: [
+      attribute.disabled(disabled),
+      event.on_click(PreviewToggled(key)),
+    ],
     pressed: pressed,
     content: [text(label)],
   )
@@ -4731,7 +4811,9 @@ fn vertical_tabs(model: Model) -> Element(Msg) {
   html.div([attribute.class("vertical-tabs")], [
     tabs.tablist(
       props: props,
-      attrs: [event.on_keydown(TabKeyed)],
+      attrs: [
+        event.on_keydown(fn(key) { TabKeyed("side-tab-", tabs.Vertical, key) }),
+      ],
       content: list.index_map(["Overview", "Logs", "History"], fn(label, index) {
         tabs.tab(
           props: props,

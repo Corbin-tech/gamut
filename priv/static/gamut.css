@@ -182,6 +182,10 @@
     --gamut-space-m-l: clamp(1.5rem, 1.1522rem + 1.7391vw, 2.5rem);
     --gamut-space-l-xl: clamp(2rem, 1.3913rem + 3.0435vw, 3.75rem);
 
+    /* ——— icons ——— */
+    --gamut-icon-stroke: 2;
+    --gamut-icon-tone: color-mix(in oklch, currentColor 62%, var(--gamut-bg-app));
+
     /* ——— motion ——— */
     --gamut-motion-duration-instant: 50ms;
     --gamut-motion-duration-quick: 120ms;

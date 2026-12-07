@@ -4,6 +4,7 @@
 const watchers = new Map()
 
 export function watchOutside(id, callback) {
+  if (typeof document === "undefined") return
   unwatchOutside(id)
   const outside = (event) => {
     const root = document.getElementById(id)

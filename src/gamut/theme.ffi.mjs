@@ -35,17 +35,30 @@ function quietly(apply) {
 
 export function setTheme(value) {
   remember(THEME_KEY, value)
-  quietly((root) => {
-    if (value === "") delete root.dataset.theme
-    else root.dataset.theme = value
+  if (typeof document === "undefined") return
+  const root = document.documentElement
+  const current = root.dataset.theme ?? ""
+  if (current === value && root.style.colorScheme === value) return
+  quietly((el) => {
+    if (value === "") {
+      delete el.dataset.theme
+      el.style.removeProperty("color-scheme")
+    } else {
+      el.dataset.theme = value
+      el.style.colorScheme = value
+    }
   })
 }
 
 export function setBrand(value) {
   remember(BRAND_KEY, value)
-  quietly((root) => {
-    if (value === "") delete root.dataset.brand
-    else root.dataset.brand = value
+  if (typeof document === "undefined") return
+  const root = document.documentElement
+  const current = root.dataset.brand ?? ""
+  if (current === value) return
+  quietly((el) => {
+    if (value === "") delete el.dataset.brand
+    else el.dataset.brand = value
   })
 }
 

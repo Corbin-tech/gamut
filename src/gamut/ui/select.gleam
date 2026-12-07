@@ -129,7 +129,7 @@ pub fn select(
     None -> placeholder(props)
   }
   // With no options there is no option element to point at.
-  let active_attrs = case open && count > 0 {
+  let active_attrs = case open && count > 0 && active >= 0 && active < count {
     True -> [attribute.aria_activedescendant(option_id(id, active))]
     False -> []
   }
@@ -170,6 +170,9 @@ pub fn select(
           attribute.role("listbox"),
           // Named by the field label, like the combobox itself.
           attribute.aria_labelledby(id <> "-label"),
+          // A scrollable list is a tab stop by default: focus stays on the
+          // combobox, so Tab must pass over the list.
+          attribute.tabindex(-1),
           attribute.class("gamut-select__listbox"),
           // Keep DOM focus on the combobox when an option is pressed.
           event.advanced(
@@ -237,17 +240,20 @@ pub fn action(
 ) -> Result(Action, Nil) {
   let last = int.max(count - 1, 0)
   case open, key {
+    False, _ if count == 0 -> Error(Nil)
     False, "ArrowDown" | False, "ArrowUp" | False, "Enter" | False, " " ->
       Ok(Open(option.unwrap(selected, 0)))
     False, "Home" -> Ok(Open(0))
     False, "End" -> Ok(Open(last))
     False, _ -> Error(Nil)
+    True, "Escape" -> Ok(Close)
+    True, "Tab" if count == 0 -> Ok(Close)
+    True, _ if count == 0 -> Error(Nil)
     True, "ArrowDown" -> Ok(Move(int.min(active + 1, last)))
     True, "ArrowUp" -> Ok(Move(int.max(active - 1, 0)))
     True, "Home" -> Ok(Move(0))
     True, "End" -> Ok(Move(last))
     True, "Enter" | True, " " | True, "Tab" -> Ok(Choose(active))
-    True, "Escape" -> Ok(Close)
     True, _ -> Error(Nil)
   }
 }
@@ -285,7 +291,10 @@ fn key_listener(
           }
         })
       }
-      keyed -> keyed
+      Ok(_) as keyed -> {
+        typeahead.reset()
+        keyed
+      }
     }
     case keyed {
       Ok(action) ->

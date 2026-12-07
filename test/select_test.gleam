@@ -40,6 +40,7 @@ pub fn open_select_points_activedescendant_at_the_active_option_test() {
   let rendered = render(True, Some(2))
 
   should.be_true(string.contains(rendered, "role=\"listbox\""))
+  should.be_true(string.contains(rendered, "tabindex=\"-1\""))
   // The combobox and the listbox both take the field label as their name.
   string.split(rendered, "aria-labelledby=\"size-label\"")
   |> list.length
@@ -109,4 +110,29 @@ pub fn open_select_without_options_has_no_activedescendant_test() {
     |> element.to_string
 
   should.be_false(string.contains(rendered, "aria-activedescendant"))
+}
+
+pub fn select_keys_with_no_options_close_on_escape_or_tab_test() {
+  select.action(key: "Escape", open: True, active: 0, selected: None, count: 0)
+  |> should.equal(Ok(Close))
+  select.action(key: "Tab", open: True, active: 0, selected: None, count: 0)
+  |> should.equal(Ok(Close))
+  select.action(
+    key: "ArrowDown",
+    open: True,
+    active: 0,
+    selected: None,
+    count: 0,
+  )
+  |> should.equal(Error(Nil))
+  select.action(key: "Enter", open: True, active: 0, selected: None, count: 0)
+  |> should.equal(Error(Nil))
+  select.action(
+    key: "ArrowDown",
+    open: False,
+    active: 0,
+    selected: None,
+    count: 0,
+  )
+  |> should.equal(Error(Nil))
 }

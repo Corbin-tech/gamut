@@ -61,28 +61,42 @@ test("toast: the timer waits while the pointer or focus is on the region", async
   await settle(page);
   assert.equal(await page.locator(".gamut-toast").count(), 1, "toast timed out under the pointer");
   await page.mouse.move(5, 5);
+  // Focusing the dismiss button also holds the timer; blurring to body must resume it.
+  await page.locator(".gamut-toast__dismiss").first().focus();
+  await page.clock.runFor(8000);
+  await settle(page);
+  assert.equal(await page.locator(".gamut-toast").count(), 1, "toast timed out while focused");
+  await page.evaluate(() => document.activeElement?.blur());
   await page.clock.runFor(7000);
   await settle(page);
-  assert.equal(await page.locator(".gamut-toast").count(), 0, "toast did not time out after the pointer left");
+  assert.equal(await page.locator(".gamut-toast").count(), 0, "toast stayed frozen after focusout to body");
 });
 
-test("toast: repeats collapse and keyboard dismissal does not drop focus", async () => {
+test("toast: repeats collapse and keyboard dismissal hands focus to next toast then opener", async () => {
   const page = await app.open();
   const save = page.getByRole("button", { name: "Save draft" }).first();
+  const fail = page.getByRole("button", { name: "Upload a large file" }).first();
   await save.click();
   await save.click();
   await settle(page);
   assert.equal(await page.locator(".gamut-toast").count(), 1);
   assert.match(await page.locator(".gamut-toast").first().textContent(), /Draft saved\. \(2\)/);
   assert.equal(await page.locator(".gamut-toast > .gamut-icon").count(), 1);
+  await fail.click();
+  await settle(page);
+  assert.equal(await page.locator(".gamut-toast").count(), 2);
   await page.locator(".gamut-toast__dismiss").first().focus();
   await press(page, "Enter");
+  assert.equal(await page.locator(".gamut-toast").count(), 1);
+  assert.equal(await focused(page), "button Dismiss");
+  await press(page, "Enter");
   assert.equal(await page.locator(".gamut-toast").count(), 0);
-  assert.equal(await focused(page), "button Save draft");
+  assert.equal(await focused(page), "button Upload a large file");
 });
 
-test("date picker: grid keys, Escape returns focus to the trigger", async () => {
+test("date picker: grid keys, field description on trigger, Escape returns focus", async () => {
   const page = await app.open();
+  assert.equal(await attr(page, "#due-trigger", "aria-describedby"), "due-help");
   await page.locator("#due-trigger").focus();
   await press(page, "Enter");
   assert.equal(await attr(page, "#due-trigger", "aria-expanded"), "true");
@@ -193,4 +207,19 @@ test("resizable: a drag ends when the button is released out of sight", async ()
   await settle(page);
   assert.equal(await handle.getAttribute("aria-valuenow"), dragged);
   await page.mouse.up();
+});
+
+test("resizable: right-click does not start a drag", async () => {
+  const page = await app.open();
+  const handle = page.locator("#editor [role=separator]");
+  await handle.scrollIntoViewIfNeeded();
+  const before = await handle.getAttribute("aria-valuenow");
+  const box = await handle.boundingBox();
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width / 2, y);
+  await page.mouse.down({ button: "right" });
+  await page.mouse.move(box.x + 80, y, { steps: 3 });
+  await settle(page);
+  assert.equal(await handle.getAttribute("aria-valuenow"), before);
+  await page.mouse.up({ button: "right" });
 });

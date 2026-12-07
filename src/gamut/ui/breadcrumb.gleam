@@ -10,9 +10,7 @@
 ////
 //// Deviation from the library's `(props, attrs, content)` call shape: the
 //// content is the typed `items` list, since a trail is a list of one of two
-//// kinds of item, not free content. `Props` is deliberately empty — it exists
-//// only so every gamut component shares one call shape; extend it by
-//// record-update if the component grows options.
+//// kinds of item, not free content.
 ////
 //// ```gleam
 //// breadcrumb.breadcrumb(
@@ -21,7 +19,7 @@
 ////   items: [
 ////     breadcrumb.CrumbLink([html.text("Home")], "/"),
 ////     breadcrumb.CrumbLink([html.text("Projects")], "/projects"),
-////     breadcrumb.CrumbCurrent([html.text("ui-components")]),
+////     breadcrumb.CrumbCurrent([html.text("gamut-components")]),
 ////   ],
 //// )
 //// ```
@@ -47,14 +45,14 @@ pub type Crumb(msg) {
   CrumbCurrent(label: List(Element(msg)))
 }
 
-/// Deliberately empty: kept so every gamut component shares one call shape.
+/// Typed, defaulted configuration for a breadcrumb trail.
 pub type Props {
   /// `label` names the landmark (default `"Breadcrumb"`); set it to
   /// translate.
   Props(label: String)
 }
 
-/// Default breadcrumb configuration (nothing to configure yet).
+/// Default breadcrumb configuration: landmark labelled `"Breadcrumb"`.
 pub fn props() -> Props {
   Props(label: "Breadcrumb")
 }

@@ -69,8 +69,10 @@ fn size_class(size: Size) -> String {
 }
 
 /// Mark a button as busy: sets `aria-busy="true"`, which draws a ring before
-/// the label and ignores presses until you remove it. Keep the label; say
-/// what is happening in it ("Saving…") or in a live region.
+/// the label and suppresses pointer hits while keeping keyboard focus on the
+/// button. Because a focused busy button can still be activated with Enter or
+/// Space, guard the action in `update` (or omit `event.on_click`) while busy.
+/// Keep the label; say what is happening in it ("Saving…") or in a live region.
 pub fn busy() -> Attribute(msg) {
   attribute.aria_busy(True)
 }

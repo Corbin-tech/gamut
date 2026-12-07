@@ -26,8 +26,8 @@ pub fn glyph(d: String) -> Element(msg) {
 /// The shared icon root: 24px grid, 2px round stroke, currentColor.
 ///
 /// User attributes win by name; `class` values concatenate. Pass
-/// `attribute.attribute("aria-hidden", "false")` plus a label when an icon
-/// is meaningful on its own.
+/// [`labeled`](#labeled) (which sets `aria-hidden="false"`, `role="img"`,
+/// and `aria-label`) when an icon is meaningful on its own.
 pub fn icon(
   attrs: List(Attribute(msg)),
   glyphs: List(Element(msg)),
@@ -50,6 +50,16 @@ pub fn icon(
   )
 }
 
+/// Expose a standalone meaningful icon to assistive technology: removes
+/// `aria-hidden`, sets `role="img"`, and applies `aria-label`.
+pub fn labeled(label: String) -> List(Attribute(msg)) {
+  [
+    attribute.attribute("aria-hidden", "false"),
+    attribute.role("img"),
+    attribute.aria_label(label),
+  ]
+}
+
 /// Opt this icon in to its motion. An icon without a motion ignores it.
 ///
 /// ```gleam
@@ -62,6 +72,12 @@ pub fn animated() -> Attribute(msg) {
   attribute.class("gamut-icon--animated")
 }
 
+/// Play an [`animated`](#animated) icon from your own state (sets
+/// `data-play`). Remove it to reset before playing again.
+pub fn play() -> Attribute(msg) {
+  attribute.attribute("data-play", "")
+}
+
 /// The icon root for an icon that has a motion. Generated code calls this;
 /// `turn` is the rotation in degrees for the `rotate` motion, or `""`.
 pub fn motion(
@@ -70,13 +86,21 @@ pub fn motion(
   attrs: List(Attribute(msg)),
   glyphs: List(Element(msg)),
 ) -> Element(msg) {
+  let motion_attr = case preset {
+    "" -> []
+    _ -> [attribute.attribute("data-motion", preset)]
+  }
   let turn_style = case turn {
     "" -> []
     _ -> [attribute.style("--gamut-icon-turn", turn <> "deg")]
   }
   icon(
     attrs.merge(
-      [attribute.attribute("data-motion", preset), ..turn_style],
+      case motion_attr {
+        [] -> turn_style
+        [attr] -> [attr, ..turn_style]
+        _ -> turn_style
+      },
       attrs,
     ),
     glyphs,

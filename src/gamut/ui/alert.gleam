@@ -14,9 +14,10 @@
 //// Tone is never the only signal: pair the callout with an icon from
 //// `gamut/ui/icons` (e.g. `status.check_circle`, `status.info_circle`,
 //// `status.alert_triangle`, `status.x_circle`) and word the message so its
-//// meaning stands alone — the colors only reinforce it. Icons inherit the
-//// alert's text color via `currentColor`, so they pick up the tone for free;
-//// this module deliberately bakes none in.
+//// meaning stands alone — the colors only reinforce it. Direct child icons
+//// and the title from [`body`](#body) take the tone accent
+//// (`--gamut-alert-accent`) while the body text stays in `--gamut-text`;
+//// this module deliberately bakes no icon in.
 ////
 //// ```gleam
 //// alert.alert(
@@ -40,9 +41,10 @@
 //// Tokens consumed (scoped as `--gamut-alert-*` inside the component class):
 //// Neutral maps to `--gamut-bg-subtle`, `--gamut-text`,
 //// `--gamut-border-subtle`; every other tone maps to its semantic group —
-//// background `--gamut-{tone}-subtle`, text `--gamut-{tone}-text`, border
-//// `--gamut-{tone}` — plus `--gamut-space-m` padding, `--gamut-space-2xs`
-//// gap, and `--gamut-radius-md`.
+//// background `--gamut-{tone}-subtle`, accent `--gamut-{tone}-text` (used by
+//// the direct-child icon and title), border `--gamut-{tone}`, dismiss hover
+//// `--gamut-{tone}-subtle-hover` — while body text uses `--gamut-text`, plus
+//// `--gamut-space-m` padding, `--gamut-space-2xs` gap, and `--gamut-radius-md`.
 
 import gamut/internal/attrs
 import gamut/ui/icons/navigation

@@ -36,6 +36,7 @@ pub fn open_palette_is_a_modal_dialog_with_a_combobox_test() {
   should.be_true(string.contains(rendered, "role=\"combobox\""))
   should.be_true(string.contains(rendered, "aria-expanded=\"true\""))
   should.be_true(string.contains(rendered, "role=\"listbox\""))
+  should.be_true(string.contains(rendered, "tabindex=\"-1\""))
   should.be_true(string.contains(rendered, "gamut-command-palette__search-icon"))
   should.be_true(string.contains(rendered, "gamut-command-palette__footer"))
   should.be_true(string.contains(rendered, "Esc"))
@@ -78,5 +79,41 @@ pub fn palette_without_results_is_collapsed_test() {
 
   should.be_true(string.contains(rendered, "aria-expanded=\"false\""))
   should.be_false(string.contains(rendered, "role=\"listbox\""))
+  should.be_false(string.contains(rendered, "aria-activedescendant"))
+}
+
+pub fn empty_keyboard_hints_omits_footer_test() {
+  let rendered =
+    command_palette.command_palette(
+      props: command_palette.Props(
+        ..command_palette.props(),
+        id: "palette",
+        keyboard_hints: [],
+      ),
+      attrs: [],
+      open: True,
+      query: "",
+      active: 0,
+      groups: groups,
+      on_action: fn(a) { a },
+    )
+    |> element.to_string
+
+  should.be_false(string.contains(rendered, "gamut-command-palette__footer"))
+}
+
+pub fn out_of_range_active_emits_no_activedescendant_test() {
+  let rendered =
+    command_palette.command_palette(
+      props: command_palette.Props(..command_palette.props(), id: "palette"),
+      attrs: [],
+      open: True,
+      query: "",
+      active: 9,
+      groups: groups,
+      on_action: fn(a) { a },
+    )
+    |> element.to_string
+
   should.be_false(string.contains(rendered, "aria-activedescendant"))
 }

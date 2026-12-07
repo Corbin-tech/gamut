@@ -86,6 +86,12 @@ export function observeSections(callback) {
   for (const section of sections) sectionObserver.observe(section)
 }
 
+export function stopObservingSections() {
+  sectionObserver?.disconnect()
+  sectionObserver = null
+  lastSection = ""
+}
+
 // Keep the current link visible in the nav strip by scrolling the strip
 // sideways only. scrollIntoView would also scroll the page, which fights
 // the visitor's own scrolling.
@@ -109,10 +115,14 @@ export function copyText(text, callback) {
     callback(false)
     return
   }
-  navigator.clipboard.writeText(text).then(
-    () => callback(true),
-    () => callback(false),
-  )
+  try {
+    navigator.clipboard.writeText(text).then(
+      () => callback(true),
+      () => callback(false),
+    )
+  } catch {
+    callback(false)
+  }
 }
 
 // The skip link: put focus on the page's <main>, which scrolls it into
@@ -131,7 +141,10 @@ export function revealCurrent() {
   const box = document.querySelector(".page-layout .gamut-sidebar")
   const link = box?.querySelector('[aria-current="page"]')
   if (link == null) return
-  const top = link.offsetTop - box.offsetTop
+  const top =
+    link.getBoundingClientRect().top -
+    box.getBoundingClientRect().top +
+    box.scrollTop
   if (top < box.scrollTop || top + link.offsetHeight > box.scrollTop + box.clientHeight) {
     box.scrollTop = top - box.clientHeight / 2
   }
@@ -153,8 +166,10 @@ export function clearCustom() {
 // [hue, radius], or [-1, -1] when nothing is saved.
 export function savedCustom() {
   try {
-    const [hue, radius] = (localStorage.getItem("showcase-custom") ?? "").split(",").map(Number)
-    if (Number.isInteger(hue) && Number.isInteger(radius)) return [hue, radius]
+    const raw = localStorage.getItem("showcase-custom") ?? ""
+    if (!/^\d+,\d+$/.test(raw)) return [-1, -1]
+    const [hue, radius] = raw.split(",").map(Number)
+    if (hue >= 0 && hue <= 360 && radius >= 0 && radius <= 24) return [hue, radius]
   } catch {}
   return [-1, -1]
 }

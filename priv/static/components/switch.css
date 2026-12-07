@@ -104,7 +104,15 @@
 /* Forced colors: the track is a background, which the mode repaints, so
    draw the control in system colors: an outlined track, a solid knob. */
 @media (forced-colors: active) {
-  .gamut-switch__input {
+  .gamut-switch {
+    min-height: var(--gamut-switch-hit);
+    align-items: center;
+  }
+
+  .gamut-switch__input,
+  .gamut-switch__input:hover {
+    height: var(--gamut-switch-track-height);
+    padding-block: 0;
     background-color: ButtonFace;
     background-clip: border-box;
     border: 1px solid ButtonText;
@@ -122,5 +130,18 @@
 
   .gamut-switch__input:checked + .gamut-switch__visual {
     background-color: HighlightText;
+  }
+
+  .gamut-switch__input:disabled,
+  .gamut-switch__input:checked:disabled {
+    opacity: 1;
+    border-color: GrayText;
+    background-color: ButtonFace;
+  }
+
+  .gamut-switch__input:disabled + .gamut-switch__visual,
+  .gamut-switch__input:checked:disabled + .gamut-switch__visual {
+    opacity: 1;
+    background-color: GrayText;
   }
 }

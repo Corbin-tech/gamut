@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <!-- desc: QR code with finder squares and dots. -->
+  <!-- desc: QR code with three finder squares and a data corner. -->
   <path d="M4.5 3.5h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/>
   <path d="M15.5 3.5h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/>
   <path d="M4.5 14.5h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/>
-  <path d="M14 14h.01M18.5 14h.01M14 18.5h.01M18.5 18.5h.01"/>
+  <path d="M14.5 14.5h2v2h-2z"/>
+  <path d="M20.5 14.5v6h-6"/>
 </svg>

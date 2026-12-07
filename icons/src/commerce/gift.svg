@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <!-- desc: Lidded box with a ribbon and a two-loop bow. -->
-  <path d="M4.5 7.5h15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/>
-  <path d="M5 11.5v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>
-  <path d="M12 7.5v13"/>
-  <path d="M12 7.5H9a2.25 2.25 0 0 1 0-4.5c2 0 3 2.5 3 4.5"/>
-  <path d="M12 7.5h3a2.25 2.25 0 0 0 0-4.5c-2 0-3 2.5-3 4.5"/>
+  <!-- desc: Box with a lid line, a ribbon and a two-loop bow. -->
+  <path d="M3.5 9.5h17"/>
+  <path d="M5 9.5v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9"/>
+  <path d="M12 9.5v11"/>
+  <path d="M12 9.5H9a2.5 2.5 0 0 1 0-5c2 0 3 3 3 5"/>
+  <path d="M12 9.5h3a2.5 2.5 0 0 0 0-5c-2 0-3 3-3 5"/>
 </svg>

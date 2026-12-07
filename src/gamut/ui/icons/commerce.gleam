@@ -5,30 +5,29 @@ import gamut/ui/icons/icon
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 
-/// `credit-card` — Card with a magnetic stripe.
+/// `credit-card` — Card with a magnetic stripe and a signature line.
 pub fn credit_card(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph(
-      "M4.5 6h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z",
+      "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
     ),
-    icon.glyph("M2.5 10h19"),
+    icon.glyph("M3 10h18"),
+    icon.glyph("M7 15h3"),
   ])
 }
 
-/// `gift` — Lidded box with a ribbon and a two-loop bow.
+/// `gift` — Box with a lid line, a ribbon and a two-loop bow.
 pub fn gift(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph(
-      "M4.5 7.5h15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
-    ),
-    icon.glyph("M5 11.5v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"),
-    icon.glyph("M12 7.5v13"),
-    icon.glyph("M12 7.5H9a2.25 2.25 0 0 1 0-4.5c2 0 3 2.5 3 4.5"),
-    icon.glyph("M12 7.5h3a2.25 2.25 0 0 0 0-4.5c-2 0-3 2.5-3 4.5"),
+    icon.glyph("M3.5 9.5h17"),
+    icon.glyph("M5 9.5v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9"),
+    icon.glyph("M12 9.5v11"),
+    icon.glyph("M12 9.5H9a2.5 2.5 0 0 1 0-5c2 0 3 3 3 5"),
+    icon.glyph("M12 9.5h3a2.5 2.5 0 0 0 0-5c-2 0-3 3-3 5"),
   ])
 }
 
-/// `qr-code` — QR code with finder squares and dots.
+/// `qr-code` — QR code with three finder squares and a data corner.
 pub fn qr_code(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph(
@@ -40,7 +39,8 @@ pub fn qr_code(attrs: List(Attribute(msg))) -> Element(msg) {
     icon.glyph(
       "M4.5 14.5h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z",
     ),
-    icon.glyph("M14 14h.01M18.5 14h.01M14 18.5h.01M18.5 18.5h.01"),
+    icon.glyph("M14.5 14.5h2v2h-2z"),
+    icon.glyph("M20.5 14.5v6h-6"),
   ])
 }
 
@@ -66,7 +66,8 @@ pub fn shopping_cart(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph("M4 7h16l-2.5 9h-11z"),
     icon.glyph("M2.5 3H5L6.5 7"),
-    icon.glyph("M8 20h.01M16 20h.01"),
+    icon.glyph("M7 20a1 1 0 1 0 2 0a1 1 0 1 0-2 0"),
+    icon.glyph("M15.5 20a1 1 0 1 0 2 0a1 1 0 1 0-2 0"),
   ])
 }
 
@@ -76,7 +77,7 @@ pub fn tag(attrs: List(Attribute(msg))) -> Element(msg) {
     icon.glyph(
       "M4 5a1 1 0 0 1 1-1h6.6a2 2 0 0 1 1.4.6l7.7 7.7a2 2 0 0 1 0 2.8l-5.6 5.6a2 2 0 0 1-2.8 0L4.6 13a2 2 0 0 1-.6-1.4z",
     ),
-    icon.glyph("M8.5 8.5h.01"),
+    icon.glyph("M7.5 8.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0"),
   ])
 }
 
@@ -84,19 +85,18 @@ pub fn tag(attrs: List(Attribute(msg))) -> Element(msg) {
 pub fn ticket(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph(
-      "M4.5 6h15a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4v-2a2 2 0 0 1 2-2z",
+      "M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z",
     ),
-    icon.glyph("M12 10v4"),
+    icon.glyph("M12 9v6"),
   ])
 }
 
-/// `wallet` — Wallet with a flap and card slot.
+/// `wallet` — Billfold with a top flap and a clasp tab.
 pub fn wallet(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph(
-      "M4.5 5.5h15a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z",
+      "M3 6v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v2",
     ),
-    icon.glyph("M2.5 9.5h19"),
-    icon.glyph("M18.5 13.5h4"),
+    icon.glyph("M21 12h-3.5a1.5 1.5 0 0 0 0 3H21"),
   ])
 }

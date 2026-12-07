@@ -9,7 +9,7 @@
 //   - all path endpoints stay inside the 24px grid; a 1px safe zone is
 //     counted as a warning (not enforced — some glyphs deliberately touch it)
 //   - straight horizontal and vertical strokes sit on the 0.5px grid
-//   - optical size: the longest side of the drawn box is 16–20px (12px for
+//   - optical size: the longest side of the drawn box is 16–18px (12px for
 //     the compact marks) and the box is centered within 1.5px
 //   - kebab-case file names
 //
@@ -40,7 +40,15 @@ const ROOT_ATTRS = {
 };
 
 // Discoverability aliases emitted after the canonical function.
-const ALIASES = { x: ["close"], pencil: ["edit"], cog: ["settings"] };
+const ALIASES = {
+  x: ["close"],
+  pencil: ["edit"],
+  cog: ["settings"],
+  trash: ["delete"],
+  mail: ["email"],
+  loader: ["spinner"],
+  "more-horizontal": ["more"],
+};
 
 const errors = [];
 let warnings = 0;
@@ -220,14 +228,15 @@ function checkPath(name, d, box) {
 }
 
 // Optical size gate. Measured on the stroke centerline (the ink is 2px
-// larger): the longest side of an icon's bounding box must be 16–20px, and
+// larger): the longest side of an icon's bounding box must be 16–18px, and
 // the box must be centered within 1.5px. Simple marks that are drawn small
 // on purpose are listed in COMPACT and only need a longest side of 12px.
-const SIZE_MIN = 16, SIZE_MAX = 20, COMPACT_MIN = 12, CENTER_TOLERANCE = 1.5;
+const SIZE_MIN = 16, SIZE_MAX = 18, COMPACT_MIN = 12, CENTER_TOLERANCE = 1.5;
 const COMPACT = new Set([
   "check", "minus", "plus", "x", "more-horizontal", "more-vertical",
   "grip-vertical", "chevron-down", "chevron-left", "chevron-right",
-  "chevron-up", "chevrons-up-down", "arrow-up-right",
+  "chevron-up", "chevrons-up-down", "chevrons-left", "chevrons-right",
+  "arrow-up-right",
 ]);
 
 function checkOpticalSize(label, name, box) {

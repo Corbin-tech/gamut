@@ -5,6 +5,15 @@ import gamut/ui/icons/icon
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 
+/// `alert-circle` — Circle with an exclamation — alert.
+pub fn alert_circle(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
+    icon.glyph("M12 7.5v5"),
+    icon.glyph("M12 16.2h.01"),
+  ])
+}
+
 /// `alert-triangle` — Rounded triangle with an exclamation — warning.
 pub fn alert_triangle(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
@@ -25,10 +34,8 @@ pub fn ban(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `bell` — Bell with a clapper — notifications.
 pub fn bell(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph(
-      "M18 8.5A6 6 0 0 0 6 8.5c0 6-2.3 7.5-2.3 7.5h16.6c0 0-2.3-1.5-2.3-7.5",
-    ),
-    icon.glyph("M10 19.5a2 2 0 0 0 4 0"),
+    icon.glyph("M18 9A6 6 0 0 0 6 9c0 5.5-2.3 7-2.3 7h16.6c0 0-2.3-1.5-2.3-7"),
+    icon.glyph("M10 19a2 2 0 0 0 4 0"),
   ])
 }
 
@@ -75,18 +82,22 @@ pub fn info_circle(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `lightbulb` — Lightbulb on a screw base — an idea.
+/// `lightbulb` — Lightbulb over a base line — an idea.
 pub fn lightbulb(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M9.5 16.5v-2.05a6 6 0 1 1 5 0v2.05z"),
-    icon.glyph("M9.5 19h5"),
-    icon.glyph("M11 21.5h2"),
+    icon.glyph("M9.5 17v-2.55a6 6 0 1 1 5 0V17z"),
+    icon.glyph("M10 20.5h4"),
   ])
 }
 
 /// `loader` — Open arc — spinner; animate with CSS rotation.
 pub fn loader(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M12 3A9 9 0 1 1 3 12")])
+}
+
+/// Alias of `loader`.
+pub fn spinner(attrs: List(Attribute(msg))) -> Element(msg) {
+  loader(attrs)
 }
 
 /// `minus-circle` — Circle with a minus — remove.
@@ -105,11 +116,13 @@ pub fn plus_circle(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `sparkles` — Two four-point sparkles — magic.
+/// `sparkles` — A four-point sparkle with a small plus — magic.
 pub fn sparkles(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M9 3L10.5 7.5L15 9L10.5 10.5L9 15L7.5 10.5L3 9L7.5 7.5Z"),
-    icon.glyph("M17 13L18 16L21 17L18 18L17 21L16 18L13 17L16 16Z"),
+    icon.glyph(
+      "M10 4l1.8 4.7L16.5 10.5l-4.7 1.8L10 17l-1.8-4.7L3.5 10.5l4.7-1.8z",
+    ),
+    icon.glyph("M18 15v5M15.5 17.5h5"),
   ])
 }
 

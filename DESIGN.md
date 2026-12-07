@@ -61,12 +61,14 @@ CSS-first: transitions, `@starting-style`, and keyframes, all reading `--gamut-m
 - Pointer targets ≥ 24×24. No color-only state: under `forced-colors`, checked, pressed, current and selected states are drawn in `Highlight`/`HighlightText`, and tracks keep a system-color border. Live regions exist in the DOM before announcements.
 - The default face is **Instrument Sans** — a self-hosted characterful variable grotesque (SIL OFL 1.1, license in `priv/static/fonts/OFL.txt`), subset to latin + latin-ext, loaded by `fonts.css` from the entry stylesheet.
 
-## Icon grammar (123 stroke masters)
+## Icon grammar (132 stroke masters)
 
 - 24px grid, 1px safe zone, 2px stroke, round caps + joins, `fill="none"`, `stroke="currentColor"`.
 - Corner radii 2px (≥8px elements) / 1px (<8px) / 2.41px at 90° diagonal meets; ≥2px element spacing; kebab-case names.
 - Grid: straight horizontal and vertical strokes sit on the 0.5px grid, so their edges land on whole or half pixels at 24px. Curves and diagonals are free.
-- Optical size: measured on the stroke centerline, the longest side of the drawn box is 16–20px and the box is centered within 1.5px. A short list of compact marks (chevrons, `x`, `plus`, `minus`, `check`, the dot rows, `arrow-up-right`) may be as small as 12px.
+- Keylines (ink, stroke included): circle 20, square 18–19, portrait 16×20, landscape 20×16. No icon inks past 20px.
+- Optical size: the longest inked side is 18–20px (16–18px on the stroke centerline, which is what the generator measures) and the drawn box is centered within 1.5px. A short list of compact marks (chevrons, `x`, `plus`, `minus`, `check`, the dot rows, `arrow-up-right`) may be as small as 14px inked.
+- Dots: a standalone dot is a small circle of radius 0.5–1.25, so it inks 3–4.5px and survives at 16px. The 2px `h.01` dot is only for the tittle of `i`, `?` and `!`.
 - The generator enforces the grid, the optical size, and the root attributes. The corner radii and spacing are drawing rules and are checked by eye.
 - Stroke weight is a token: `--gamut-icon-stroke` (default `2`, in grid units).
 - Styles: **stroke** (v0.1) → **solid** and **duotone** (a token-driven second layer at reduced opacity) derived from the same shape grammar. No brand logos.

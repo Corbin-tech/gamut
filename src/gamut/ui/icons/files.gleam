@@ -12,7 +12,7 @@ pub fn clipboard(attrs: List(Attribute(msg))) -> Element(msg) {
       "M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2",
     ),
     icon.glyph(
-      "M10 2.5h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+      "M10 3h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z",
     ),
     icon.glyph("M10 12h4"),
   ])
@@ -37,26 +37,26 @@ pub fn code(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `database` — Stacked cylinder — data store.
 pub fn database(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M4 5.5a8 3 0 1 0 16 0a8 3 0 1 0-16 0"),
-    icon.glyph("M4 5.5v13a8 3 0 0 0 16 0v-13"),
-    icon.glyph("M4 12a8 3 0 0 0 16 0"),
+    icon.glyph("M5 6a7 3 0 1 0 14 0a7 3 0 1 0-14 0"),
+    icon.glyph("M5 6v12a7 3 0 0 0 14 0V6"),
+    icon.glyph("M5 12a7 3 0 0 0 14 0"),
   ])
 }
 
-/// `file-text` — Page with text lines — document.
+/// `file-text` — Page with two text lines — document.
 pub fn file_text(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M15 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6"),
-    icon.glyph("M15 2v4h4z"),
-    icon.glyph("M9 10h6M9 14h6M9 18h6"),
+    icon.glyph("M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"),
+    icon.glyph("M14 3v5h5z"),
+    icon.glyph("M9 13h6M9 17h6"),
   ])
 }
 
 /// `file` — Page with a folded top-right corner — file.
 pub fn file(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M15 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6"),
-    icon.glyph("M15 2v4h4z"),
+    icon.glyph("M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"),
+    icon.glyph("M14 3v5h5z"),
   ])
 }
 

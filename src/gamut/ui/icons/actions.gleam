@@ -72,10 +72,10 @@ pub fn filter(attrs: List(Attribute(msg))) -> Element(msg) {
 pub fn grip_vertical(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph(
-      "M8.25 5a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0M8.25 12a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0M8.25 19a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0",
+      "M7.75 5a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0M7.75 12a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0M7.75 19a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0",
     ),
     icon.glyph(
-      "M14.25 5a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0M14.25 12a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0M14.25 19a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0",
+      "M13.75 5a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0M13.75 12a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0M13.75 19a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0",
     ),
   ])
 }
@@ -83,9 +83,9 @@ pub fn grip_vertical(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `link` — Two chain links joined by a bar — hyperlink.
 pub fn link(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M9 17H7A5 5 0 0 1 7 7h2"),
-    icon.glyph("M15 7h2a5 5 0 0 1 0 10h-2"),
-    icon.glyph("M8 12h8"),
+    icon.glyph("M9 17H8A5 5 0 0 1 8 7h1"),
+    icon.glyph("M15 7h1a5 5 0 0 1 0 10h-1"),
+    icon.glyph("M8.5 12h7"),
   ])
 }
 
@@ -97,25 +97,30 @@ pub fn minus(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `more-horizontal` — Three dots in a row — more actions.
 pub fn more_horizontal(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M4.25 12a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0"),
-    icon.glyph("M11.25 12a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0"),
-    icon.glyph("M18.25 12a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0"),
+    icon.glyph("M3.75 12a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0"),
+    icon.glyph("M10.75 12a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0"),
+    icon.glyph("M17.75 12a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0"),
   ])
+}
+
+/// Alias of `more-horizontal`.
+pub fn more(attrs: List(Attribute(msg))) -> Element(msg) {
+  more_horizontal(attrs)
 }
 
 /// `more-vertical` — Three dots in a column — more actions.
 pub fn more_vertical(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M11.25 5a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0"),
-    icon.glyph("M11.25 12a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0"),
-    icon.glyph("M11.25 19a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0"),
+    icon.glyph("M10.75 5a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0"),
+    icon.glyph("M10.75 12a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0"),
+    icon.glyph("M10.75 19a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0"),
   ])
 }
 
 /// `paperclip` — Wire bent into three nested runs — attach a file.
 pub fn paperclip(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M10 8v7.5a2 2 0 0 0 4 0V6.5a4 4 0 0 0-8 0v9a6 6 0 0 0 12 0V8"),
+    icon.glyph("M10 8.5v7a2 2 0 0 0 4 0V7a4 4 0 0 0-8 0v8a6 6 0 0 0 12 0V8.5"),
   ])
 }
 
@@ -157,15 +162,13 @@ pub fn share(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `sliders` — Three tracks with staggered knobs — adjust levels.
+/// `sliders` — Two tracks with offset knobs — adjust levels.
 pub fn sliders(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M4 6h16"),
-    icon.glyph("M6 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
-    icon.glyph("M4 12h16"),
-    icon.glyph("M14 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
-    icon.glyph("M4 18h16"),
-    icon.glyph("M6 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
+    icon.glyph("M3 8h3.5M11.5 8H21"),
+    icon.glyph("M6.5 8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+    icon.glyph("M3 16h9.5M17.5 16H21"),
+    icon.glyph("M12.5 16a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
   ])
 }
 
@@ -180,6 +183,11 @@ pub fn trash(attrs: List(Attribute(msg))) -> Element(msg) {
     ),
     icon.glyph("M10 10.5v6.5M14 10.5v6.5"),
   ])
+}
+
+/// Alias of `trash`.
+pub fn delete(attrs: List(Attribute(msg))) -> Element(msg) {
+  trash(attrs)
 }
 
 /// `undo` — Arrow curling back to the left — undo.

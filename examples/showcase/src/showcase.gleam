@@ -3350,7 +3350,7 @@ fn alerts_demo() -> Element(Msg) {
     ),
     alert_demo(
       tone.Primary,
-      status.lightbulb([]),
+      status.sparkles([]),
       "New default face",
       "Instrument Sans ships by default. Swap it through --gamut-font-ui.",
     ),

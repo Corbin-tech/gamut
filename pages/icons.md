@@ -1,6 +1,6 @@
 # Icons
 
-gamut ships its own stroke-grammared icon set: 123 masters across 13
+gamut ships its own stroke-grammared icon set: 132 masters across 13
 category modules (`actions`, `commerce`, `communication`, `data`,
 `environment`, `files`, `form`, `media`, `navigation`, `security`, `status`,
 `time`, `users`). Icons are generated into typed Gleam functions — there is
@@ -17,10 +17,15 @@ Every source icon is a plain SVG obeying one shape:
   Paths stay unmerged so per-subpath draw-on animation remains possible.
 - Straight horizontal and vertical strokes sit on the 0.5px grid. Curves
   and diagonals are free.
-- Optical size: the longest side of the drawn box is 16–20px, measured on
-  the stroke centerline, and the box is centered within 1.5px. Compact
-  marks (chevrons, `x`, `plus`, `minus`, `check`, the dot rows,
-  `arrow-up-right`) may be as small as 12px.
+- Keylines, stroke included: circle 20, square 18–19, portrait 16×20,
+  landscape 20×16.
+- Optical size: the longest side of the drawn box is 16–18px, measured on
+  the stroke centerline (18–20px inked), and the box is centered within
+  1.5px. Compact marks (chevrons, `x`, `plus`, `minus`, `check`, the dot
+  rows, `arrow-up-right`) may be as small as 12px.
+- A standalone dot is a small circle (radius 0.5–1.25), not a zero-length
+  stroke, so it does not vanish at 16px. The tittles of `info-circle`,
+  `help-circle`, `alert-circle` and `alert-triangle` stay 2px.
 - Closed shapes round their corners: 2px on elements 8px or larger, 1px on
   smaller ones.
 - Kebab-case file names; an optional `<!-- desc: … -->` comment becomes the
@@ -52,13 +57,15 @@ icons/src/<category>/<name>.svg
   1px safe zone are counted as warnings, not errors — some glyphs
   deliberately touch it. A straight horizontal or vertical segment off the
   0.5px grid fails. The walker also flattens every curve to find the icon's
-  drawn box, and fails an icon whose longest side is outside 16–20px (12px
+  drawn box, and fails an icon whose longest side is outside 16–18px (12px
   for the compact marks, listed in `COMPACT` in the generator) or whose box
   is more than 1.5px off center. Kebab-case names are enforced, including
   aliases.
 - **Codegen.** One typed Gleam function per icon is written into its
   category module; a few discoverability aliases also emit (`close` for
-  `x`, `edit` for `pencil`, `settings` for `cog`). Because each icon is its own function, unused
+  `x`, `edit` for `pencil`, `settings` for `cog`, `delete` for `trash`,
+  `email` for `mail`, `spinner` for `loader`, `more` for
+  `more-horizontal`). Because each icon is its own function, unused
   icons are tree-shaken at the function level by any ES-module bundler.
 - **`--check`.** `node tools/gen-icons.mjs --check` runs validation without
   writing anything — the CI gate. Add `--stats` to print each icon's drawn

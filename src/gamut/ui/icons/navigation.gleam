@@ -50,6 +50,22 @@ pub fn chevron_up(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M6 15l6-6 6 6")])
 }
 
+/// `chevrons-left` — Two left-facing brackets — jump to the first.
+pub fn chevrons_left(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M11.5 6l-6 6 6 6"),
+    icon.glyph("M18.5 6l-6 6 6 6"),
+  ])
+}
+
+/// `chevrons-right` — Two right-facing brackets — jump to the last.
+pub fn chevrons_right(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M5.5 6l6 6-6 6"),
+    icon.glyph("M12.5 6l6 6-6 6"),
+  ])
+}
+
 /// `chevrons-up-down` — Opposed up and down brackets — open a list of choices.
 pub fn chevrons_up_down(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
@@ -104,6 +120,16 @@ pub fn panel_left(attrs: List(Attribute(msg))) -> Element(msg) {
       "M4.5 4H19.5A1.5 1.5 0 0 1 21 5.5v13A1.5 1.5 0 0 1 19.5 20H4.5A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4",
     ),
     icon.glyph("M9 4v16"),
+  ])
+}
+
+/// `panel-right` — Screen split by a right-hand panel.
+pub fn panel_right(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph(
+      "M4.5 4H19.5A1.5 1.5 0 0 1 21 5.5v13A1.5 1.5 0 0 1 19.5 20H4.5A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4",
+    ),
+    icon.glyph("M15 4v16"),
   ])
 }
 

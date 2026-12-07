@@ -13,7 +13,9 @@ pub fn calendar(attrs: List(Attribute(msg))) -> Element(msg) {
     ),
     icon.glyph("M3.5 9.5h17"),
     icon.glyph("M8 3v3M16 3v3"),
-    icon.glyph("M8 14.5h.01M12 14.5h.01"),
+    icon.glyph(
+      "M7.5 15a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0-1 0M11.5 15a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0-1 0M15.5 15a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0-1 0",
+    ),
   ])
 }
 

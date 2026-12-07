@@ -5,6 +5,33 @@ import gamut/ui/icons/icon
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 
+/// `align-center` — Three centered lines — center text.
+pub fn align_center(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M4 6h16"),
+    icon.glyph("M7 12h10"),
+    icon.glyph("M5.5 18h13"),
+  ])
+}
+
+/// `align-left` — Three lines flush left — align text left.
+pub fn align_left(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M4 6h16"),
+    icon.glyph("M4 12h10"),
+    icon.glyph("M4 18h13"),
+  ])
+}
+
+/// `align-right` — Three lines flush right — align text right.
+pub fn align_right(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M4 6h16"),
+    icon.glyph("M10 12h10"),
+    icon.glyph("M7 18h13"),
+  ])
+}
+
 /// `asterisk` — Six-rayed asterisk — required.
 pub fn asterisk(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M12 4v16M4.5 8l15 8M19.5 8l-15 8")])
@@ -40,9 +67,8 @@ pub fn circle_dot(attrs: List(Attribute(msg))) -> Element(msg) {
 pub fn eye_off(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph(
-      "M2.5 12c1.8-3.9 5.3-6.5 9.5-6.5s7.7 2.6 9.5 6.5c-1.8 3.9-5.3 6.5-9.5 6.5S4.3 15.9 2.5 12z",
+      "M3 12c1.7-3.9 5-6.5 9-6.5s7.3 2.6 9 6.5c-1.7 3.9-5 6.5-9 6.5s-7.3-2.6-9-6.5z",
     ),
-    icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
     icon.glyph("M4 4l16 16"),
   ])
 }
@@ -51,7 +77,7 @@ pub fn eye_off(attrs: List(Attribute(msg))) -> Element(msg) {
 pub fn eye(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph(
-      "M2.5 12c1.8-3.9 5.3-6.5 9.5-6.5s7.7 2.6 9.5 6.5c-1.8 3.9-5.3 6.5-9.5 6.5S4.3 15.9 2.5 12z",
+      "M3 12c1.7-3.9 5-6.5 9-6.5s7.3 2.6 9 6.5c-1.7 3.9-5 6.5-9 6.5s-7.3-2.6-9-6.5z",
     ),
     icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
   ])
@@ -63,6 +89,27 @@ pub fn italic(attrs: List(Attribute(msg))) -> Element(msg) {
     icon.glyph("M10 4h8"),
     icon.glyph("M6 20h8"),
     icon.glyph("M14.5 4l-5 16"),
+  ])
+}
+
+/// `list-ordered` — Numbered lines — ordered list.
+pub fn list_ordered(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M4.5 5L6 4v4.5"),
+    icon.glyph("M4 15.5a1.5 1.5 0 0 1 3 0c0 1.2-3 2.3-3 4h3"),
+    icon.glyph("M10 6h10"),
+    icon.glyph("M10 12h10"),
+    icon.glyph("M10 18h10"),
+  ])
+}
+
+/// `minus-square` — Square with a minus — indeterminate checkbox.
+pub fn minus_square(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph(
+      "M5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z",
+    ),
+    icon.glyph("M8 12h8"),
   ])
 }
 

@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <!-- desc: Parent node over two child nodes. -->
-  <path d="M10.5 4h3a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/>
-  <path d="M12 8v4M7.5 16v-4h9v4"/>
-  <path d="M6 16h3a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/>
-  <path d="M15 16h3a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z"/>
+  <path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
+  <path d="M4 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
+  <path d="M16 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
+  <path d="M12 7v5"/>
+  <path d="M6 17v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/>
 </svg>

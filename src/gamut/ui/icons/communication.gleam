@@ -5,11 +5,13 @@ import gamut/ui/icons/icon
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 
-/// `inbox` — Tray with a chevron slot — inbox.
+/// `inbox` — Tray with a slot for incoming items — inbox.
 pub fn inbox(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M6 4h12l3 8v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6l3-8z"),
-    icon.glyph("M9.5 12l2.5 2.5 2.5-2.5"),
+    icon.glyph(
+      "M5.7 6.2L3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5l-2.7-6.8A2 2 0 0 0 16.4 5H7.6a2 2 0 0 0-1.9 1.2z",
+    ),
+    icon.glyph("M3 13h5l1.5 3h5L16 13h5"),
   ])
 }
 
@@ -23,9 +25,14 @@ pub fn mail(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
+/// Alias of `mail`.
+pub fn email(attrs: List(Attribute(msg))) -> Element(msg) {
+  mail(attrs)
+}
+
 /// `message-circle` — Speech bubble with a lower-left tail — chat.
 pub fn message_circle(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [icon.glyph("M9.12 18.75A8 8 0 1 0 4.98 14.24L3.5 20.5Z")])
+  icon.icon(attrs, [icon.glyph("M8.91 19.2A8.5 8.5 0 1 0 4.51 14.41L3 21Z")])
 }
 
 /// `phone` — Handset with ear and mouth caps — call.
@@ -40,7 +47,7 @@ pub fn phone(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `rss` — Dot with two radiating arcs — feed.
 pub fn rss(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M4 20h.01"),
+    icon.glyph("M4 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0"),
     icon.glyph("M4 12a8 8 0 0 1 8 8"),
     icon.glyph("M4 4a16 16 0 0 1 16 16"),
   ])
@@ -49,7 +56,7 @@ pub fn rss(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `send` — Paper plane pointing up-right — send.
 pub fn send(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M21.5 2.5L2.5 9.5L14.5 21.5Z"),
-    icon.glyph("M21.5 2.5L8.5 15.5"),
+    icon.glyph("M21 3L3 9.6L14.4 21Z"),
+    icon.glyph("M21 3L8.7 15.3"),
   ])
 }

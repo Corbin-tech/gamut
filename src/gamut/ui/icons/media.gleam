@@ -24,7 +24,7 @@ pub fn image(attrs: List(Attribute(msg))) -> Element(msg) {
     icon.glyph(
       "M5 16.5l4.3-4.6a1 1 0 0 1 1.45 0l2.15 2.15 2.9-2.95a1 1 0 0 1 1.42 0l3.28 3.3",
     ),
-    icon.glyph("M16 8.5h.01"),
+    icon.glyph("M14.5 8.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0"),
   ])
 }
 
@@ -64,14 +64,13 @@ pub fn stop(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `video` — Video camera with a play mark.
+/// `video` — Video camera with a side lens.
 pub fn video(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph(
-      "M5 5.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z",
+      "M5 6h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
     ),
-    icon.glyph("M8 9.5v5L12.5 12z"),
-    icon.glyph("M16 9.5L19.5 7.5v9L16 14.5"),
+    icon.glyph("M16 10.5l5-3v9l-5-3"),
   ])
 }
 

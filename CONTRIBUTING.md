@@ -27,13 +27,14 @@ node tools/check-design.mjs         # design gates: contrast matrix, fluid
                                     # zoom-safety, component-CSS grammar
 node tools/gen-icons.mjs --check    # icon grammar (stroke, viewBox, safe zone)
 node tools/gen-scales.mjs           # regenerate priv/static/gamut-scales.css
-node tools/gen-icons.mjs            # regenerate src/gamut/ui/icons + priv
+node tools/gen-icons.mjs            # regenerate src/gamut/ui/icons
+node tools/gen-tokens.mjs           # regenerate the gamut/tokens constants
 ```
 
 CI (`.github/workflows/ci.yml`) runs `tools/ci.sh`, which also runs
 `git diff --exit-code` after the generators — **generated files must be
 committed in sync**: run the generators and commit the result with any change
-to `tools/scale-core.mjs` or the icon masters.
+to `tools/scale-core.mjs`, the icon masters, or a token in the CSS.
 
 ## Showcase
 

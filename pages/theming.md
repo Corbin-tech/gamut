@@ -33,7 +33,7 @@ rules win. Three consequences:
 |---|---|---|
 | Primitive | `--gamut-{family}-{step}`, e.g. `--gamut-accent-9` | Theme files only. Components never reference these. |
 | Semantic | `--gamut-{role}`, e.g. `--gamut-primary`, `--gamut-text-muted` | The only tier gamut components consume. Theme with it freely. |
-| Component | `--gamut-{component}-{property}`, e.g. `--gamut-button-height` | Per-component override points, scoped to the component's class. |
+| Component | `--gamut-{component}-{property}`, e.g. `--gamut-input-height` | Per-component override points, scoped to the component's class. |
 
 Primitive scales (`gray`, `accent`, `success`, `warning`, `danger`, `info`,
 steps 1–12) are generated into `priv/static/gamut-scales.css`. Each step has
@@ -141,11 +141,14 @@ with `data-brand` on `<html>`:
 From a running app: `theme.set_brand("tidewater")` (empty string clears it).
 
 Two presets ship: `tidewater` (hue 195) and `flare` (hue 350). Generate your
-own with:
+own from your project. No Node tooling is needed:
 
 ```sh
-node tools/gen-brand.mjs <kebab-name> <hue 0-359>
+gleam run -m gamut/brand -- <kebab-name> <hue 0-359> > priv/static/brands/<kebab-name>.css
 ```
+
+`gamut/brand.css(name:, hue:)` returns the same stylesheet as a `Result`,
+for build scripts.
 
 Pick a hue clear of the status hues — success 150, warning 75, danger 25,
 info 250 — so your brand color never reads as a status signal. The generated
@@ -155,14 +158,15 @@ Each preset declares light and dark variants and composes with both
 
 ### 4. Component tokens
 
-Every component exposes `--gamut-{component}-{property}` override points,
-defined inside its own class so setting one on the component (or an
-ancestor) restyles that component only. Real examples from
+Every component exposes `--gamut-{component}-{property}` override points.
+Each is declared on the component's own class, so set it on the component
+element itself. On an ancestor it has no effect, because the component's
+own declaration wins over an inherited value. Real examples from
 `priv/static/components/`:
 
 ```css
-/* Re-pad every card section at once */
-.my-card { --gamut-card-padding: var(--gamut-space-l); }
+/* Re-pad every card section at once: .my-card is on the card element. */
+.gamut-card.my-card { --gamut-card-padding: var(--gamut-space-l); }
 
 /* Un-danger an alert dialog's accent edge */
 .gamut-alert-dialog { --gamut-alert-dialog-accent: transparent; }
@@ -173,12 +177,68 @@ Others include `--gamut-input-height`, `--gamut-checkbox-box`,
 `--gamut-tooltip-show-delay`, `--gamut-skeleton-pulse-duration`. Each
 component's module documentation lists the tokens it consumes.
 
-### 5. The `gamut.overrides` layer
+### 5. Typed overrides from Gleam
+
+`gamut/tokens` has a constant for every token, typed by the kind of value
+it holds, so a length on a color token does not compile. The constants are
+generated from the stylesheets, so the module always covers every token.
+
+```gleam
+import gamut/tokens
+
+let brand = [
+  tokens.set(tokens.primary, tokens.oklch(0.55, 0.16, 330.0)),
+  tokens.set(tokens.radius, tokens.rem(0.25)),
+]
+
+// Once, in the document head: an unlayered :root rule.
+tokens.style_element(":root", brand)
+
+// A component token goes on the component, in its attrs.
+input.input(props: input.props(), attrs: [
+  tokens.style([tokens.set(tokens.input_height, tokens.rem(3.0))]),
+])
+```
+
+`tokens.stylesheet(selector, overrides)` returns the same rule as a string,
+and `tokens.style(overrides)` returns an inline `style` attribute.
+
+### 6. The `gamut.overrides` layer
 
 The last layer ships empty and is yours: a `@layer gamut.overrides` block in
 your stylesheet beats every other gamut layer without touching unlayered
 CSS. Use it for rule-level overrides (retiring a component's transition,
 restyling a selector); use unlayered `:root` for token values.
+
+## Scoped theming: the decision
+
+`data-theme` and `data-brand` stay on `<html>`. They swap primitive scales,
+and the semantic tokens are `var()` chains that resolve where they are
+declared, on `:root`. A one-attribute dark subtree would need gamut to
+re-declare every semantic chain at every scope. That doubles the token CSS,
+and wrapper-level declarations would beat your unlayered `:root`
+overrides, which breaks the first rule of this page.
+
+What does work in a subtree is setting **semantic token values**
+directly. Components read them by inheritance, so a wrapper with
+`tokens.style([...])` re-themes everything inside it:
+
+```gleam
+html.footer(
+  [
+    tokens.style([
+      tokens.set(tokens.surface, tokens.hex("1b1d22")),
+      tokens.set(tokens.text, tokens.hex("f2f2f4")),
+      tokens.set(tokens.border, tokens.hex("3a3d45")),
+    ]),
+  ],
+  footer_content,
+)
+```
+
+Derived tokens are resolved on `:root` too. If you change `primary` in a
+subtree, also set `primary_hover` and `primary_active` there, or they keep
+the root values.
 
 ## What is semver'd
 

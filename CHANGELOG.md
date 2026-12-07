@@ -17,7 +17,7 @@
 - Per-component CSS files (`priv/static/components/*.css`) imported into the `gamut.components` layer; shared `Tone` type; semantic tokens for element surfaces, overlays, stacking, disabled.
 - Fixed `attrs.merge` emitting library classes twice; `gleam_stdlib` declared as a direct dependency.
 - Default face: Instrument Sans (SIL OFL 1.1) self-hosted in `priv/static/fonts` (latin + latin-ext variable subsets), loaded via `fonts.css`.
-- Brand presets: `tools/gen-brand.mjs` + shipped examples `tidewater` (hue 195) and `flare` (hue 350); activated with `data-brand` on `<html>` (theming is root-level).
+- Brand presets: shipped examples `tidewater` (hue 195) and `flare` (hue 350); activated with `data-brand` on `<html>` (theming is root-level).
 - `tools/check-design.mjs` — CI design gates: WCAG contrast matrix (126 pairs × 6 themes, oklch→linear sRGB), the `max ≤ 2.5 × min` fluid rule, and the component-CSS grammar. Scales tuned to pass: solids darkened (light 9/10 → L .50/.44; dark .52/.46 with dark-mode hover darkening), focus ring = accent-9.
 - Icon catalog module (`gamut/ui/icons/catalog`) for docs/showcase; catalog codegen bug fixed (aliases only).
 - Hexdocs pages: theming, icons, motion, accessibility.
@@ -29,7 +29,12 @@
 
 - Showcase site: `examples/showcase/build.sh` builds a static site that works under any base path, and `.github/workflows/pages.yml` deploys it to GitHub Pages. Component pages at `#/components/<module>` pair each live demo with its code, its APG pattern, and the tokens it reads (read from its stylesheet at runtime).
 
+- `gamut/tokens`: a typed constant for every token (122, generated from the stylesheets by `tools/gen-tokens.mjs`). Phantom kinds make `tokens.set(tokens.primary, tokens.rem(1.0))` a compile error. Output as an inline `style`, a CSS rule, or a `<style>` element.
+- `gamut/brand`: brand presets from Gleam, `gleam run -m gamut/brand -- <name> <hue>`, on both targets. It replaces `tools/gen-brand.mjs`, and CI regenerates the shipped presets with it.
+- Theming guide: the scoped-theming decision. `data-theme` and `data-brand` stay root-level. Semantic token values set on a wrapper re-theme that subtree.
+
 ### Fixed
+- Theming guide: component tokens must be set on the component element. On an ancestor they have no effect, but the guide said they did.
 - `gleam.toml` `links` moved above `[repository]`. Below it, TOML read it as `repository.links`, so the links never reached Hex.
 - `tabs.focus(id)` effect (dual-target FFI, `src/gamut/tabs.ffi.mjs` + `gamut_tabs_ffi.erl`): automatic activation now moves DOM focus to the newly selected tab, per the APG — wire it from `update` on arrow/Home/End.
 - `--gamut-text-xs` fluid floor raised to 0.75rem (12px) — help text, badges, kbd, tooltips, and sm buttons no longer render sub-12px.

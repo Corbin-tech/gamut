@@ -63,7 +63,7 @@ import gamut/theme
 // theme.mode(theme.Dark), theme.brand("tidewater")
 ```
 
-Generate your own brand from a clone of this repo: `node tools/gen-brand.mjs <name> <hue>` → `priv/static/brands/<name>.css` (stay clear of the status hues: 150/75/25/250).
+Set token values from Gleam with the typed `gamut/tokens` module (a length on a color token does not compile), and generate your own brand preset without Node: `gleam run -m gamut/brand -- <name> <hue> > brands/<name>.css` (stay clear of the status hues: 150/75/25/250).
 
 ## Showcase
 

@@ -17,9 +17,9 @@ Where gamut is headed. Dates are not promised; order is.
 
 ## Theming API
 
-- A typed `gamut/tokens` module for setting token overrides from Gleam instead of hand-written CSS.
-- Brand generation as a Gleam entry point (`gleam run -m gamut/brand`), so consumers do not need the Node tooling.
-- Decide on scoped (subtree) theming. Today theming is root-level by design; see the Theming guide.
+- [x] A typed `gamut/tokens` module for setting token overrides from Gleam instead of hand-written CSS.
+- [x] Brand generation as a Gleam entry point (`gleam run -m gamut/brand`), so consumers do not need the Node tooling.
+- [x] Scoped (subtree) theming decided: attributes stay root-level, and semantic token values set on a wrapper re-theme the subtree. See the Theming guide.
 
 ## v0.2 "Overlays"
 

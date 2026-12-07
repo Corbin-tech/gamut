@@ -8,11 +8,13 @@ CONTRIBUTING.md for the component rules. ROADMAP.md is the plan.
   fails.
 - Generated files: never edit by hand. Change the generator, run it, and
   commit both.
-  - `priv/static/gamut-scales.css` ← `tools/gen-scales.mjs` (curves in
-    `tools/scale-core.mjs`)
+  - `priv/static/gamut-scales.css` and `src/gamut/internal/scales.gleam` ←
+    `tools/gen-scales.mjs` (curves in `tools/scale-core.mjs`)
   - `src/gamut/ui/icons/*.gleam` ← `tools/gen-icons.mjs`
     (masters in `icons/src/`)
-  - `priv/static/brands/*.css` ← `tools/gen-brand.mjs`
+  - the constants block of `src/gamut/tokens.gleam` ← `tools/gen-tokens.mjs`
+    (reads the stylesheets; run it after you add or rename a token)
+  - `priv/static/brands/*.css` ← `gleam run -m gamut/brand -- <name> <hue>`
 - Do not read the generated icon modules, `docs/*.png`, `build/`,
   `manifest.toml`, or `examples/showcase/{build,assets}`. Grep them if you
   need one fact.

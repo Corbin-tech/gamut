@@ -26,7 +26,10 @@ step() {
 # Generated files must match their generators.
 generated_in_sync() {
   node tools/gen-scales.mjs && node tools/gen-icons.mjs &&
-    git diff --exit-code -- priv/static src/gamut/ui/icons
+    node tools/gen-tokens.mjs &&
+    gleam run -m gamut/brand -- tidewater 195 >priv/static/brands/tidewater.css &&
+    gleam run -m gamut/brand -- flare 350 >priv/static/brands/flare.css &&
+    git diff --exit-code -- priv/static src/gamut
 }
 
 # The version lives in three places. They must agree before a release.

@@ -1303,7 +1303,7 @@ fn brand_name(brand: Brand) -> String {
 
 // ——— header ————————————————————————————————————————————————————————————
 
-const repo_url = "https://github.com/Corbin-tech/gamut-components"
+const repo_url = "https://github.com/Corbin-tech/gamut"
 
 /// The overview's sections, in page order: id, label.
 const overview_sections = [

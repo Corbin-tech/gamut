@@ -19,7 +19,7 @@
 ////   items: [
 ////     breadcrumb.CrumbLink([html.text("Home")], "/"),
 ////     breadcrumb.CrumbLink([html.text("Projects")], "/projects"),
-////     breadcrumb.CrumbCurrent([html.text("gamut-components")]),
+////     breadcrumb.CrumbCurrent([html.text("gamut")]),
 ////   ],
 //// )
 //// ```

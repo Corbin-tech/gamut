@@ -7,14 +7,14 @@ gleam = ">= 1.18.0"
 # Top-level keys must come before the first [table]: below [repository],
 # `links` would parse as repository.links and never reach Hex.
 links = [
-  { title = "Showcase", href = "https://corbin-tech.github.io/gamut-components/" },
-  { title = "Changelog", href = "https://github.com/Corbin-tech/gamut-components/blob/main/CHANGELOG.md" },
+  { title = "Showcase", href = "https://corbin-tech.github.io/gamut/" },
+  { title = "Changelog", href = "https://github.com/Corbin-tech/gamut/blob/main/CHANGELOG.md" },
 ]
 
 [repository]
 type = "github"
 user = "Corbin-tech"
-repo = "gamut-components"
+repo = "gamut"
 
 [dependencies]
 lustre = ">= 5.7.0 and < 6.0.0"

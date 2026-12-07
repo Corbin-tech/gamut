@@ -86,8 +86,10 @@ function arcPoints(x1, y1, rx, ry, rot, large, sweep, x2, y2) {
 
 // Reads a command's numbers. In an arc, the two flags are single digits
 // and may run into the next number ("0 013 3" is flags 0, 1 then 3 3).
+// Returns null when anything in the text is not a number: a browser stops
+// drawing at that point, so the icon would be incomplete.
 function parseNumbers(text, isArc) {
-  const number = /\s*,?\s*(-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)/y;
+  const number = /\s*,?\s*([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)/y;
   const flag = /\s*,?\s*([01])/y;
   const nums = [];
   let at = 0;
@@ -99,6 +101,7 @@ function parseNumbers(text, isArc) {
     nums.push(parseFloat(m[1]));
     at = re.lastIndex;
   }
+  if (text.slice(at).trim() !== "") return null;
   return nums;
 }
 
@@ -159,13 +162,20 @@ function checkPath(name, d, box) {
   const mirror = (f) => (family === f ? [2 * cx - px, 2 * cy - py] : [cx, cy]);
   const unknown = d.match(/[^MmLlHhVvCcSsQqTtAaZzeE\d\s.,+-]/);
   if (unknown) errors.push(`${name}: unvalidated path command '${unknown[0]}'`);
+  if (!/^\s*[Mm]/.test(d)) errors.push(`${name}: path data must start with a move`);
   for (const [, cmd, args] of d.matchAll(/([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)/g)) {
     if (cmd.toLowerCase() === "z") {
       // Closing draws a straight line back to the subpath start.
       if (cx !== sx || cy !== sy) line(sx, sy);
+      px = cx; py = cy; family = "";
+      if (args.trim() !== "") errors.push(`${name}: unexpected '${args.trim()}' after ${cmd}`);
       continue;
     }
     const nums = parseNumbers(args, cmd.toLowerCase() === "a");
+    if (nums === null) {
+      errors.push(`${name}: malformed numbers in '${cmd}${args.trim()}'`);
+      continue;
+    }
     const rel = cmd === cmd.toLowerCase();
     const c = cmd.toLowerCase();
     const X = (n) => (rel ? cx + n : n), Y = (n) => (rel ? cy + n : n);

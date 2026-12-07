@@ -19,6 +19,7 @@
 - `alert.actions(attrs:, content:)` and `alert.dismiss(attrs:, label:, on_press:)` composition slots for action rows and dismissal.
 - Input and textarea component pages demonstrate small/medium/large, disabled, read-only, and invalid states.
 - Browser keyboard-contract coverage for checkbox, radio, switch, slider, toggle, toggle group, collapsible, popover, navigation menu, table sorting, scroll area, and sidebar.
+- Browser regression coverage for command-palette focus restoration and for reduced-motion behavior across motion tokens, spinner, skeleton, indeterminate progress, busy buttons, and animated icons.
 - The accessibility guide now records the screen-reader announcement and focus contracts for composite widgets.
 - Tokens `--gamut-border-control`, `--gamut-border-control-hover` and `--gamut-danger-active`.
 - Showcase: a landing section (what gamut is, install, quick start), a Guides page, a footer, a System theme option that follows the OS, a skip link, a document title per page, component pages with every size and state plus an options table, a component menu on narrow screens, purpose-based sections, a semantic-token table, and an icon catalogue with a filter, category groups and copy-on-press.
@@ -34,6 +35,7 @@
 - DESIGN.md: icon keylines (circle 20, square 18–19, portrait 16×20, landscape 20×16, stroke included) and a dot rule.
 
 ### Changed
+- The motion guide now counts the busy-button ring among the infinite animations that stop under reduced motion and states the inverse media gate for animated icons.
 - The sidebar demo's panel id no longer duplicates its demo heading id, so `aria-controls` names one element unambiguously.
 - A field error now replaces help in the markup and accessible description, not only visually. The showcase validates its email field on blur instead of on the first keystroke, and its placeholder is explicitly an example.
 - Read-only inputs and textareas use the subtle surface; checkbox, radio, and switch choice labels use the same small size and medium weight as field labels and radio legends.

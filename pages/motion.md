@@ -57,10 +57,15 @@ One media query collapses every duration token to `0.01ms`:
 
 Because every transition reads the tokens, the whole system follows — no
 per-component media queries. Collapsing a *finite* animation to ~0ms is
-correct, but an *infinite* animation would strobe, so the three infinite
+correct, but an *infinite* animation would strobe, so the four infinite
 loops in the library (spinner rotation, skeleton pulse, the indeterminate
-progress bar) stop explicitly with `animation: none` under the same media
-query, leaving static visuals.
+progress bar, and the busy-button ring) stop explicitly with
+`animation: none` under the same media query, leaving static visuals.
+
+Opt-in icon motion uses the inverse gate: those keyframes are only assigned
+inside `@media (prefers-reduced-motion: no-preference)`, so they never
+start when reduced motion is requested. Browser regression coverage checks
+both sides of the contract.
 
 ## The JS tier: `gamut/motion`
 

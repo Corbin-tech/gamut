@@ -95,6 +95,17 @@ test("alert dialog and sheet: Escape returns focus to the invoker", async () => 
   }
 });
 
+test("command palette: Escape returns focus to the invoking control", async () => {
+  const page = await app.open();
+  await trigger(page, "Open the palette").focus();
+  await press(page, "Enter");
+  await page.waitForSelector("#palette");
+  assert.ok(await inside(page, "palette"));
+  await press(page, "Escape");
+  assert.equal(await exists(page, "#palette"), false);
+  assert.equal(await focused(page), "button Open the palette");
+});
+
 test("command palette: arrows move the active command, no results collapses", async () => {
   const page = await app.open();
   await press(page, "Control+k");

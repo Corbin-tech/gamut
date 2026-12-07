@@ -30,6 +30,9 @@
 - DESIGN.md: icon keylines (circle 20, square 18–19, portrait 16×20, landscape 20×16, stroke included) and a dot rule.
 
 ### Changed
+- `combobox.combobox` gains a `selected` argument for the committed label (a pre-1.0 API break). The active suggestion keeps the APG `aria-selected` behavior, while the check mark and selected visual state belong only to the committed label. `combobox.Props` gains `placeholder`, and the input has a trailing chevron.
+- `command_palette.Props` gains `keyboard_hints`; the palette has a leading search icon and a keyboard-hint footer.
+- Select, combobox, breadcrumb, pagination and table affordances now use the icon set instead of text or CSS-drawn glyphs.
 - Light-mode scale step 8 is darker (L 0.685 → 0.620) so control borders reach 3:1; inputs, selects, textareas, outline buttons, checkboxes, radios, toggles and the switch's off track now use `--gamut-border-control`.
 - `--gamut-primary-active` is a darker step, so a press is visible after hover.
 - The progress and skeleton tracks, the slider fill, the kbd key, table sort arrows, pagination's current page, and field, select, toggle and menu label sizes were retuned for contrast and consistency. Field errors carry an icon; the date picker and toast use the icon set instead of text glyphs.

@@ -36,6 +36,8 @@
 import gamut/internal/attrs
 import gamut/internal/focus
 import gamut/ui/dialog
+import gamut/ui/icons/navigation
+import gamut/ui/kbd
 import gleam/dynamic/decode
 import gleam/int
 import gleam/list
@@ -59,7 +61,13 @@ pub type Group {
 /// Typed, defaulted configuration. The strings are props, so that they
 /// can be translated.
 pub type Props {
-  Props(id: String, label: String, placeholder: String, empty_label: String)
+  Props(
+    id: String,
+    label: String,
+    placeholder: String,
+    empty_label: String,
+    keyboard_hints: List(#(String, String)),
+  )
 }
 
 /// Default configuration. Set `id`: the focus trap targets it.
@@ -69,6 +77,11 @@ pub fn props() -> Props {
     label: "Command palette",
     placeholder: "Type a command or search…",
     empty_label: "No results",
+    keyboard_hints: [
+      #("↑↓", "Move"),
+      #("Enter", "Run"),
+      #("Esc", "Close"),
+    ],
   )
 }
 
@@ -124,6 +137,11 @@ pub fn command_palette(
       key_listener(active, count, on_action),
       ..active_attrs
     ])
+  let input_row =
+    html.div([attribute.class("gamut-command-palette__search")], [
+      navigation.search([attribute.class("gamut-command-palette__search-icon")]),
+      input,
+    ])
   let results = case count {
     0 -> [
       html.p(
@@ -155,6 +173,21 @@ pub fn command_palette(
       ),
     ]
   }
+  let footer = case props.keyboard_hints {
+    [] -> []
+    hints -> [
+      html.div(
+        [attribute.class("gamut-command-palette__footer")],
+        list.map(hints, fn(hint) {
+          let #(key, label) = hint
+          html.span([attribute.class("gamut-command-palette__footer-hint")], [
+            kbd.kbd([], [html.text(key)]),
+            html.span([], [html.text(label)]),
+          ])
+        }),
+      ),
+    ]
+  }
   dialog.view(
     props: dialog.Props(
       ..dialog.props(),
@@ -167,7 +200,7 @@ pub fn command_palette(
     role: dialog.Dialog,
     modifier: "gamut-command-palette",
     title: [html.text(props.label)],
-    content: [input, ..results],
+    content: [input_row, ..list.append(results, footer)],
   )
 }
 

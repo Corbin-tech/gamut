@@ -24,6 +24,7 @@
 //// The labels are props, so they can be translated.
 
 import gamut/internal/attrs
+import gamut/ui/icons/actions
 import gleam/int
 import gleam/list
 import lustre/attribute.{type Attribute}
@@ -136,7 +137,9 @@ pub fn pagination(
         Gap ->
           html.li([attribute.aria_hidden(True)], [
             html.span([attribute.class("gamut-pagination__gap")], [
-              html.text("…"),
+              actions.more_horizontal([
+                attribute.class("gamut-pagination__gap-icon"),
+              ]),
             ]),
           ])
         Page(page) -> {

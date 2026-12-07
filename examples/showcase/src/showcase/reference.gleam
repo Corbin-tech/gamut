@@ -570,6 +570,7 @@ toast.region(props: toast.region_props(), attrs: [], content: [
   open: model.city_open,
   active: model.city_active,
   query: model.query,
+  selected: model.selected_city,
   options: list.filter(cities, string.contains(_, model.query)),
   on_action: CityAction,
 )",

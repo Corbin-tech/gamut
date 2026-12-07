@@ -61,6 +61,8 @@ import gamut/internal/attrs
 import gamut/internal/focus
 import gamut/internal/typeahead
 import gamut/ui/floating
+import gamut/ui/icons/actions
+import gamut/ui/icons/navigation
 import gleam/dynamic/decode
 import gleam/int
 import gleam/list
@@ -156,13 +158,7 @@ pub fn select(
       ),
       [
         value,
-        html.span(
-          [
-            attribute.class("gamut-select__chevron"),
-            attribute.aria_hidden(True),
-          ],
-          [],
-        ),
+        navigation.chevron_down([attribute.class("gamut-select__chevron")]),
       ],
     )
   let listbox = case open {
@@ -187,18 +183,28 @@ pub fn select(
           ..floating.panel(id <> "-anchor", props.placement)
         ],
         list.index_map(options, fn(label, index) {
+          let chosen = selected == Some(index)
+          let check = case chosen {
+            True -> [actions.check([attribute.class("gamut-select__check")])]
+            False -> []
+          }
           html.div(
             [
               attribute.id(option_id(id, index)),
               attribute.role("option"),
-              attribute.aria_selected(selected == Some(index)),
+              attribute.aria_selected(chosen),
               attribute.class(case index == active {
                 True -> "gamut-select__option gamut-select__option--active"
                 False -> "gamut-select__option"
               }),
               event.on_click(on_action(Choose(index))),
             ],
-            [html.text(label)],
+            [
+              html.span([attribute.class("gamut-select__option-label")], [
+                html.text(label),
+              ]),
+              ..check
+            ],
           )
         }),
       ),

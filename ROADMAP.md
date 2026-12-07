@@ -33,7 +33,31 @@ Where gamut is headed. Dates are not promised; order is.
 - [x] Label hooks for localization: every built-in string is a prop.
 - Right-to-left support was dropped from v0.3 by decision.
 
-## Next
+## v0.4 "Component completion"
 
-- Type-to-select in `select` and `combobox`.
-- Per-component axe and keyboard-contract browser tests in CI.
+- [x] Combobox affordances: placeholder, trailing chevron, and active-vs-committed selection.
+- [x] Replace the remaining font/CSS glyph affordances with the icon set in select, table, pagination, and breadcrumb.
+- [x] Command palette affordances: leading search icon, a clearer overflow boundary, and a keyboard-hint footer.
+- [ ] Alert and toast composition: tone icons, action/dismissal slots, and duplicate collapsing.
+- [ ] Field polish: validation timing, a complete state matrix, and consistent label/help sizing.
+
+## v0.5 "Accessibility hardening"
+
+- [ ] Per-component axe and keyboard-contract browser tests in CI.
+- [ ] Real Windows High Contrast validation beyond browser forced-colors emulation.
+- [ ] Documented screen-reader expectations for composite widgets.
+- [ ] Focus-restoration and reduced-motion regression coverage.
+
+## v0.6 "Documentation and adoption"
+
+- [ ] Do/don't guidance and copy-paste-ready recipes for the highest-risk components.
+- [ ] Consumer integration examples beyond the showcase shell.
+- [ ] Migration notes for pre-1.0 API changes.
+- [ ] Docs-site polish once Pages is enabled by the repository owner.
+
+## v1.0 "Release readiness"
+
+- [ ] Public API and deprecation audit.
+- [ ] Package contents, changelog, versioning, and release automation review.
+- [ ] Bundle-size and runtime-performance budgets.
+- [ ] Final upgrade guide.

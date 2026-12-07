@@ -55,6 +55,10 @@
   color: var(--gamut-text-muted);
 }
 
+.gamut-pagination__gap-icon {
+  display: block;
+}
+
 @media (forced-colors: active) {
   .gamut-pagination__link[aria-current="page"] {
     background-color: Highlight;

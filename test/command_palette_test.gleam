@@ -36,6 +36,9 @@ pub fn open_palette_is_a_modal_dialog_with_a_combobox_test() {
   should.be_true(string.contains(rendered, "role=\"combobox\""))
   should.be_true(string.contains(rendered, "aria-expanded=\"true\""))
   should.be_true(string.contains(rendered, "role=\"listbox\""))
+  should.be_true(string.contains(rendered, "gamut-command-palette__search-icon"))
+  should.be_true(string.contains(rendered, "gamut-command-palette__footer"))
+  should.be_true(string.contains(rendered, "Esc"))
 }
 
 pub fn commands_are_indexed_across_groups_test() {

@@ -35,11 +35,23 @@ To track unreleased work on `main`, use a git dependency instead. Pin `ref` to a
 gamut = { git = "https://github.com/Corbin-tech/ui-components", ref = "main" }
 ```
 
-Link the stylesheet (ships in the package’s `priv/static/`):
+Copy the stylesheet and fonts into the directory your app serves static files from. They ship in the package’s `priv/static/`; with Lustre dev tools that directory is `assets/`:
+
+```sh
+gleam deps download
+mkdir -p assets
+cp -R build/packages/gamut/priv/static/. assets/
+```
+
+Run the copy again after you upgrade gamut. A server (Wisp, Mist) can skip the copy and serve the package’s `priv/static/` directory directly.
+
+Then link it. `gamut.min.css` is the whole system in one minified file:
 
 ```html
-<link rel="stylesheet" href="/gamut.css" />
+<link rel="stylesheet" href="/gamut.min.css" />
 ```
+
+`gamut.css` is the same styles as readable source: one `@import` per component, for development or for linking a subset of `components/*.css` yourself.
 
 ```gleam
 import gamut/ui/button
@@ -56,7 +68,7 @@ fn view() {
 
 ## Theming
 
-Link `gamut.css` — it pulls in the generated color scales, the default face (Instrument Sans), and every component stylesheet. Pick a mode with `data-theme` and a brand preset with `data-brand` on the `<html>` element. Theming is root-level by design: semantic tokens are `var()` chains that resolve where they are declared, so setting the attributes on a wrapper would swap primitives but not semantics (see the Theming guide in the docs).
+Either stylesheet pulls in the generated color scales, the default face (Instrument Sans), and every component stylesheet. Pick a mode with `data-theme` and a brand preset with `data-brand` on the `<html>` element. Theming is root-level by design: semantic tokens are `var()` chains that resolve where they are declared, so setting the attributes on a wrapper would swap primitives but not semantics (see the Theming guide in the docs).
 
 ```gleam
 import gamut/theme

@@ -5,6 +5,7 @@
 ### Added
 - Nine components, each with an APG reference, tests, a showcase demo, and a component page: `combobox` (list autocomplete), `command_palette` (combobox in a modal dialog, with a Meta/Ctrl+K `shortcut`), `date_picker` (calendar grid with its own `Date` math), `navigation_menu` (disclosure navigation), `context_menu`, `hover_card`, `scroll_area`, `resizable` (window splitter, pointer and keyboard), `sidebar`.
 - Label hooks: `dialog`, `alert_dialog`, and `sheet` take `close_label`; `breadcrumb` takes `label`. Every built-in string is now a prop.
+- `priv/static/gamut.min.css`: the whole system in one minified file (one request instead of 43), built by `tools/gen-bundle.mjs` and kept in sync by CI. The README now shows how to copy the stylesheet and fonts into an app.
 - `gamut-visually-hidden` utility class in the `gamut.utilities` layer.
 - No-flash theming: `theme.set` and `theme.set_brand` remember the choice; `theme.restore()` (or `restore_script`) re-applies it in the `<head>` before the first paint; `theme.color_scheme_meta()` paints the browser canvas in the right mode before CSS loads; `saved_mode` and `saved_brand` start the model in agreement. A mode or brand switch turns transitions off for one frame, so the page changes at once instead of in a wave of color.
 - `date_picker` trigger is named by a field label (`aria-labelledby="{id}-label {id}-trigger"`).

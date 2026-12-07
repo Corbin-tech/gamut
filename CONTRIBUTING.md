@@ -29,6 +29,7 @@ node tools/gen-icons.mjs --check    # icon grammar (stroke, viewBox, safe zone)
 node tools/gen-scales.mjs           # regenerate priv/static/gamut-scales.css
 node tools/gen-icons.mjs            # regenerate src/gamut/ui/icons
 node tools/gen-tokens.mjs           # regenerate the gamut/tokens constants
+node tools/gen-bundle.mjs           # regenerate priv/static/gamut.min.css
 ```
 
 CI (`.github/workflows/ci.yml`) runs `tools/ci.sh`, which also runs

@@ -17,7 +17,7 @@ change.
 | Primitive scale names (the theme-file tier) | `--gamut-accent-1` … `--gamut-accent-12` |
 | The layer names and their order | `gamut.tokens`, `gamut.components`, `gamut.overrides` |
 | Theme attributes and their values | `data-theme="dark"`, `data-brand="<name>"` |
-| Stylesheet paths in `priv/static/` | `gamut.css`, `brands/<name>.css` |
+| Stylesheet paths in `priv/static/` | `gamut.css`, `gamut.min.css`, `brands/<name>.css` |
 | The rendered ARIA contract | roles, `aria-*` wiring, and keyboard behavior that a module doc promises |
 
 ## What is not public API

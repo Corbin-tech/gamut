@@ -36,7 +36,7 @@ Drawn from the module docstrings in `src/gamut/ui/`:
 | `skeleton` | No APG pattern | `aria-hidden="true"` baked in — announce loading from a parent `role="status"` live region. |
 | `spinner` | No APG pattern | `aria-hidden="true"` baked in; same live-region guidance as skeleton. |
 | `switch` | APG Switch | Native `input[type=checkbox] role="switch"` — the HTML `checked` attribute, not `aria-checked`, per the pattern. |
-| `tabs` | APG Tabs | Controlled; roving `tabindex`, `aria-selected`, panels labelled and focusable. |
+| `tabs` | APG Tabs | Controlled; roving `tabindex`, `aria-selected`, panels labelled and focusable; `tabs.focus` moves DOM focus to the newly selected tab for automatic activation. |
 | `textarea` | Native `<textarea>` | Same reasoning as `input`. |
 | `toggle_group` | APG Button (toggle variant) | Native buttons with `aria-pressed`; pressed styling keys off the attribute, so it is CSS-only. |
 | `tooltip` | APG Tooltip | CSS-only in v0.1; never focusable, focus stays on the trigger, association via `aria-describedby` is caller-wired. |
@@ -72,12 +72,6 @@ Generated icons are decorative by default (`aria-hidden="true"`); see
 
 Read the module docs for the full wording; the gaps:
 
-- **Tabs: arrow keys move the selection, but DOM focus does not follow.**
-  The roving `tabindex` means `Tab` still lands on the selected tab, but a
-  held arrow updates `aria-selected` without moving focus — v0.1 ships no
-  focus-management effect. The `tabs` module doc shows the one-line effect
-  to focus the newly selected tab from your `update`; a first-class effect
-  is the planned fix.
 - **Tooltip: `Escape` dismissal is caller-wired.** v0.1 tooltips are
   CSS-only (`:hover` / `:focus-within`), so there is no script listening
   for `Escape` — hide the bubble from your `update` when the trigger

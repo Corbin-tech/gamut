@@ -26,6 +26,10 @@
 ////   [`prev_index`](#prev_index).
 //// - `Home` selects the first tab (index `0`); `End` selects the last
 ////   tab (index `count - 1`).
+//// - With automatic activation, DOM focus follows the selection: return
+////   [`focus`](#focus) with the newly selected tab's `id` from your
+////   `update` whenever a key changes the selection, and the arrow keys
+////   visibly walk focus across the strip, as the APG expects.
 //// - `Space` / `Enter` activates the focused tab — only needed for manual
 ////   activation; the example uses automatic activation (selection follows
 ////   the arrow keys), which the pattern recommends when panels render
@@ -42,6 +46,7 @@
 //// import gamut/ui/tabs
 //// import gleam/int
 //// import gleam/list
+//// import lustre/effect.{type Effect}
 //// import lustre/element.{type Element, text}
 //// import lustre/element/html
 //// import lustre/event
@@ -57,19 +62,25 @@
 ////   TabKeyed(String)
 //// }
 ////
-//// pub fn update(model: Model, msg: Msg) -> Model {
+//// pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
 ////   case msg {
-////     TabClicked(index) -> Model(selected: index)
-////     TabKeyed(key) ->
-////       case key {
+////     TabClicked(index) -> #(Model(selected: index), effect.none())
+////     TabKeyed(key) -> {
+////       let selected = case key {
 ////         "ArrowRight" | "ArrowDown" ->
-////           Model(..model, selected: tabs.next_index(model.selected, tab_count))
+////           tabs.next_index(model.selected, tab_count)
 ////         "ArrowLeft" | "ArrowUp" ->
-////           Model(..model, selected: tabs.prev_index(model.selected, tab_count))
-////         "Home" -> Model(selected: 0)
-////         "End" -> Model(selected: tab_count - 1)
-////         _ -> model
+////           tabs.prev_index(model.selected, tab_count)
+////         "Home" -> 0
+////         "End" -> tab_count - 1
+////         _ -> model.selected
 ////       }
+////       // Automatic activation: focus follows the selection.
+////       #(
+////         Model(selected: selected),
+////         tabs.focus("invoice-tab-" <> int.to_string(selected)),
+////       )
+////     }
 ////   }
 //// }
 ////
@@ -117,16 +128,16 @@
 //// tab, and `Tab` inside the strip moves on to the panel — the keydown
 //// handler deliberately does NOT wrap the listener in
 //// `event.prevent_default`, so `Tab` keeps its native behavior. The
-//// trade-off: `Home`/`End` may also scroll the page; v0.2's focus
-//// management will prevent default only for the keys the pattern handles.
-//// One more gap to know about: holding an arrow key updates the selection
-//// (and which tab is in the page tab sequence) but does not move DOM
-//// focus — v0.1 ships no focus-management effect. If your product needs
-//// focus to visually follow the selection, focus the newly selected tab
-//// from your `update` with a one-line effect.
+//// trade-off: `Home`/`End` may also scroll the page; a future version may
+//// prevent default only for the keys the pattern handles.
+////
+//// Selection changes move DOM focus too, via [`focus`](#focus) — automatic
+//// activation without focus-follow leaves keyboard users stranded on a tab
+//// that is no longer selected.
 
 import gamut/internal/attrs
 import lustre/attribute.{type Attribute}
+import lustre/effect.{type Effect}
 import lustre/element.{type Element}
 import lustre/element/html
 
@@ -254,6 +265,20 @@ pub fn prev_index(selected: Int, count: Int) -> Int {
     False -> { selected - 1 + count } % count
   }
 }
+
+/// Focus-follow effect for automatic activation: moves DOM focus to the
+/// tab with `id`, once the updated DOM is in place (before the browser
+/// paints). Return this from your `update` whenever an arrow key, `Home`,
+/// or `End` changes the selection, so focus tracks `aria-selected` as the
+/// APG's automatic-activation pattern expects. Clicking a tab already
+/// focuses it natively, so clicks need no effect.
+pub fn focus(id: String) -> Effect(msg) {
+  effect.before_paint(fn(_dispatch, _root) { focus_tab(id) })
+}
+
+@external(erlang, "gamut_tabs_ffi", "focus_tab")
+@external(javascript, "../tabs.ffi.mjs", "focusTab")
+fn focus_tab(id: String) -> Nil
 
 fn orientation_class(orientation: Orientation) -> String {
   case orientation {

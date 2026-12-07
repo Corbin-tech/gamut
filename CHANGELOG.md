@@ -23,3 +23,9 @@
 - Hexdocs pages: theming, icons, motion, accessibility.
 - GitHub Actions CI: build both targets, test, generated-code sync check, icon grammar, design gates, docs build, showcase build.
 - Showcase app (`examples/showcase`): every component, token, and the 105-icon catalog with root-level theme/brand toggles — verified in a real browser (82 automated checks). Run: `./dev.sh && gleam run -m lustre/dev start`.
+
+### Fixed
+- `tabs.focus(id)` effect (dual-target FFI, `src/gamut/tabs.ffi.mjs` + `gamut_tabs_ffi.erl`): automatic activation now moves DOM focus to the newly selected tab, per the APG — wire it from `update` on arrow/Home/End.
+- `--gamut-text-xs` fluid floor raised to 0.75rem (12px) — help text, badges, kbd, tooltips, and sm buttons no longer render sub-12px.
+- Showcase reflow at 320–390px: `minmax(min(Nrem, 100%), 1fr)` on the auto-fit grids (`.scale-panels`, `.demo-grid--2`, `.demo-grid--cards`) — no more horizontal overflow (WCAG 1.4.10).
+- Showcase craft: brandmark is the page `h1`; demo labels no longer sit above headings (kicker ban); section intros measure 50ch with `text-wrap: pretty`.

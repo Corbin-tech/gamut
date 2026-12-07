@@ -198,7 +198,8 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     }
 
     // The tabs module's keyboard recipe: arrows wrap, Home/End jump to the
-    // ends. Selection follows the key (automatic activation).
+    // ends. Selection follows the key (automatic activation), and
+    // tabs.focus moves DOM focus to the newly selected tab.
     TabClicked(index) -> #(Model(..model, tab: index), effect.none())
     TabKeyed(key) -> {
       let tab = case key {
@@ -208,7 +209,11 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         "End" -> tab_count - 1
         _ -> model.tab
       }
-      #(Model(..model, tab: tab), effect.none())
+      let fx = case tab == model.tab {
+        True -> effect.none()
+        False -> tabs.focus("deploy-tab-" <> int.to_string(tab))
+      }
+      #(Model(..model, tab: tab), fx)
     }
 
     AccordionToggled(index) -> {
@@ -298,7 +303,7 @@ fn brand_name(brand: Brand) -> String {
 fn header(model: Model) -> Element(Msg) {
   html.header([attribute.class("showcase-header")], [
     html.div([attribute.class("showcase-brandmark")], [
-      html.span([attribute.class("showcase-title")], [text("gamut")]),
+      html.h1([attribute.class("showcase-title")], [text("gamut")]),
       html.span([attribute.class("showcase-subtitle")], [
         text("design system showcase"),
       ]),
@@ -378,6 +383,13 @@ fn demo_block(label: String, content: List(Element(Msg))) -> Element(Msg) {
     html.p([attribute.class("demo-label")], [text(label)]),
     ..content
   ])
+}
+
+// A demo block whose first content is a heading: no label above it — a
+// kicker/eyebrow over a heading is banned outright (craft floor), so the
+// heading speaks for itself.
+fn demo_block_unlabelled(content: List(Element(Msg))) -> Element(Msg) {
+  html.div([attribute.class("demo-block")], content)
 }
 
 // ——— 1. tokens ———————————————————————————————————————————————————————————
@@ -810,7 +822,7 @@ fn data_section() -> Element(Msg) {
     intro: "Badges across every tone × variant, the compositional card, avatars with the initials fallback, separators, skeletons, and spinners.",
     content: [
       demo_block("Badges", [badge_grid()]),
-      demo_block("Card", [demo_card()]),
+      demo_block_unlabelled([demo_card()]),
       demo_block("Avatars", [avatar_row()]),
       demo_block("Separators", [separators_demo()]),
       demo_block("Skeleton", [skeleton_demo()]),
@@ -1085,7 +1097,7 @@ fn disclosures_section(model: Model) -> Element(Msg) {
     intro: "Tabs with the APG keyboard contract (arrows wrap, Home/End jump), an accordion with the open set in the model, collapsibles, and a tooltip that Escape dismisses.",
     content: [
       demo_block("Tabs", [tabs_demo(model)]),
-      demo_block("Accordion", [accordion_demo(model)]),
+      demo_block_unlabelled([accordion_demo(model)]),
       demo_block("Collapsible", [collapsibles_demo(model)]),
       demo_block("Tooltip", [tooltip_demo(model)]),
     ],

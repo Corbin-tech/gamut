@@ -46,6 +46,43 @@ test("button: does not submit a form unless asked to", async () => {
   assert.deepEqual(types.filter((type) => type == null), []);
 });
 
+test("field: validation waits for blur and the error replaces help", async () => {
+  const page = await app.open();
+  const email = page.locator("#email");
+  await email.scrollIntoViewIfNeeded();
+  await email.fill("ada");
+  await settle(page);
+  assert.equal(await page.locator("#email-error").count(), 0);
+  assert.equal(await page.locator("#email-help").count(), 1);
+  await page.locator("#notes").click();
+  await settle(page);
+  assert.equal(await page.locator("#email-error").count(), 1);
+  assert.equal(await page.locator("#email-help").count(), 0);
+  assert.equal(await email.getAttribute("aria-describedby"), "email-error");
+  await email.fill("ada@example.com");
+  await settle(page);
+  assert.equal(await page.locator("#email-error").count(), 0);
+  assert.equal(await page.locator("#email-help").count(), 1);
+  assert.equal(await email.getAttribute("aria-describedby"), "email-help");
+});
+
+test("input and textarea pages: sizes and states are demonstrated", async () => {
+  const page = await app.open("#/components/input");
+  for (const id of ["input-sm", "input-md", "input-lg", "input-disabled", "input-readonly", "input-invalid"]) {
+    assert.equal(await page.locator(`#${id}`).count(), 1, id);
+  }
+  assert.equal(await page.locator("#input-disabled").isDisabled(), true);
+  assert.equal(await page.locator("#input-readonly").evaluate((el) => el.readOnly), true);
+  assert.equal(await page.locator("#input-invalid").getAttribute("aria-invalid"), "true");
+  await page.evaluate(() => (location.hash = "#/components/textarea"));
+  await settle(page);
+  for (const id of ["textarea-sm", "textarea-md", "textarea-lg", "textarea-disabled", "textarea-readonly"]) {
+    assert.equal(await page.locator(`#${id}`).count(), 1, id);
+  }
+  assert.equal(await page.locator("#textarea-disabled").isDisabled(), true);
+  assert.equal(await page.locator("#textarea-readonly").evaluate((el) => el.readOnly), true);
+});
+
 test("alert: the standard dismiss slot removes and restores the demo notice", async () => {
   const page = await app.open();
   const dismiss = page.getByRole("button", { name: "Dismiss contrast warning" });

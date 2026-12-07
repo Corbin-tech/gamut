@@ -140,6 +140,7 @@ pub type Model {
     page_tokens: PageTokens,
     // forms
     email: String,
+    email_touched: Bool,
     notes: String,
     receipt: Bool,
     shipping: String,
@@ -229,6 +230,7 @@ pub type Msg {
   IndexQueryChanged(String)
   SetBrand(Brand)
   EmailChanged(String)
+  EmailBlurred
   NotesChanged(String)
   ReceiptChanged(Bool)
   ShippingSelected(String)
@@ -326,6 +328,7 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       radius_px: radius_px,
       page_tokens: TokensLoading,
       email: "",
+      email_touched: False,
       notes: "Leave at the front desk if I'm out.",
       receipt: True,
       shipping: "standard",
@@ -609,6 +612,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     )
 
     EmailChanged(email) -> #(Model(..model, email: email), effect.none())
+    EmailBlurred -> #(Model(..model, email_touched: True), effect.none())
     NotesChanged(notes) -> #(Model(..model, notes: notes), effect.none())
     ReceiptChanged(receipt) -> #(
       Model(..model, receipt: receipt),
@@ -1966,18 +1970,178 @@ fn email_field(model: Model) -> Element(Msg) {
     id: "email",
     label: [text("Email")],
     help: [text("We only use it to send the receipt.")],
-    error: email_error(model.email),
+    error: email_error(model),
     control: fn(attrs) {
       input.input(
         props: input.props(),
         attrs: list.append(attrs, [
           attribute.type_("email"),
-          attribute.placeholder("name@studio.com"),
+          attribute.placeholder("Example: name@studio.com"),
           attribute.property("value", json.string(model.email)),
           event.on_input(EmailChanged),
+          event.on_blur(EmailBlurred),
         ]),
       )
     },
+  )
+}
+
+fn input_state_field(
+  id: String,
+  label: String,
+  size: input.Size,
+  field_props: field.Props,
+  control_attrs: List(Attribute(Msg)),
+  error: Option(List(Element(Msg))),
+) -> Element(Msg) {
+  field.field(
+    props: field_props,
+    attrs: [],
+    id: id,
+    label: [text(label)],
+    help: [],
+    error: error,
+    control: fn(attrs) {
+      input.input(
+        props: input.Props(size: size),
+        attrs: list.append(attrs, control_attrs),
+      )
+    },
+  )
+}
+
+fn input_states_demo() -> Element(Msg) {
+  demo_stack(
+    "Sizes and states",
+    [
+      html.div([attribute.class("demo-grid demo-grid--2")], [
+        input_state_field(
+          "input-sm",
+          "Small",
+          input.Sm,
+          field.props(),
+          [attribute.placeholder("Small input")],
+          None,
+        ),
+        input_state_field(
+          "input-md",
+          "Medium",
+          input.Md,
+          field.props(),
+          [attribute.placeholder("Medium input")],
+          None,
+        ),
+        input_state_field(
+          "input-lg",
+          "Large",
+          input.Lg,
+          field.props(),
+          [attribute.placeholder("Large input")],
+          None,
+        ),
+        input_state_field(
+          "input-disabled",
+          "Disabled",
+          input.Md,
+          field.Props(disabled: True),
+          [attribute.value("Can't edit this")],
+          None,
+        ),
+        input_state_field(
+          "input-readonly",
+          "Read-only",
+          input.Md,
+          field.props(),
+          [attribute.readonly(True), attribute.value("Read, don't edit")],
+          None,
+        ),
+        input_state_field(
+          "input-invalid",
+          "Invalid",
+          input.Md,
+          field.props(),
+          [attribute.value("missing-at")],
+          Some([text("That address has no @.")]),
+        ),
+      ]),
+    ],
+    "Disabled is wired by the field; read-only and invalid stay native input states.",
+  )
+}
+
+fn textarea_state_field(
+  id: String,
+  label: String,
+  size: textarea.Size,
+  field_props: field.Props,
+  control_attrs: List(Attribute(Msg)),
+  value: String,
+) -> Element(Msg) {
+  field.field(
+    props: field_props,
+    attrs: [],
+    id: id,
+    label: [text(label)],
+    help: [],
+    error: None,
+    control: fn(attrs) {
+      textarea.textarea(
+        props: textarea.Props(size: size),
+        attrs: list.append(attrs, control_attrs),
+        value: value,
+      )
+    },
+  )
+}
+
+fn textarea_states_demo() -> Element(Msg) {
+  demo_stack(
+    "Sizes and states",
+    [
+      html.div([attribute.class("demo-grid demo-grid--2")], [
+        textarea_state_field(
+          "textarea-sm",
+          "Small",
+          textarea.Sm,
+          field.props(),
+          [attribute.rows(2), attribute.placeholder("Small textarea")],
+          "",
+        ),
+        textarea_state_field(
+          "textarea-md",
+          "Medium",
+          textarea.Md,
+          field.props(),
+          [attribute.rows(3), attribute.placeholder("Medium textarea")],
+          "",
+        ),
+        textarea_state_field(
+          "textarea-lg",
+          "Large",
+          textarea.Lg,
+          field.props(),
+          [attribute.rows(4), attribute.placeholder("Large textarea")],
+          "",
+        ),
+        textarea_state_field(
+          "textarea-disabled",
+          "Disabled",
+          textarea.Md,
+          field.Props(disabled: True),
+          [attribute.rows(3)],
+          "Can't edit this.",
+        ),
+        textarea_state_field(
+          "textarea-readonly",
+          "Read-only",
+          textarea.Md,
+          field.props(),
+          [attribute.rows(3), attribute.readonly(True)],
+          "Read, don't edit.",
+        ),
+      ]),
+    ],
+    "Rows still control the visible height; size sets the minimum and text scale.",
   )
 }
 
@@ -2058,10 +2222,14 @@ fn chart_options(model: Model) -> Element(Msg) {
   ])
 }
 
-fn email_error(email: String) -> Option(List(Element(Msg))) {
-  case email == "" || string.contains(email, "@") {
-    True -> None
-    False -> Some([text("That address has no @.")])
+fn email_error(model: Model) -> Option(List(Element(Msg))) {
+  case
+    model.email_touched
+    && model.email != ""
+    && !string.contains(model.email, "@")
+  {
+    True -> Some([text("That address has no @.")])
+    False -> None
   }
 }
 
@@ -3209,8 +3377,8 @@ fn component_demo(model: Model, slug: String) -> List(Element(Msg)) {
   case slug {
     "button" -> buttons_demo()
     "field" -> [email_field(model)]
-    "input" -> [email_field(model)]
-    "textarea" -> [notes_field(model)]
+    "input" -> [email_field(model), input_states_demo()]
+    "textarea" -> [notes_field(model), textarea_states_demo()]
     "kbd" -> [kbd_line()]
     "checkbox" -> [receipt_checkbox(model)]
     "radio" -> [shipping_group(model)]
@@ -3369,7 +3537,7 @@ fn forms_section(model: Model) -> Element(Msg) {
   section(
     id: "forms",
     title: "Forms",
-    intro: "Everything that collects input. A field wires its label, help and error to the control for you; type an address without an @ to see the error replace the help line.",
+    intro: "Everything that collects input. A field wires its label, help and error to the control for you; type an address without an @ and leave the field to see the error replace the help line.",
     content: [
       html.div([attribute.class("demo-grid demo-grid--2")], [
         demo_block("Field and input", [email_field(model)]),

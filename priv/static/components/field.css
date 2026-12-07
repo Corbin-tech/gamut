@@ -25,8 +25,3 @@
   font-weight: 500;
   color: var(--gamut-danger-text);
 }
-
-/* While the error shows, it replaces the help line: one message at a time. */
-.gamut-field:has(.gamut-field__error) .gamut-field__help {
-  display: none;
-}

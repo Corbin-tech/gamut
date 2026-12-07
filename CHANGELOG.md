@@ -17,6 +17,7 @@
 - `button.Danger` (a destructive solid), `button.busy()` (sets `aria-busy` and draws a ring before the label) and `button.icon_only(label:)` (a square button with an accessible name).
 - `dropdown_menu.danger_item` for a destructive menu entry, and `alert.body(title:, content:)` for a titled callout.
 - `alert.actions(attrs:, content:)` and `alert.dismiss(attrs:, label:, on_press:)` composition slots for action rows and dismissal.
+- Input and textarea component pages demonstrate small/medium/large, disabled, read-only, and invalid states.
 - Tokens `--gamut-border-control`, `--gamut-border-control-hover` and `--gamut-danger-active`.
 - Showcase: a landing section (what gamut is, install, quick start), a Guides page, a footer, a System theme option that follows the OS, a skip link, a document title per page, component pages with every size and state plus an options table, a component menu on narrow screens, purpose-based sections, a semantic-token table, and an icon catalogue with a filter, category groups and copy-on-press.
 - Icons: 27 new masters — `more-vertical`, `grip-vertical`, `undo`, `redo`, `command` (actions); `sort-asc`, `sort-desc`, `list`, `grid` (data); `monitor` (environment); `save` (files); `bold`, `italic`, `underline`, `align-left`, `align-center`, `align-right`, `list-ordered`, `minus-square` (form); `chevrons-up-down`, `chevrons-left`, `chevrons-right`, `arrow-up-right`, `panel-right` (navigation); `plus-circle`, `minus-circle`, `alert-circle` (status). The set is now 132 masters.
@@ -31,6 +32,8 @@
 - DESIGN.md: icon keylines (circle 20, square 18–19, portrait 16×20, landscape 20×16, stroke included) and a dot rule.
 
 ### Changed
+- A field error now replaces help in the markup and accessible description, not only visually. The showcase validates its email field on blur instead of on the first keystroke, and its placeholder is explicitly an example.
+- Read-only inputs and textareas use the subtle surface; checkbox, radio, and switch choice labels use the same small size and medium weight as field labels and radio legends.
 - Toasts render a decorative tone icon automatically; the showcase collapses repeated identical notifications into a count instead of stacking duplicates.
 - `combobox.combobox` gains a `selected` argument for the committed label (a pre-1.0 API break). The active suggestion keeps the APG `aria-selected` behavior, while the check mark and selected visual state belong only to the committed label. `combobox.Props` gains `placeholder`, and the input has a trailing chevron.
 - `command_palette.Props` gains `keyboard_hints`; the palette has a leading search icon and a keyboard-hint footer.

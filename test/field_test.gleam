@@ -23,12 +23,9 @@ pub fn field_wires_label_help_and_error_test() {
 
   should.be_true(string.contains(rendered, "gamut-field"))
   should.be_true(string.contains(rendered, "for=\"email\""))
-  should.be_true(string.contains(rendered, "id=\"email-help\""))
+  should.be_false(string.contains(rendered, "id=\"email-help\""))
   should.be_true(string.contains(rendered, "id=\"email-error\""))
-  should.be_true(string.contains(
-    rendered,
-    "aria-describedby=\"email-help email-error\"",
-  ))
+  should.be_true(string.contains(rendered, "aria-describedby=\"email-error\""))
   should.be_true(string.contains(rendered, "aria-invalid=\"true\""))
   // The control receives the field id, wiring it to the label.
   should.be_true(string.contains(rendered, "gamut-input"))

@@ -30,10 +30,10 @@
 //// class): `--gamut-text-muted` (links and separators), `--gamut-text`
 //// (current page), `--gamut-space-2xs` (separator spacing), and the link
 //// color transition reads `--gamut-motion-duration-quick` +
-//// `--gamut-motion-easing-standard`. Separators are CSS-generated slashes
-//// (`content: "/"` on every item after the first) — no extra DOM.
+//// `--gamut-motion-easing-standard`. Separators are decorative chevron icons.
 
 import gamut/internal/attrs
+import gamut/ui/icons/navigation
 import gleam/list
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
@@ -82,30 +82,44 @@ pub fn breadcrumb(
     [
       html.ol(
         [attribute.class("gamut-breadcrumb-list")],
-        list.map(items, crumb_item),
+        list.index_map(items, crumb_item),
       ),
     ],
   )
 }
 
-fn crumb_item(crumb: Crumb(msg)) -> Element(msg) {
+fn crumb_item(crumb: Crumb(msg), index: Int) -> Element(msg) {
+  let separator = case index {
+    0 -> []
+    _ -> [
+      navigation.chevron_right([
+        attribute.class("gamut-breadcrumb-separator"),
+      ]),
+    ]
+  }
   case crumb {
     CrumbLink(label: label, href: href) ->
-      html.li([attribute.class("gamut-breadcrumb-item")], [
-        html.a(
-          [attribute.class("gamut-breadcrumb-link"), attribute.href(href)],
-          label,
-        ),
-      ])
+      html.li(
+        [attribute.class("gamut-breadcrumb-item")],
+        list.append(separator, [
+          html.a(
+            [attribute.class("gamut-breadcrumb-link"), attribute.href(href)],
+            label,
+          ),
+        ]),
+      )
     CrumbCurrent(label: label) ->
-      html.li([attribute.class("gamut-breadcrumb-item")], [
-        html.span(
-          [
-            attribute.class("gamut-breadcrumb-current"),
-            attribute.aria_current("page"),
-          ],
-          label,
-        ),
-      ])
+      html.li(
+        [attribute.class("gamut-breadcrumb-item")],
+        list.append(separator, [
+          html.span(
+            [
+              attribute.class("gamut-breadcrumb-current"),
+              attribute.aria_current("page"),
+            ],
+            label,
+          ),
+        ]),
+      )
   }
 }

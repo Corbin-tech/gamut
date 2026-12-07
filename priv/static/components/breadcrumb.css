@@ -1,4 +1,4 @@
-/* gamut breadcrumb — nav > ol > li trail, CSS "/" separators. */
+/* gamut breadcrumb — nav > ol > li trail, chevron separators. */
 
 .gamut-breadcrumb {
   --gamut-breadcrumb-separator-gap: var(--gamut-space-2xs);
@@ -17,10 +17,8 @@
   align-items: center;
 }
 
-/* Separator on every item after the first: muted slash, no extra DOM. */
-.gamut-breadcrumb-item + .gamut-breadcrumb-item::before {
-  content: "/";
-  padding-inline: var(--gamut-breadcrumb-separator-gap);
+.gamut-breadcrumb-separator {
+  margin-inline: var(--gamut-breadcrumb-separator-gap);
   color: var(--gamut-text-muted);
 }
 

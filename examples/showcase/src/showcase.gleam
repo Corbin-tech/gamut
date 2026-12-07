@@ -176,6 +176,7 @@ pub type Model {
     italic: Bool,
     // power patterns
     city_query: String,
+    city_selected: Option(String),
     city_open: Bool,
     city_active: Option(Int),
     palette_open: Bool,
@@ -347,6 +348,7 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       bold: True,
       italic: False,
       city_query: "",
+      city_selected: None,
       city_open: False,
       city_active: None,
       palette_open: False,
@@ -819,7 +821,13 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
 
     // The combobox recipe: you own the query and the filtering.
     CityAction(combobox.Typed(query)) -> #(
-      Model(..model, city_query: query, city_open: True, city_active: None),
+      Model(
+        ..model,
+        city_query: query,
+        city_selected: None,
+        city_open: True,
+        city_active: None,
+      ),
       combobox.dismiss("city", CityAction(combobox.Close)),
     )
     CityAction(combobox.Open(active)) -> #(
@@ -834,6 +842,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       Model(
         ..model,
         city_query: at_or(matching_cities(model.city_query), index, ""),
+        city_selected: Some(at_or(matching_cities(model.city_query), index, "")),
         city_open: False,
         city_active: None,
       ),
@@ -844,7 +853,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       combobox.release("city"),
     )
     CityAction(combobox.Clear) -> #(
-      Model(..model, city_query: ""),
+      Model(..model, city_query: "", city_selected: None),
       effect.none(),
     )
 
@@ -2766,6 +2775,7 @@ fn combobox_demo(model: Model) -> Element(Msg) {
         open: model.city_open,
         active: model.city_active,
         query: model.city_query,
+        selected: model.city_selected,
         options: matching_cities(model.city_query),
         on_action: CityAction,
       )

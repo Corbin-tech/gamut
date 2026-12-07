@@ -4,10 +4,13 @@
 //// and manual selection
 //// (<https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-autocomplete-list/>).
 //// DOM focus stays in the input; `aria-activedescendant` points at the
-//// highlighted suggestion, which carries `aria-selected="true"`.
+//// highlighted suggestion, which carries `aria-selected="true"` as the APG
+//// example does. The check mark is reserved for the committed label passed
+//// as `selected`.
 ////
 //// You own the query and the filtering: pass the suggestions that match
-//// `query` as `options`. On `Choose`, set the query to the chosen label.
+//// `query` as `options`. On `Choose`, set the query and selection to the
+//// chosen label.
 ////
 //// ## Keyboard contract
 ////
@@ -33,7 +36,7 @@
 ////   combobox.reveal("city", index),
 //// )
 //// CityAction(combobox.Choose(index)) -> #(
-////   Model(..model, query: label_at(index), open: False, active: None),
+////   Model(..model, query: label_at(index), selected: Some(label_at(index)), open: False, active: None),
 ////   combobox.release("city"),
 //// )
 //// CityAction(combobox.Close) -> #(Model(..model, open: False, active: None), combobox.release("city"))
@@ -43,6 +46,8 @@
 import gamut/internal/attrs
 import gamut/internal/focus
 import gamut/ui/floating
+import gamut/ui/icons/actions
+import gamut/ui/icons/navigation
 import gleam/dynamic/decode
 import gleam/int
 import gleam/list
@@ -54,14 +59,18 @@ import lustre/element/html
 import lustre/event
 
 /// Typed, defaulted configuration for a combobox. `empty_label` is shown
-/// when the query matches nothing; set it to translate.
+/// when the query matches nothing; set the strings to translate them.
 pub type Props {
-  Props(placement: floating.Placement, empty_label: String)
+  Props(placement: floating.Placement, empty_label: String, placeholder: String)
 }
 
 /// Default configuration: suggestions below, "No matches" when empty.
 pub fn props() -> Props {
-  Props(placement: floating.placement(), empty_label: "No matches")
+  Props(
+    placement: floating.placement(),
+    empty_label: "No matches",
+    placeholder: "Search…",
+  )
 }
 
 /// What typing, a click, or a key asks the combobox to do.
@@ -81,7 +90,9 @@ pub type Action {
 }
 
 /// Render the combobox. The input gets `id`, the listbox `{id}-listbox`,
-/// and suggestion `i` gets `{id}-option-{i}`.
+/// and suggestion `i` gets `{id}-option-{i}`. `selected` is the committed
+/// label, if the combobox is being used as a single-value search-select.
+/// Keep labels unique when using it; every matching label is marked.
 pub fn combobox(
   props props: Props,
   attrs attrs: List(Attribute(msg)),
@@ -89,6 +100,7 @@ pub fn combobox(
   open open: Bool,
   active active: Option(Int),
   query query: String,
+  selected selected: Option(String),
   options options: List(String),
   on_action on_action: fn(Action) -> msg,
 ) -> Element(msg) {
@@ -110,6 +122,7 @@ pub fn combobox(
         attribute.aria_labelledby(id <> "-label"),
         attribute.autocomplete("off"),
         attribute.class("gamut-input gamut-combobox__input"),
+        attribute.placeholder(props.placeholder),
         attribute.value(query),
         event.on_input(fn(value) { on_action(Typed(value)) }),
         // Keys act on what the user can see, not on `open` alone.
@@ -152,18 +165,32 @@ pub fn combobox(
         ],
         list.index_map(options, fn(label, index) {
           let highlighted = active == Some(index)
+          let chosen = selected == Some(label)
+          let class = case highlighted, chosen {
+            True, True ->
+              "gamut-select__option gamut-select__option--active gamut-select__option--selected"
+            True, False -> "gamut-select__option gamut-select__option--active"
+            False, True -> "gamut-select__option gamut-select__option--selected"
+            False, False -> "gamut-select__option"
+          }
+          let check = case chosen {
+            True -> [actions.check([attribute.class("gamut-select__check")])]
+            False -> []
+          }
           html.div(
             [
               attribute.id(option_id(id, index)),
               attribute.role("option"),
               attribute.aria_selected(highlighted),
-              attribute.class(case highlighted {
-                True -> "gamut-select__option gamut-select__option--active"
-                False -> "gamut-select__option"
-              }),
+              attribute.class(class),
               event.on_click(on_action(Choose(index))),
             ],
-            [html.text(label)],
+            [
+              html.span([attribute.class("gamut-select__option-label")], [
+                html.text(label),
+              ]),
+              ..check
+            ],
           )
         }),
       ),
@@ -175,7 +202,11 @@ pub fn combobox(
       attribute.class("gamut-combobox"),
       ..floating.anchor(id <> "-anchor")
     ],
-    [input, ..popup],
+    [
+      input,
+      navigation.chevron_down([attribute.class("gamut-combobox__chevron")]),
+      ..popup
+    ],
   )
 }
 

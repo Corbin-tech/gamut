@@ -47,14 +47,7 @@
   color: var(--gamut-text-muted);
 }
 
-/* A chevron drawn with borders: no icon dependency, follows currentColor. */
 .gamut-select__chevron {
-  width: 0.5em;
-  height: 0.5em;
-  margin-top: -0.25em;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  rotate: 45deg;
   color: var(--gamut-text-muted);
 }
 
@@ -93,10 +86,16 @@
   color: var(--gamut-primary-text);
 }
 
-.gamut-select__option[aria-selected="true"]::after {
-  content: "✓";
+.gamut-select__option-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gamut-select__check {
   margin-inline-start: auto;
   padding-inline-start: var(--gamut-space-2xs);
+  color: var(--gamut-primary-text);
 }
 
 @media (forced-colors: active) {

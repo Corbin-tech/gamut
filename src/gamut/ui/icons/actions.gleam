@@ -17,12 +17,26 @@ pub fn check(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M4.5 12.5l5 5L19.5 7")])
 }
 
-/// `cog` — Gear wheel with radial teeth — settings.
+/// `cog` — Toothed gear with a hub — settings.
 pub fn cog(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
     icon.glyph(
-      "M19 12h2.5M17 17l1.7 1.7M12 19v2.5M7 17l-1.7 1.7M5 12h-2.5M7 7l-1.7-1.7M12 5v-2.5M17 7l1.7-1.7",
+      "M10.25 5.74L10.7 3L13.3 3L13.75 5.74A6.5 6.5 0 0 1 15.19 6.34L17.44 4.72L19.28 6.56L17.66 8.81A6.5 6.5 0 0 1 18.26 10.25L21 10.7L21 13.3L18.26 13.75A6.5 6.5 0 0 1 17.66 15.19L19.28 17.44L17.44 19.28L15.19 17.66A6.5 6.5 0 0 1 13.75 18.26L13.3 21L10.7 21L10.25 18.26A6.5 6.5 0 0 1 8.81 17.66L6.56 19.28L4.72 17.44L6.34 15.19A6.5 6.5 0 0 1 5.74 13.75L3 13.3L3 10.7L5.74 10.25A6.5 6.5 0 0 1 6.34 8.81L4.72 6.56L6.56 4.72L8.81 6.34A6.5 6.5 0 0 1 10.25 5.74z",
+    ),
+    icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
+  ])
+}
+
+/// Alias of `cog`.
+pub fn settings(attrs: List(Attribute(msg))) -> Element(msg) {
+  cog(attrs)
+}
+
+/// `command` — Looped square — the command key.
+pub fn command(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph(
+      "M15 6.5v11a2.5 2.5 0 1 0 2.5-2.5h-11A2.5 2.5 0 1 0 9 17.5v-11A2.5 2.5 0 1 0 6.5 9h11A2.5 2.5 0 1 0 15 6.5",
     ),
   ])
 }
@@ -30,8 +44,10 @@ pub fn cog(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `copy` — Two offset pages — duplicate.
 pub fn copy(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M8.5 8.5h12v12h-12z"),
-    icon.glyph("M3.5 15.5V3.5h12"),
+    icon.glyph(
+      "M10.5 8.5h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z",
+    ),
+    icon.glyph("M3.5 15.5v-10a2 2 0 0 1 2-2h10"),
   ])
 }
 
@@ -52,11 +68,24 @@ pub fn filter(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `link` — Two interlocked chain links — hyperlink.
+/// `grip-vertical` — Two columns of dots — drag handle.
+pub fn grip_vertical(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph(
+      "M8.25 5a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0M8.25 12a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0M8.25 19a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0",
+    ),
+    icon.glyph(
+      "M14.25 5a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0M14.25 12a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0M14.25 19a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0",
+    ),
+  ])
+}
+
+/// `link` — Two chain links joined by a bar — hyperlink.
 pub fn link(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M12 7a3 3 0 0 1 0 6H6a3 3 0 0 1 0-6H12"),
-    icon.glyph("M18 11a3 3 0 0 1 0 6H12a3 3 0 0 1 0-6H18"),
+    icon.glyph("M9 17H7A5 5 0 0 1 7 7h2"),
+    icon.glyph("M15 7h2a5 5 0 0 1 0 10h-2"),
+    icon.glyph("M8 12h8"),
   ])
 }
 
@@ -68,24 +97,34 @@ pub fn minus(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `more-horizontal` — Three dots in a row — more actions.
 pub fn more_horizontal(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M5 12h.01"),
-    icon.glyph("M12 12h.01"),
-    icon.glyph("M19 12h.01"),
+    icon.glyph("M4.25 12a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0"),
+    icon.glyph("M11.25 12a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0"),
+    icon.glyph("M18.25 12a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0"),
   ])
 }
 
-/// `paperclip` — Nested wire loops — attach a file.
+/// `more-vertical` — Three dots in a column — more actions.
+pub fn more_vertical(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M11.25 5a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0"),
+    icon.glyph("M11.25 12a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0"),
+    icon.glyph("M11.25 19a0.75 0.75 0 1 0 1.5 0a0.75 0.75 0 1 0-1.5 0"),
+  ])
+}
+
+/// `paperclip` — Wire bent into three nested runs — attach a file.
 pub fn paperclip(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M6 7v8a6 6 0 0 0 12 0V7"),
-    icon.glyph("M10 7v5.5a2 2 0 0 0 4 0V7"),
+    icon.glyph("M10 8v7.5a2 2 0 0 0 4 0V6.5a4 4 0 0 0-8 0v9a6 6 0 0 0 12 0V8"),
   ])
 }
 
-/// `pencil` — Diagonal pencil with an exposed tip — edit.
+/// `pencil` — Diagonal pencil with a ferrule and a sharpened tip — edit.
 pub fn pencil(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M4 20l1.1-4.1L16.9 4.1a2.14 2.14 0 0 1 3 3L8.1 15.9 4 20z"),
+    icon.glyph("M3.5 20.5l1-4.5L16.1 4.4a2.47 2.47 0 0 1 3.5 3.5L8 19.5z"),
+    icon.glyph("M4.5 16L8 19.5"),
+    icon.glyph("M14 6.5l3.5 3.5"),
   ])
 }
 
@@ -99,15 +138,22 @@ pub fn plus(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M12 5v14M5 12h14")])
 }
 
-/// `share` — Three nodes linked in a triangle — share.
+/// `redo` — Arrow curling back to the right — redo.
+pub fn redo(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M20 9H9.5a5.5 5.5 0 0 0 0 11H14"),
+    icon.glyph("M16 5l4 4-4 4"),
+  ])
+}
+
+/// `share` — One node branching to two — share.
 pub fn share(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M9.5 5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
-    icon.glyph("M2 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
-    icon.glyph("M17 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
-    icon.glyph("M8.75 10.63L7.75 12.37"),
-    icon.glyph("M15.25 10.63L16.25 12.37"),
-    icon.glyph("M11 18h2"),
+    icon.glyph("M15 5.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+    icon.glyph("M4 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+    icon.glyph("M15 18.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+    icon.glyph("M8.65 13.27l6.7 3.96"),
+    icon.glyph("M15.35 6.77l-6.7 3.96"),
   ])
 }
 
@@ -133,6 +179,14 @@ pub fn trash(attrs: List(Attribute(msg))) -> Element(msg) {
       "M6.5 6.5l.7 12.1A2 2 0 0 0 9.2 20.5h5.6a2 2 0 0 0 2-1.9l.7-12.1",
     ),
     icon.glyph("M10 10.5v6.5M14 10.5v6.5"),
+  ])
+}
+
+/// `undo` — Arrow curling back to the left — undo.
+pub fn undo(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M4 9h10.5a5.5 5.5 0 0 1 0 11H10"),
+    icon.glyph("M8 5L4 9l4 4"),
   ])
 }
 

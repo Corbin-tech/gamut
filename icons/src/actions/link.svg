@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <!-- desc: Two interlocked chain links — hyperlink. -->
-  <path d="M12 7a3 3 0 0 1 0 6H6a3 3 0 0 1 0-6H12"/>
-  <path d="M18 11a3 3 0 0 1 0 6H12a3 3 0 0 1 0-6H18"/>
+  <!-- desc: Two chain links joined by a bar — hyperlink. -->
+  <path d="M9 17H7A5 5 0 0 1 7 7h2"/>
+  <path d="M15 7h2a5 5 0 0 1 0 10h-2"/>
+  <path d="M8 12h8"/>
 </svg>

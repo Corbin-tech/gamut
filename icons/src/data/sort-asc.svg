@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- desc: Lengthening lines beside an up arrow — sort ascending. -->
+  <path d="M3.5 6h5"/>
+  <path d="M3.5 12h7.5"/>
+  <path d="M3.5 18h10"/>
+  <path d="M18 19V5M14.5 8.5L18 5l3.5 3.5"/>
+</svg>

@@ -15,15 +15,16 @@ pub fn credit_card(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `gift` — Gift box with a ribbon and bow.
+/// `gift` — Lidded box with a ribbon and a two-loop bow.
 pub fn gift(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph(
-      "M7 10h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z",
+      "M4.5 7.5h15a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
     ),
-    icon.glyph("M5 14h14"),
-    icon.glyph("M12 4.5v15.5"),
-    icon.glyph("M9 3l3 1.5-3 1.5zM15 3l-3 1.5 3 1.5z"),
+    icon.glyph("M5 11.5v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"),
+    icon.glyph("M12 7.5v13"),
+    icon.glyph("M12 7.5H9a2.25 2.25 0 0 1 0-4.5c2 0 3 2.5 3 4.5"),
+    icon.glyph("M12 7.5h3a2.25 2.25 0 0 0 0-4.5c-2 0-3 2.5-3 4.5"),
   ])
 }
 
@@ -55,7 +56,7 @@ pub fn receipt(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `shopping-bag` — Bag with a looped handle.
 pub fn shopping_bag(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M5 8h14v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"),
+    icon.glyph("M4.5 8h15v10.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"),
     icon.glyph("M8.5 8a3.5 3.5 0 0 1 3.5-3.5M15.5 8a3.5 3.5 0 0 0-3.5-3.5"),
   ])
 }
@@ -69,11 +70,13 @@ pub fn shopping_cart(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `tag` — Price tag with a hole.
+/// `tag` — Label with a clipped corner and a string hole — tag.
 pub fn tag(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M5.5 7L20.5 12L5.5 17a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z"),
-    icon.glyph("M7.5 12h.01"),
+    icon.glyph(
+      "M4 5a1 1 0 0 1 1-1h6.6a2 2 0 0 1 1.4.6l7.7 7.7a2 2 0 0 1 0 2.8l-5.6 5.6a2 2 0 0 1-2.8 0L4.6 13a2 2 0 0 1-.6-1.4z",
+    ),
+    icon.glyph("M8.5 8.5h.01"),
   ])
 }
 

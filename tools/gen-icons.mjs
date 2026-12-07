@@ -7,13 +7,17 @@
 //   - children: only <path> elements with a single `d` attribute (paths stay
 //     unmerged so per-subpath draw-on animation remains possible)
 //   - all path endpoints stay inside the 24px grid; a 1px safe zone is
-//     warned about (not enforced — some glyphs deliberately touch it)
+//     counted as a warning (not enforced — some glyphs deliberately touch it)
+//   - straight horizontal and vertical strokes sit on the 0.5px grid
+//   - optical size: the longest side of the drawn box is 16–20px (12px for
+//     the compact marks) and the box is centered within 1.5px
 //   - kebab-case file names
 //
 // Emits one typed Gleam function per icon. Unused icons are tree-shaken at
 // the function level by any ES-module bundler.
 //
-// Run: node tools/gen-icons.mjs (--check validates without writing)
+// Run: node tools/gen-icons.mjs (--check validates without writing,
+// --stats prints each icon's drawn box, --verbose lists safe-zone warnings)
 
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -23,6 +27,8 @@ import { fileURLToPath } from "node:url";
 const SRC = fileURLToPath(new URL("../icons/src", import.meta.url));
 const OUT = fileURLToPath(new URL("../src/gamut/ui/icons/", import.meta.url));
 const CHECK_ONLY = process.argv.includes("--check");
+const STATS = process.argv.includes("--stats");
+const VERBOSE = process.argv.includes("--verbose") || STATS;
 
 const ROOT_ATTRS = {
   viewBox: "0 0 24 24",
@@ -34,7 +40,7 @@ const ROOT_ATTRS = {
 };
 
 // Discoverability aliases emitted after the canonical function.
-const ALIASES = { x: ["close"], pencil: ["edit"] };
+const ALIASES = { x: ["close"], pencil: ["edit"], cog: ["settings"] };
 
 const errors = [];
 let warnings = 0;
@@ -45,41 +51,163 @@ function parseAttrs(text) {
   return attrs;
 }
 
+// Flattens an SVG elliptical arc to points on the curve (SVG 1.1 F.6.5).
+function arcPoints(x1, y1, rx, ry, rot, large, sweep, x2, y2) {
+  if (rx === 0 || ry === 0) return [[x2, y2]];
+  const phi = (rot * Math.PI) / 180, cos = Math.cos(phi), sin = Math.sin(phi);
+  const dx = (x1 - x2) / 2, dy = (y1 - y2) / 2;
+  const x1p = cos * dx + sin * dy, y1p = -sin * dx + cos * dy;
+  rx = Math.abs(rx); ry = Math.abs(ry);
+  const lambda = (x1p * x1p) / (rx * rx) + (y1p * y1p) / (ry * ry);
+  if (lambda > 1) { rx *= Math.sqrt(lambda); ry *= Math.sqrt(lambda); }
+  const num = rx * rx * ry * ry - rx * rx * y1p * y1p - ry * ry * x1p * x1p;
+  const den = rx * rx * y1p * y1p + ry * ry * x1p * x1p;
+  const k = (large === sweep ? -1 : 1) * Math.sqrt(Math.max(0, num / den));
+  const cxp = (k * rx * y1p) / ry, cyp = (-k * ry * x1p) / rx;
+  const cx = cos * cxp - sin * cyp + (x1 + x2) / 2;
+  const cy = sin * cxp + cos * cyp + (y1 + y2) / 2;
+  const angle = (ux, uy, vx, vy) =>
+    Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy);
+  const t1 = angle(1, 0, (x1p - cxp) / rx, (y1p - cyp) / ry);
+  let dt = angle((x1p - cxp) / rx, (y1p - cyp) / ry, (-x1p - cxp) / rx, (-y1p - cyp) / ry);
+  if (!sweep && dt > 0) dt -= 2 * Math.PI;
+  if (sweep && dt < 0) dt += 2 * Math.PI;
+  const pts = [];
+  for (let n = 1; n <= 24; n++) {
+    const t = t1 + (dt * n) / 24;
+    pts.push([
+      cx + rx * Math.cos(t) * cos - ry * Math.sin(t) * sin,
+      cy + rx * Math.cos(t) * sin + ry * Math.sin(t) * cos,
+    ]);
+  }
+  return pts;
+}
+
+const onHalfGrid = (n) => Math.abs(n * 2 - Math.round(n * 2)) < 1e-6;
+
 // Walks path data, tracking the cursor so relative commands validate as
-// absolute points. Control points are skipped (they may sit off-grid).
-function checkPath(name, d) {
-  const tokens = d.match(/[a-zA-Z]|-?\d*\.?\d+/g) || [];
-  let cx = 0, cy = 0, i = 0, cmd = "";
+// absolute points. Checks three things:
+//   - every endpoint stays inside the 24px grid (safe zone is a warning);
+//   - a straight horizontal or vertical segment has its fixed coordinate on
+//     the 0.5px grid, so its edges land on whole or half pixels at 24px;
+//   - the drawn curve (flattened, control points excluded) is added to
+//     `box`, the icon's stroke-centerline bounding box.
+function checkPath(name, d, box) {
+  const tokens = d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/g) || [];
+  let cx = 0, cy = 0, sx = 0, sy = 0, i = 0, cmd = "";
+  let px = 0, py = 0; // last control point, for S and T
+  const grow = (x, y) => {
+    box.minX = Math.min(box.minX, x); box.maxX = Math.max(box.maxX, x);
+    box.minY = Math.min(box.minY, y); box.maxY = Math.max(box.maxY, y);
+  };
   const visit = (x, y) => {
     if (x < 0 || x > 24 || y < 0 || y > 24) {
       errors.push(`${name}: point (${x}, ${y}) leaves the 24px grid`);
     } else if (x < 1 || x > 23 || y < 1 || y > 23) {
       warnings++;
-      console.warn(`  warn ${name}: point (${x}, ${y}) inside the 1px safe zone`);
+      if (VERBOSE) console.warn(`  warn ${name}: point (${x}, ${y}) inside the 1px safe zone`);
     }
   };
+  const line = (x, y) => {
+    const r = (n) => Math.round(n * 1000) / 1000;
+    if (Math.abs(x - cx) < 1e-6 && Math.abs(y - cy) > 0.05 && !onHalfGrid(x)) {
+      errors.push(`${name}: vertical segment at x=${r(x)} is off the 0.5px grid`);
+    }
+    if (Math.abs(y - cy) < 1e-6 && Math.abs(x - cx) > 0.05 && !onHalfGrid(y)) {
+      errors.push(`${name}: horizontal segment at y=${r(y)} is off the 0.5px grid`);
+    }
+    cx = x; cy = y; px = x; py = y; visit(x, y); grow(x, y);
+  };
+  const bezier = (p) => {
+    // p: [[x,y] ...] control polygon starting at the cursor
+    for (let n = 1; n <= 24; n++) {
+      let pts = p;
+      const t = n / 24;
+      while (pts.length > 1) {
+        pts = pts.slice(1).map((q, j) => [
+          pts[j][0] + (q[0] - pts[j][0]) * t,
+          pts[j][1] + (q[1] - pts[j][1]) * t,
+        ]);
+      }
+      grow(pts[0][0], pts[0][1]);
+    }
+    const end = p[p.length - 1], ctl = p[p.length - 2];
+    cx = end[0]; cy = end[1]; px = ctl[0]; py = ctl[1]; visit(cx, cy);
+  };
   while (i < tokens.length) {
-    if (/[a-zA-Z]/.test(tokens[i])) { cmd = tokens[i]; i++; continue; }
+    if (/[a-zA-Z]/.test(tokens[i])) {
+      cmd = tokens[i]; i++;
+      if (cmd.toLowerCase() === "z") { cx = sx; cy = sy; px = cx; py = cy; }
+      continue;
+    }
     const nums = [];
     while (i < tokens.length && !/[a-zA-Z]/.test(tokens[i])) nums.push(parseFloat(tokens[i++]));
     const rel = cmd === cmd.toLowerCase();
     const c = cmd.toLowerCase();
-    const advance = (dx, dy) => { cx = rel ? cx + dx : dx; cy = rel ? cy + dy : dy; visit(cx, cy); };
-    if (c === "m" || c === "l") {
-      for (let j = 0; j + 1 < nums.length; j += 2) advance(nums[j], nums[j + 1]);
+    const X = (n) => (rel ? cx + n : n), Y = (n) => (rel ? cy + n : n);
+    if (c === "m") {
+      for (let j = 0; j + 1 < nums.length; j += 2) {
+        const x = X(nums[j]), y = Y(nums[j + 1]);
+        if (j === 0) { cx = x; cy = y; sx = x; sy = y; px = x; py = y; visit(x, y); grow(x, y); }
+        else line(x, y);
+      }
+    } else if (c === "l") {
+      for (let j = 0; j + 1 < nums.length; j += 2) line(X(nums[j]), Y(nums[j + 1]));
     } else if (c === "h") {
-      for (const n of nums) { cx = rel ? cx + n : n; visit(cx, cy); }
+      for (const n of nums) line(X(n), cy);
     } else if (c === "v") {
-      for (const n of nums) { cy = rel ? cy + n : n; visit(cx, cy); }
+      for (const n of nums) line(cx, Y(n));
     } else if (c === "a") {
-      for (let j = 0; j + 6 < nums.length + 1; j += 7) advance(nums[j + 5], nums[j + 6]);
+      for (let j = 0; j + 6 < nums.length; j += 7) {
+        const x = X(nums[j + 5]), y = Y(nums[j + 6]);
+        for (const [ax, ay] of arcPoints(cx, cy, nums[j], nums[j + 1], nums[j + 2], nums[j + 3], nums[j + 4], x, y)) grow(ax, ay);
+        cx = x; cy = y; px = x; py = y; visit(x, y); grow(x, y);
+      }
     } else if (c === "c") {
-      for (let j = 0; j + 5 < nums.length; j += 6) advance(nums[j + 4], nums[j + 5]);
-    } else if (c === "s" || c === "q" || c === "t") {
-      for (let j = 0; j + 3 < nums.length; j += 4) advance(nums[j + 2], nums[j + 3]);
-    } else if (c !== "z") {
+      for (let j = 0; j + 5 < nums.length; j += 6) {
+        bezier([[cx, cy], [X(nums[j]), Y(nums[j + 1])], [X(nums[j + 2]), Y(nums[j + 3])], [X(nums[j + 4]), Y(nums[j + 5])]]);
+      }
+    } else if (c === "s") {
+      for (let j = 0; j + 3 < nums.length; j += 4) {
+        bezier([[cx, cy], [2 * cx - px, 2 * cy - py], [X(nums[j]), Y(nums[j + 1])], [X(nums[j + 2]), Y(nums[j + 3])]]);
+      }
+    } else if (c === "q") {
+      for (let j = 0; j + 3 < nums.length; j += 4) {
+        bezier([[cx, cy], [X(nums[j]), Y(nums[j + 1])], [X(nums[j + 2]), Y(nums[j + 3])]]);
+      }
+    } else if (c === "t") {
+      for (let j = 0; j + 1 < nums.length; j += 2) {
+        bezier([[cx, cy], [2 * cx - px, 2 * cy - py], [X(nums[j]), Y(nums[j + 1])]]);
+      }
+    } else {
       errors.push(`${name}: unvalidated path command '${cmd}'`);
     }
+  }
+}
+
+// Optical size gate. Measured on the stroke centerline (the ink is 2px
+// larger): the longest side of an icon's bounding box must be 16–20px, and
+// the box must be centered within 1.5px. Simple marks that are drawn small
+// on purpose are listed in COMPACT and only need a longest side of 12px.
+const SIZE_MIN = 16, SIZE_MAX = 20, COMPACT_MIN = 12, CENTER_TOLERANCE = 1.5;
+const COMPACT = new Set([
+  "check", "minus", "plus", "x", "more-horizontal", "more-vertical",
+  "grip-vertical", "chevron-down", "chevron-left", "chevron-right",
+  "chevron-up", "chevrons-up-down", "arrow-up-right",
+]);
+
+function checkOpticalSize(label, name, box) {
+  const w = box.maxX - box.minX, h = box.maxY - box.minY;
+  const dx = (box.minX + box.maxX) / 2 - 12, dy = (box.minY + box.maxY) / 2 - 12;
+  const f = (n) => n.toFixed(1);
+  if (STATS) console.log(`  ${label.padEnd(34)} ${f(w).padStart(5)} x ${f(h).padStart(5)}  offset ${f(dx)}, ${f(dy)}`);
+  const longest = Math.max(w, h);
+  const min = COMPACT.has(name) ? COMPACT_MIN : SIZE_MIN;
+  if (longest < min - 0.05 || longest > SIZE_MAX + 0.05) {
+    errors.push(`${label}: longest side is ${f(longest)}px, expected ${min}–${SIZE_MAX}px`);
+  }
+  if (Math.abs(dx) > CENTER_TOLERANCE + 0.05 || Math.abs(dy) > CENTER_TOLERANCE + 0.05) {
+    errors.push(`${label}: drawn ${f(dx)}, ${f(dy)}px off center, limit is ${CENTER_TOLERANCE}px`);
   }
 }
 
@@ -113,6 +241,7 @@ for (const category of categories) {
     const desc = descMatch ? descMatch[1] : name;
 
     const paths = [];
+    const box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
     for (const m of source.matchAll(/<path([^>]*?)\/?>/g)) {
       const attrs = parseAttrs(m[1]);
       const keys = Object.keys(attrs);
@@ -120,10 +249,11 @@ for (const category of categories) {
         errors.push(`${category}/${name}: <path> must carry only a d attribute`);
         continue;
       }
-      checkPath(`${category}/${name}`, attrs.d);
+      checkPath(`${category}/${name}`, attrs.d, box);
       paths.push(attrs.d);
     }
     if (paths.length === 0) errors.push(`${category}/${name}: no path data`);
+    else checkOpticalSize(`${category}/${name}`, name, box);
 
     iconCount++;
     catalog.push([category, name, fnName(name)]);

@@ -24,6 +24,17 @@ pub fn map_pin(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
+/// `monitor` — Screen on a stand — system theme.
+pub fn monitor(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph(
+      "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+    ),
+    icon.glyph("M12 17v3.5"),
+    icon.glyph("M8 20.5h8"),
+  ])
+}
+
 /// `moon` — Crescent — dark mode.
 pub fn moon(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z")])

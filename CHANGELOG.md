@@ -18,19 +18,23 @@
 - `dropdown_menu.danger_item` for a destructive menu entry, and `alert.body(title:, content:)` for a titled callout.
 - Tokens `--gamut-border-control`, `--gamut-border-control-hover` and `--gamut-danger-active`.
 - Showcase: a landing section (what gamut is, install, quick start), a Guides page, a footer, a System theme option that follows the OS, a skip link, a document title per page, component pages with every size and state plus an options table, a component menu on narrow screens, purpose-based sections, a semantic-token table, and an icon catalogue with a filter, category groups and copy-on-press.
-
+- Icons: 18 new masters — `more-vertical`, `grip-vertical`, `undo`, `redo`, `command` (actions); `sort-asc`, `sort-desc`, `list`, `grid` (data); `monitor` (environment); `save` (files); `bold`, `italic`, `underline` (form); `chevrons-up-down`, `arrow-up-right` (navigation); `plus-circle`, `minus-circle` (status) — and the alias `settings` for `cog`. The set is now 123 masters.
+- Icon gates in `tools/gen-icons.mjs`: an optical-size check (longest side of the drawn box 16–20px, 12px for a short list of compact marks; box centered within 1.5px) and a grid check (straight horizontal and vertical strokes on the 0.5px grid). `--stats` prints each icon's drawn box.
+- `--gamut-icon-stroke` sets the icon stroke weight (default `2`).
 ### Changed
 - Light-mode scale step 8 is darker (L 0.685 → 0.620) so control borders reach 3:1; inputs, selects, textareas, outline buttons, checkboxes, radios, toggles and the switch's off track now use `--gamut-border-control`.
 - `--gamut-primary-active` is a darker step, so a press is visible after hover.
 - The progress and skeleton tracks, the slider fill, the kbd key, table sort arrows, pagination's current page, and field, select, toggle and menu label sizes were retuned for contrast and consistency. Field errors carry an icon; the date picker and toast use the icon set instead of text glyphs.
 - `forced-colors` rules: button, checkbox, radio, switch, toggle, toggle group, select, pagination, badge, progress, skeleton, calendar and sidebar keep their state in Windows High Contrast.
-- `button.button` renders `type="button"` by default, so it no longer submits an enclosing form. Pass `attribute.type_("submit")` for a submit button.
-- `dialog.release` takes the dialog's id (`dialog.release("confirm")`), the same one given to `dialog.trap`, so nested modals can close in any order.
-- `dropdown_menu.on_key` takes `labels: List(String)` (the items' text) instead of `count: Int`, for typeahead.
-- `tooltip.Props` and `hover_card.Props` have a `dismissed: Bool` field. Set it on `Escape` instead of unmounting the wrapper, which dropped focus. The hover card is no longer `aria-hidden` while shown.
+- `button.button` renders `type="button"` by default, so it no longer submits a form unless `type` is passed in `attrs`.
+- `tooltip.Props` and `hover_card.Props` have a `dismissed: Bool` field. Set it on `Escape` and clear it when the trigger is re-entered.
 - `toast.RegionProps` loses `dismiss_label`, which was never used; the label is on each toast's `Props`.
 - `floating.dismiss` also fires when focus moves outside the overlay, and listens from the moment it runs. Combobox, select, popover, menus and the date picker therefore close on `Tab`.
 - `context_menu` passes the pointer position as `--gamut-context-menu-x` / `-y` instead of inline `left` / `top`, inside a `gamut-context-menu__layer` element; the stylesheet keeps the menu inside the viewport.
+- Icons redrawn so they read at 16px: `cog` (a toothed gear, no longer a second sun), `phone` (a handset), `tag`, `paperclip`, `pencil`, `share` (one node branching to two), `link`, `gift`, and `more-horizontal` (heavier dots). The function names are the same; the drawings are not.
+- Icons resized to the optical-size rule: `toggle`, `volume`, `volume-x`, `key`, `chart-column`, `lightbulb` (the filament is gone), `pause`, `play`, `stop`, `shuffle`, `rss`, `shopping-bag`, `message-circle`. `volume` now has two waves and a closed speaker.
+- Icons with square corners now follow the 2px corner rule: `copy`, `check-square`, `lock`, `unlock`, `calendar`.
+- DESIGN.md said the icons were "pixel-grid aligned". The rule is now the one the generator checks: straight strokes on the 0.5px grid.
 - `on_escape` and `return_focus` moved from `popover` and `dropdown_menu` to `floating`, where every overlay can use them. (Unreleased v0.2 API.)
 
 ### Fixed

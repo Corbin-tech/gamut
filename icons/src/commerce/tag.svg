@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <!-- desc: Price tag with a hole. -->
-  <path d="M5.5 7L20.5 12L5.5 17a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z"/>
-  <path d="M7.5 12h.01"/>
+  <!-- desc: Label with a clipped corner and a string hole — tag. -->
+  <path d="M4 5a1 1 0 0 1 1-1h6.6a2 2 0 0 1 1.4.6l7.7 7.7a2 2 0 0 1 0 2.8l-5.6 5.6a2 2 0 0 1-2.8 0L4.6 13a2 2 0 0 1-.6-1.4z"/>
+  <path d="M8.5 8.5h.01"/>
 </svg>

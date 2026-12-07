@@ -8,7 +8,9 @@ import lustre/element.{type Element}
 /// `calendar` — Page with a header and date dots.
 pub fn calendar(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M3.5 5.5h17v15h-17z"),
+    icon.glyph(
+      "M5.5 5.5h13a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2z",
+    ),
     icon.glyph("M3.5 9.5h17"),
     icon.glyph("M8 3v3M16 3v3"),
     icon.glyph("M8 14.5h.01M12 14.5h.01"),

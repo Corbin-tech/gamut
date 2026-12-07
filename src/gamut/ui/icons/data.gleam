@@ -8,9 +8,9 @@ import lustre/element.{type Element}
 /// `chart-column` — Three bars rising left to right.
 pub fn chart_column(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M6 13.5v6"),
-    icon.glyph("M12 9.5v10"),
-    icon.glyph("M18 5.5v14"),
+    icon.glyph("M5 14v6"),
+    icon.glyph("M12 9v11"),
+    icon.glyph("M19 4v16"),
   ])
 }
 
@@ -20,6 +20,24 @@ pub fn chart_pie(attrs: List(Attribute(msg))) -> Element(msg) {
     icon.glyph("M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0-17 0"),
     icon.glyph("M12 12V3.5"),
     icon.glyph("M12 12H20.5"),
+  ])
+}
+
+/// `grid` — Four tiles — grid view.
+pub fn grid(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph(
+      "M4.5 3.5h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z",
+    ),
+    icon.glyph(
+      "M14.5 3.5h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z",
+    ),
+    icon.glyph(
+      "M4.5 13.5h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z",
+    ),
+    icon.glyph(
+      "M14.5 13.5h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z",
+    ),
   ])
 }
 
@@ -36,6 +54,36 @@ pub fn hierarchy(attrs: List(Attribute(msg))) -> Element(msg) {
     icon.glyph(
       "M15 16h3a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
     ),
+  ])
+}
+
+/// `list` — Three bulleted lines — list view.
+pub fn list(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M4 6h.01M4 12h.01M4 18h.01"),
+    icon.glyph("M9 6h11"),
+    icon.glyph("M9 12h11"),
+    icon.glyph("M9 18h11"),
+  ])
+}
+
+/// `sort-asc` — Lengthening lines beside an up arrow — sort ascending.
+pub fn sort_asc(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M3.5 6h5"),
+    icon.glyph("M3.5 12h7.5"),
+    icon.glyph("M3.5 18h10"),
+    icon.glyph("M18 19V5M14.5 8.5L18 5l3.5 3.5"),
+  ])
+}
+
+/// `sort-desc` — Shortening lines beside a down arrow — sort descending.
+pub fn sort_desc(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M3.5 6h10"),
+    icon.glyph("M3.5 12h7.5"),
+    icon.glyph("M3.5 18h5"),
+    icon.glyph("M18 5v14M14.5 15.5L18 19l3.5-3.5"),
   ])
 }
 

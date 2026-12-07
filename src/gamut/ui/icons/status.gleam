@@ -75,18 +75,34 @@ pub fn info_circle(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `lightbulb` — Lightbulb with a filament — an idea.
+/// `lightbulb` — Lightbulb on a screw base — an idea.
 pub fn lightbulb(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M9.5 15.5V13.5L7 10A5 5 0 0 1 17 10L14.5 13.5V15.5"),
-    icon.glyph("M10.5 9.5l1.5 1.5 1.5-1.5"),
-    icon.glyph("M9.5 18.5h5M10.5 21h3"),
+    icon.glyph("M9.5 16.5v-2.05a6 6 0 1 1 5 0v2.05z"),
+    icon.glyph("M9.5 19h5"),
+    icon.glyph("M11 21.5h2"),
   ])
 }
 
 /// `loader` — Open arc — spinner; animate with CSS rotation.
 pub fn loader(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M12 3A9 9 0 1 1 3 12")])
+}
+
+/// `minus-circle` — Circle with a minus — remove.
+pub fn minus_circle(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
+    icon.glyph("M8 12h8"),
+  ])
+}
+
+/// `plus-circle` — Circle with a plus — add.
+pub fn plus_circle(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
+    icon.glyph("M12 8v8M8 12h8"),
+  ])
 }
 
 /// `sparkles` — Two four-point sparkles — magic.

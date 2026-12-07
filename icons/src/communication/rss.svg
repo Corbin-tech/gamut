@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <!-- desc: Dot with two radiating arcs — feed. -->
-  <path d="M4.5 19.5h.01"/>
-  <path d="M4.5 12.5a7 7 0 0 1 7 7"/>
-  <path d="M4.5 5.5a14 14 0 0 1 14 14"/>
+  <path d="M4 20h.01"/>
+  <path d="M4 12a8 8 0 0 1 8 8"/>
+  <path d="M4 4a16 16 0 0 1 16 16"/>
 </svg>

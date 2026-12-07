@@ -1,9 +1,11 @@
 /* gamut icon — shared root sizing for generated icon components. */
 
+/* --gamut-icon-stroke: stroke width in grid units (the grid is 24). Set it
+   on :root or any ancestor; 1.5 gives a lighter set, 2 is the drawn weight. */
 .gamut-icon {
   width: 1em;
   height: 1em;
   flex: none;
   vertical-align: -0.125em;
-  stroke-width: 2;
+  stroke-width: var(--gamut-icon-stroke, 2);
 }

@@ -21,7 +21,7 @@ pub fn clipboard(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `cloud` — Cumulus with a flat base — cloud storage.
 pub fn cloud(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M16.6 18.5H9a6.25 6.25 0 1 1 6-8.1h1.6a4.05 4.05 0 1 1 0 8.1z"),
+    icon.glyph("M16.5 18.5H9a6.25 6.25 0 1 1 6-8h1.5a4 4 0 1 1 0 8z"),
   ])
 }
 
@@ -66,6 +66,17 @@ pub fn folder(attrs: List(Attribute(msg))) -> Element(msg) {
     icon.glyph(
       "M5 4h4.5a1 1 0 0 1 1 1v1.5h8.5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
     ),
+  ])
+}
+
+/// `save` — Floppy disk with a shutter and a label — save.
+pub fn save(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph(
+      "M5.5 3.5h10l5 5v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z",
+    ),
+    icon.glyph("M7.5 20.5V14h9v6.5"),
+    icon.glyph("M8 3.5V8h6"),
   ])
 }
 

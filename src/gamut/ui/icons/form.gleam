@@ -10,11 +10,21 @@ pub fn asterisk(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M12 4v16M4.5 8l15 8M19.5 8l-15 8")])
 }
 
+/// `bold` — Letter B — bold text.
+pub fn bold(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M7 4h6a4 4 0 0 1 0 8H7z"),
+    icon.glyph("M7 12h7a4 4 0 0 1 0 8H7z"),
+  ])
+}
+
 /// `check-square` — Square with a tick — checkbox state.
 pub fn check_square(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M4.5 4.5h15v15h-15z"),
-    icon.glyph("M8.5 12.2l2.6 2.6 4.9-5.3"),
+    icon.glyph(
+      "M5.5 3.5h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z",
+    ),
+    icon.glyph("M8 12.3l2.8 2.8 5.2-5.6"),
   ])
 }
 
@@ -47,10 +57,27 @@ pub fn eye(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
+/// `italic` — Slanted stem with serifs — italic text.
+pub fn italic(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M10 4h8"),
+    icon.glyph("M6 20h8"),
+    icon.glyph("M14.5 4l-5 16"),
+  ])
+}
+
 /// `toggle` — Pill track with a knob — switch state.
 pub fn toggle(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M8.5 7h7a5 5 0 0 1 0 10h-7a5 5 0 0 1 0-10z"),
+    icon.glyph("M8.5 6.5h7a5.5 5.5 0 0 1 0 11h-7a5.5 5.5 0 0 1 0-11z"),
     icon.glyph("M6 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+  ])
+}
+
+/// `underline` — Letter U over a rule — underlined text.
+pub fn underline(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M7 4v6.5a5 5 0 0 0 10 0V4"),
+    icon.glyph("M5 20.5h14"),
   ])
 }

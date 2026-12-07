@@ -55,8 +55,7 @@ import gamut/internal/attrs
 import gamut/internal/focus
 import gamut/ui/floating
 import gamut/ui/icons/navigation
-import gamut/ui/icons/time
-import gleam/dynamic/decode
+import gamut/ui/icons/timeimport gleam/dynamic/decode
 import gleam/int
 import gleam/list
 import gleam/option.{type Option, None, Some}

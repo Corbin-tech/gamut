@@ -100,6 +100,8 @@ pub fn pagination(
   total total: Int,
   href href: fn(Int) -> String,
 ) -> Element(msg) {
+  // An out-of-range page still marks a current page and links in range.
+  let current = int.clamp(current, 1, int.max(total, 1))
   let edge = fn(target: Int, label: String, rel: String, enabled: Bool) {
     html.li([], [
       case enabled {

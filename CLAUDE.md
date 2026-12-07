@@ -14,6 +14,8 @@ CONTRIBUTING.md for the component rules. ROADMAP.md is the plan.
     (masters in `icons/src/`)
   - the constants block of `src/gamut/tokens.gleam` ← `tools/gen-tokens.mjs`
     (reads the stylesheets; run it after you add or rename a token)
+  - `priv/static/gamut.min.css` ← `tools/gen-bundle.mjs` (run it after any
+    change under `priv/static`; do not read it)
   - `priv/static/brands/*.css` ← `gleam run -m gamut/brand -- <name> <hue>`
 - Do not read the generated icon modules, `docs/*.png`, `build/`,
   `manifest.toml`, or `examples/showcase/{build,assets}`. Grep them if you

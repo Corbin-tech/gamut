@@ -122,7 +122,8 @@ pub fn select(
       }
     None -> placeholder(props)
   }
-  let active_attrs = case open {
+  // With no options there is no option element to point at.
+  let active_attrs = case open && count > 0 {
     True -> [attribute.aria_activedescendant(option_id(id, active))]
     False -> []
   }

@@ -110,7 +110,8 @@ pub fn combobox(
         attribute.class("gamut-input gamut-combobox__input"),
         attribute.value(query),
         event.on_input(fn(value) { on_action(Typed(value)) }),
-        key_listener(open, active, count, on_action),
+        // Keys act on what the user can see, not on `open` alone.
+        key_listener(showing, active, count, on_action),
         ..active_attrs
       ],
       attrs,
@@ -190,12 +191,14 @@ pub fn action(
     False, "ArrowDown", _ -> Ok(Open(Some(0)))
     False, "ArrowUp", _ -> Ok(Open(Some(last)))
     False, "Escape", _ -> Ok(Clear)
+    True, "Escape", _ -> Ok(Close)
+    // Open on "No matches": there is nothing to move to or choose.
+    True, _, _ if count == 0 -> Error(Nil)
     True, "ArrowDown", None -> Ok(Move(0))
     True, "ArrowDown", Some(index) -> Ok(Move(focus.next(index, count)))
     True, "ArrowUp", None -> Ok(Move(last))
     True, "ArrowUp", Some(index) -> Ok(Move(focus.prev(index, count)))
     True, "Enter", Some(index) -> Ok(Choose(index))
-    True, "Escape", _ -> Ok(Close)
     _, _, _ -> Error(Nil)
   }
 }

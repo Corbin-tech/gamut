@@ -68,3 +68,12 @@ pub fn arrows_wrap_and_enter_runs_test() {
   command_palette.action(key: "Enter", active: 0, count: 0)
   |> should.equal(Error(Nil))
 }
+
+// With no matching command there is no listbox to be expanded.
+pub fn palette_without_results_is_collapsed_test() {
+  let rendered = render(True, [])
+
+  should.be_true(string.contains(rendered, "aria-expanded=\"false\""))
+  should.be_false(string.contains(rendered, "role=\"listbox\""))
+  should.be_false(string.contains(rendered, "aria-activedescendant"))
+}

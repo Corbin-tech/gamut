@@ -1035,7 +1035,7 @@ fn header(model: Model) -> Element(Msg) {
       html.a(
         [
           attribute.class("showcase-source"),
-          attribute.href("https://github.com/Corbin-tech/ui-components"),
+          attribute.href("https://github.com/Corbin-tech/gamut-components"),
         ],
         [text("Source"), navigation.external_link([])],
       ),

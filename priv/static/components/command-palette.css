@@ -41,7 +41,7 @@
 .gamut-command-palette__input {
   width: 100%;
   height: 3rem;
-  padding-inline: 2.5rem var(--gamut-space-s);
+  padding-inline: calc(var(--gamut-space-s) + 1em + var(--gamut-space-xs)) var(--gamut-space-s);
   font-size: var(--gamut-text-md);
   color: var(--gamut-text);
   background: transparent;
@@ -112,4 +112,17 @@
   align-items: center;
   gap: var(--gamut-space-2xs);
   font-size: var(--gamut-text-xs);
+}
+
+@media (forced-colors: active) {
+  .gamut-command-palette__command--active,
+  .gamut-command-palette__command--active:hover {
+    background-color: Highlight;
+    color: HighlightText;
+    outline-color: HighlightText;
+  }
+
+  .gamut-command-palette__command--active .gamut-command-palette__hint {
+    color: HighlightText;
+  }
 }

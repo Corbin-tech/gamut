@@ -81,7 +81,7 @@ pub fn set_brand(brand: String) -> Effect(msg) {
 /// writes the `<head>` itself. It is short and synchronous, and it never
 /// throws, even when storage is blocked.
 pub const restore_script =
-  "try{var d=document.documentElement,t=localStorage.getItem(\"gamut-theme\"),b=localStorage.getItem(\"gamut-brand\");if(t)d.dataset.theme=t;if(b)d.dataset.brand=b}catch(e){}"
+  "try{var d=document.documentElement,t=localStorage.getItem(\"gamut-theme\"),b=localStorage.getItem(\"gamut-brand\");if(t){d.dataset.theme=t;d.style.colorScheme=t}if(b)d.dataset.brand=b}catch(e){}"
 
 /// An inline `<script>` for the document `<head>` that re-applies the
 /// remembered mode and brand before the first paint, so a dark-mode

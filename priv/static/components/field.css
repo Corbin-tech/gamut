@@ -19,9 +19,14 @@
 
 .gamut-field__error {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--gamut-space-3xs);
   font-size: var(--gamut-text-xs);
   font-weight: 500;
   color: var(--gamut-danger-text);
+}
+
+.gamut-field__error > .gamut-icon {
+  flex: none;
+  margin-block-start: 0.2em;
 }

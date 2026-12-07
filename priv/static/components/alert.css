@@ -6,6 +6,7 @@
   --gamut-alert-radius: var(--gamut-radius-md);
   --gamut-alert-border-color: var(--gamut-border-subtle);
   --gamut-alert-accent: var(--gamut-text);
+  --gamut-alert-dismiss-hover: var(--gamut-bg-element);
 
   display: flex;
   align-items: flex-start;
@@ -20,30 +21,35 @@
 .gamut-alert--primary {
   --gamut-alert-border-color: var(--gamut-primary);
   --gamut-alert-accent: var(--gamut-primary-text);
+  --gamut-alert-dismiss-hover: var(--gamut-primary-subtle-hover);
   background-color: var(--gamut-primary-subtle);
 }
 
 .gamut-alert--success {
   --gamut-alert-border-color: var(--gamut-success);
   --gamut-alert-accent: var(--gamut-success-text);
+  --gamut-alert-dismiss-hover: var(--gamut-success-subtle-hover);
   background-color: var(--gamut-success-subtle);
 }
 
 .gamut-alert--warning {
   --gamut-alert-border-color: var(--gamut-warning);
   --gamut-alert-accent: var(--gamut-warning-text);
+  --gamut-alert-dismiss-hover: var(--gamut-warning-subtle-hover);
   background-color: var(--gamut-warning-subtle);
 }
 
 .gamut-alert--danger {
   --gamut-alert-border-color: var(--gamut-danger);
   --gamut-alert-accent: var(--gamut-danger-text);
+  --gamut-alert-dismiss-hover: var(--gamut-danger-subtle-hover);
   background-color: var(--gamut-danger-subtle);
 }
 
 .gamut-alert--info {
   --gamut-alert-border-color: var(--gamut-info);
   --gamut-alert-accent: var(--gamut-info-text);
+  --gamut-alert-dismiss-hover: var(--gamut-info-subtle-hover);
   background-color: var(--gamut-info-subtle);
 }
 
@@ -76,6 +82,7 @@
 }
 
 .gamut-alert__dismiss {
+  flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -85,9 +92,12 @@
   color: var(--gamut-text-muted);
   border-radius: var(--gamut-radius-sm);
   cursor: pointer;
+  transition:
+    color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
 }
 
 .gamut-alert__dismiss:hover {
   color: var(--gamut-text);
-  background-color: var(--gamut-bg-subtle);
+  background-color: var(--gamut-alert-dismiss-hover);
 }

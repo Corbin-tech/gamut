@@ -24,11 +24,12 @@
 //// ```
 ////
 //// Tokens consumed (scoped as `--gamut-progress-*` inside the component
-//// class): `--gamut-bg-element` (track), `--gamut-primary` (fill),
-//// `--gamut-radius-full`, and the fill width transition reads
-//// `--gamut-motion-duration-quick` + `--gamut-motion-easing-standard`. The
-//// indeterminate loop is a transform-only `translateX` animation, stopped
-//// outright under `prefers-reduced-motion: reduce`.
+//// class): `--gamut-progress-track` (`--gamut-bg-element-active`),
+//// `--gamut-primary` (fill), `--gamut-radius-full`, and the fill width
+//// transition reads `--gamut-motion-duration-quick` +
+//// `--gamut-motion-easing-standard`. The indeterminate loop is a
+//// transform-only `translateX` animation, stopped outright under
+//// `prefers-reduced-motion: reduce`.
 
 import gamut/internal/attrs
 import gleam/int

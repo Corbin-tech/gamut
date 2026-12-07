@@ -116,7 +116,7 @@ pub fn command_palette(
     list.fold(groups, 0, fn(total, group) {
       total + list.length(group.commands)
     })
-  let active_attrs = case count > 0 {
+  let active_attrs = case count > 0 && active >= 0 && active < count {
     True -> [attribute.aria_activedescendant(command_id(id, active))]
     False -> []
   }
@@ -158,6 +158,9 @@ pub fn command_palette(
           attribute.id(id <> "-listbox"),
           attribute.role("listbox"),
           attribute.aria_label(props.label),
+          // A scrollable list is a tab stop by default: focus stays in the
+          // search input, so Tab must pass over the list.
+          attribute.tabindex(-1),
           attribute.class("gamut-command-palette__list"),
           // Keep focus in the input when a command is pressed.
           event.advanced(

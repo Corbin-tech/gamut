@@ -13,8 +13,10 @@ Every source icon is a plain SVG obeying one shape:
 
 - 24px grid (`viewBox="0 0 24 24"`), with a 1px safe zone at the edges.
 - 2px stroke, round caps and joins, `fill="none"`, `stroke="currentColor"`.
-- Path-only: children are `<path>` elements carrying a single `d` attribute.
-  Paths stay unmerged so per-subpath draw-on animation remains possible.
+- Path-only: children are `<path>` elements carrying `d` (plus optional
+  `data-part`, `data-pivot`, `data-vector`, `data-tone`, and soft-style
+  `data-role` attributes). Paths stay unmerged so per-subpath draw-on
+  animation remains possible.
 - Straight horizontal and vertical strokes sit on the 0.5px grid. Curves
   and diagonals are free.
 - Keylines, stroke included: circle 20, square 18–19, portrait 16×20,
@@ -111,14 +113,11 @@ grid is 24) and defaults to `2`, the weight the set is drawn at. Set it on
 }
 ```
 
-When an icon is meaningful on its own, flip the default and label it:
+When an icon is meaningful on its own, use `icon.labeled` to expose it with
+`role="img"` and an accessible name:
 
 ```gleam
-status.help_circle([
-  attribute.attribute("aria-hidden", "false"),
-  attribute.attribute("role", "img"),
-  attribute.aria_label("Help"),
-])
+status.help_circle(icon.labeled("Help"))
 ```
 
 See [Accessibility](accessibility.html) for how gamut pairs icons with
@@ -126,11 +125,12 @@ tone-bearing components so color is never the only signal.
 
 ## The catalog
 
-`gamut/ui/icons/catalog` collects the icon render functions behind one
-typed list (`catalog.all()`), for docs, showcase apps, and tooling. Its
-module doc carries the warning worth repeating: **importing it pulls every
-icon into your bundle — do not use it in production code.** Import the
-category modules you need instead.
+`gamut/ui/icons/catalog` (and `gamut/ui/icons/soft/catalog` for the soft
+pilot) collect the icon render functions behind one typed list
+(`catalog.all()`), for docs, showcase apps, and tooling. Their module docs
+carry the warning worth repeating: **importing a catalog pulls every icon
+into your bundle — do not use it in production code.** Import the category
+modules you need instead.
 
 ## Styles and roadmap
 
@@ -161,11 +161,12 @@ declares a keyline on the root (`data-keyline`) and a role on every path
 
 Secondary parts of a soft icon are marked `data-tone="light"` and painted
 with `--gamut-icon-tone`. The default mixes the text color toward the
-page background, so it follows light and dark mode and any `color` you
-set:
+page background at ≥ 3:1 contrast, so it follows light and dark mode and
+any `color` you set (and solid/soft buttons override it to mix against
+their own fill; `forced-colors` collapses it to `currentColor`):
 
 ```css
---gamut-icon-tone: color-mix(in oklch, currentColor 42%, var(--gamut-bg-app));
+--gamut-icon-tone: color-mix(in oklch, currentColor 62%, var(--gamut-bg-app));
 ```
 
 Set `--gamut-icon-tone: currentColor` on an icon or a wrapper for a plain
@@ -183,10 +184,11 @@ import gamut/ui/icons/icon
 html.button([], [actions.trash([icon.animated()]), html.text("Delete")])
 ```
 
-An animated icon plays once when the nearest `button`, link or menu item
-is hovered or takes keyboard focus. To play it from your own state, set
-`data-play` on the icon and remove it afterwards. It never loops, lasts
-350ms at most, and does not run under `prefers-reduced-motion`.
+An animated icon plays once when the nearest enabled `button`, link or menu
+item is hovered or takes keyboard focus. To play it from your own state,
+pass `icon.play()` (which sets `data-play`) alongside `icon.animated()` and
+remove it afterwards. It never loops, lasts 350ms at most, and does not run
+under `prefers-reduced-motion`.
 
 | Motion | What moves | Icons |
 |---|---|---|
@@ -208,9 +210,12 @@ a motion whose frames leave the 24px canvas.
 
 1. Write `icons/src/<category>/<name>.svg` following the grammar above
    (a `desc` comment is worth writing — it becomes the docstring).
-2. Run `node tools/gen-icons.mjs` and fix anything it rejects. If the icon
-   is a simple mark that is small on purpose, add its name to `COMPACT`.
-3. Look at it at 16, 20, and 24px next to its neighbours, in light and
-   dark (`node tools/gen-preview.mjs`, or the showcase).
-4. Commit both: the source SVG and the regenerated
-   `src/gamut/ui/icons/<category>.gleam` (plus `catalog.gleam`).
+2. Run `node tools/gen-icons.mjs` and `node tools/gen-icon-index.mjs` and
+   fix anything they reject. If the icon is a simple mark that is small on
+   purpose, add its name to `COMPACT`.
+3. Look at it at 16, 20, and 24px next to its neighbours in the showcase,
+   in light and dark (or run `node tools/gen-preview.mjs` for a quick 24px
+   stroke sheet).
+4. Commit the source SVG, the regenerated
+   `src/gamut/ui/icons/<category>.gleam` (plus `catalog.gleam`), and
+   `examples/showcase/src/showcase/icon_index.gleam`.

@@ -12,9 +12,26 @@ let previous_overflow = ""
 let previous_padding = ""
 
 const focusable =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-const targets = (panel) => Array.from(panel.querySelectorAll(focusable))
+const targets = (panel) =>
+  Array.from(panel.querySelectorAll(focusable)).filter((el) => {
+    if (el.closest("[hidden], [inert], fieldset:disabled")) return false
+    if (el.getClientRects().length === 0) return false
+    return getComputedStyle(el).visibility !== "hidden"
+  })
+
+function findPanel(selector) {
+  if (selector.startsWith("#")) {
+    const byId = document.getElementById(selector.slice(1))
+    if (byId != null) return byId
+  }
+  try {
+    return document.querySelector(selector)
+  } catch {
+    return null
+  }
+}
 
 function listen(on) {
   const method = on ? "addEventListener" : "removeEventListener"
@@ -28,7 +45,10 @@ function listen(on) {
 function top() {
   while (traps.length > 0 && !traps[traps.length - 1].panel.isConnected) {
     traps.pop()
-    if (traps.length === 0) listen(false)
+    if (traps.length === 0) {
+      listen(false)
+      unlockScroll()
+    }
   }
   return traps[traps.length - 1]
 }
@@ -48,7 +68,14 @@ function on_keydown(event) {
   if (event.key !== "Tab" && !trap.panel.contains(document.activeElement)) {
     ;(targets(trap.panel)[0] ?? trap.panel).focus()
     if (event.key === "Escape" && !trap.panel.contains(event.target)) {
-      trap.panel.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+      event.stopPropagation()
+      trap.panel.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Escape",
+          bubbles: true,
+          cancelable: true,
+        }),
+      )
     }
     return
   }
@@ -74,7 +101,8 @@ function on_focusin(event) {
 }
 
 export function trapFocus(selector) {
-  const panel = document.querySelector(selector)
+  if (typeof document === "undefined") return
+  const panel = findPanel(selector)
   if (panel == null) return
   const again = traps.findIndex((trap) => trap.panel === panel)
   const saved = again === -1 ? document.activeElement : traps[again].saved
@@ -89,6 +117,7 @@ export function trapFocus(selector) {
 // has another above it only forgets it: the one above keeps the keyboard
 // and inherits the invoker, so focus still ends up where it started.
 export function releaseFocus(selector) {
+  if (typeof document === "undefined") return
   const index = traps.findIndex((trap) => trap.selector === selector)
   if (index === -1) return
   const [trap] = traps.splice(index, 1)
@@ -97,13 +126,18 @@ export function releaseFocus(selector) {
     traps[index].saved = trap.saved
     return
   }
-  if (trap.saved != null && trap.saved.isConnected) trap.saved.focus?.()
+  if (trap.saved != null && trap.saved.isConnected) {
+    trap.saved.focus?.()
+  } else {
+    const below = top()
+    if (below != null) (targets(below.panel)[0] ?? below.panel).focus()
+  }
 }
 
 // The page stays locked for as long as any modal is trapped: `release`
 // pops its trap first, so unlocking is a no-op while one remains below.
 export function lockScroll() {
-  if (locked) return
+  if (typeof document === "undefined" || locked) return
   locked = true
   previous_overflow = document.body.style.overflow
   previous_padding = document.body.style.paddingRight
@@ -118,7 +152,7 @@ export function lockScroll() {
 }
 
 export function unlockScroll() {
-  if (!locked || top() != null) return
+  if (typeof document === "undefined" || !locked || top() != null) return
   locked = false
   document.body.style.overflow = previous_overflow
   document.body.style.paddingRight = previous_padding

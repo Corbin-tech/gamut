@@ -137,3 +137,9 @@
     transform: translateY(100%);
   }
 }
+
+@media (forced-colors: active) {
+  .gamut-dialog__panel {
+    border: 1px solid CanvasText;
+  }
+}

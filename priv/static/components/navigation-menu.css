@@ -81,9 +81,18 @@
 
 .gamut-nav-menu__panel-link[aria-current="page"] {
   color: var(--gamut-primary-text);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .gamut-nav-menu__description {
   font-weight: 400;
   color: var(--gamut-text-muted);
+}
+
+@media (forced-colors: active) {
+  .gamut-nav-menu__link[aria-current="page"],
+  .gamut-nav-menu__panel-link[aria-current="page"] {
+    color: Highlight;
+  }
 }

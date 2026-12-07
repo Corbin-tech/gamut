@@ -95,7 +95,7 @@ pub fn region(
         [
           attribute.class("gamut-toast-region__list"),
           attribute.aria_live("polite"),
-          attribute.attribute("aria-relevant", "additions"),
+          attribute.attribute("aria-relevant", "additions text"),
         ],
         content,
       ),

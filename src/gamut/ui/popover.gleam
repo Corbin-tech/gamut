@@ -22,10 +22,16 @@
 ////
 //// ```gleam
 //// // update
-//// FiltersToggled -> #(
-////   Model(..model, filters_open: !model.filters_open),
-////   floating.dismiss("filters", FiltersDismissed),
-//// )
+//// FiltersToggled -> {
+////   let open = !model.filters_open
+////   #(
+////     Model(..model, filters_open: open),
+////     case open {
+////       True -> floating.dismiss("filters", FiltersDismissed)
+////       False -> floating.release("filters")
+////     },
+////   )
+//// }
 //// FiltersDismissed -> #(Model(..model, filters_open: False), effect.none())
 //// FiltersEscaped -> #(
 ////   Model(..model, filters_open: False),

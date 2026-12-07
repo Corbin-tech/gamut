@@ -4,7 +4,7 @@
 // empty. No timers, no idle frames.
 
 export function requestFrame(callback) {
-  requestAnimationFrame(callback)
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(callback)
 }
 
 export function prefersReducedMotion() {

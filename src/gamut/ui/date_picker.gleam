@@ -467,7 +467,7 @@ fn key_listener(
         decode.success(event.handler(
           dispatch: on_action(action),
           prevent_default: True,
-          stop_propagation: False,
+          stop_propagation: True,
         ))
       Error(Nil) ->
         decode.failure(event.handler(on_action(Close), False, False), "a key")
@@ -519,25 +519,41 @@ pub fn date_picker(
       ),
     ]
   }
-  html.div(attrs.merge([attribute.id(id), ..floating.anchor(id)], attrs), [
-    html.button(
-      [
-        attribute.id(id <> "-trigger"),
-        attribute.type_("button"),
-        attribute.class("gamut-select gamut-date-picker__trigger"),
-        attribute.aria_haspopup("dialog"),
-        attribute.aria_expanded(open),
-        // Named by a field label, if any, then by the date it shows.
-        attribute.aria_labelledby(id <> "-label " <> id <> "-trigger"),
-        event.on_click(
-          on_action(case open {
-            True -> Close
-            False -> Open
-          }),
+  let #(control_attrs, wrapper_attrs) = attrs.split_control(attrs)
+  let default_labelledby = case
+    attrs.has(control_attrs, "aria-label")
+    && !attrs.has(control_attrs, "aria-labelledby")
+  {
+    True -> []
+    False -> [
+      // Named by a field label, if any, then by the date it shows.
+      attribute.aria_labelledby(id <> "-label " <> id <> "-trigger"),
+    ]
+  }
+  html.div(
+    attrs.merge([attribute.id(id), ..floating.anchor(id)], wrapper_attrs),
+    [
+      html.button(
+        attrs.merge(
+          [
+            attribute.id(id <> "-trigger"),
+            attribute.type_("button"),
+            attribute.class("gamut-select gamut-date-picker__trigger"),
+            attribute.aria_haspopup("dialog"),
+            attribute.aria_expanded(open),
+            event.on_click(
+              on_action(case open {
+                True -> Close
+                False -> Open
+              }),
+            ),
+            ..default_labelledby
+          ],
+          control_attrs,
         ),
-      ],
-      [label, time.calendar([attribute.class("gamut-date-picker__icon")])],
-    ),
-    ..panel
-  ])
+        [label, time.calendar([attribute.class("gamut-date-picker__icon")])],
+      ),
+      ..panel
+    ],
+  )
 }

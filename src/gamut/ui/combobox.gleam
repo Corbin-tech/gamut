@@ -27,10 +27,13 @@
 ////
 //// ```gleam
 //// CityAction(combobox.Typed(query)) -> #(
-////   Model(..model, query: query, open: True, active: None),
+////   Model(..model, query: query, selected: None, open: True, active: None),
 ////   combobox.dismiss("city", CityAction(combobox.Close)),
 //// )
-//// CityAction(combobox.Open(active)) -> #(Model(..model, open: True, active: active), effect.none())
+//// CityAction(combobox.Open(active)) -> #(
+////   Model(..model, open: True, active: active),
+////   combobox.dismiss("city", CityAction(combobox.Close)),
+//// )
 //// CityAction(combobox.Move(index)) -> #(
 ////   Model(..model, active: Some(index)),
 ////   combobox.reveal("city", index),
@@ -40,7 +43,7 @@
 ////   combobox.release("city"),
 //// )
 //// CityAction(combobox.Close) -> #(Model(..model, open: False, active: None), combobox.release("city"))
-//// CityAction(combobox.Clear) -> #(Model(..model, query: ""), effect.none())
+//// CityAction(combobox.Clear) -> #(Model(..model, query: "", selected: None), effect.none())
 //// ```
 
 import gamut/internal/attrs
@@ -106,8 +109,10 @@ pub fn combobox(
 ) -> Element(msg) {
   let count = list.length(options)
   let showing = open && query != ""
-  let active_attrs = case showing, active {
-    True, Some(index) -> [attribute.aria_activedescendant(option_id(id, index))]
+  let active_attrs = case showing && count > 0, active {
+    True, Some(index) if index >= 0 && index < count -> [
+      attribute.aria_activedescendant(option_id(id, index)),
+    ]
     _, _ -> []
   }
   let input =
@@ -148,6 +153,8 @@ pub fn combobox(
         [
           attribute.id(id <> "-listbox"),
           attribute.role("listbox"),
+          // Named by the field label, matching the combobox itself.
+          attribute.aria_labelledby(id <> "-label"),
           // A scrollable list is a tab stop by default: focus belongs to
           // the input, so Tab must pass over the list.
           attribute.tabindex(-1),
@@ -224,8 +231,9 @@ pub fn action(
 ) -> Result(Action, Nil) {
   let last = int.max(count - 1, 0)
   case open, key, active {
-    False, "ArrowDown", _ -> Ok(Open(Some(0)))
-    False, "ArrowUp", _ -> Ok(Open(Some(last)))
+    False, "ArrowDown", _ if count > 0 -> Ok(Open(Some(0)))
+    False, "ArrowUp", _ if count > 0 -> Ok(Open(Some(last)))
+    False, "ArrowDown", _ | False, "ArrowUp", _ -> Ok(Open(None))
     False, "Escape", _ -> Ok(Clear)
     True, "Escape", _ -> Ok(Close)
     // Open on "No matches": there is nothing to move to or choose.

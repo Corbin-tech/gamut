@@ -73,17 +73,35 @@ pub fn keys_follow_the_list_autocomplete_contract_test() {
 pub fn combobox_no_matches_keys_test() {
   combobox.action(key: "Escape", open: True, active: None, count: 0)
   |> should.equal(Ok(Close))
+  combobox.action(key: "ArrowDown", open: False, active: None, count: 0)
+  |> should.equal(Ok(Open(None)))
+  combobox.action(key: "ArrowUp", open: False, active: None, count: 0)
+  |> should.equal(Ok(Open(None)))
   combobox.action(key: "ArrowDown", open: True, active: None, count: 0)
   |> should.equal(Error(Nil))
   combobox.action(key: "Enter", open: True, active: Some(0), count: 0)
   |> should.equal(Error(Nil))
 }
 
-pub fn listbox_is_not_a_tab_stop_test() {
+pub fn listbox_is_labelled_and_not_a_tab_stop_test() {
   let rendered = render(True, None, "a", ["Amsterdam", "Athens"])
 
   should.be_true(string.contains(rendered, "role=\"listbox\""))
+  should.be_true(string.contains(rendered, "aria-labelledby=\"city-label\""))
   should.be_true(string.contains(rendered, "tabindex=\"-1\""))
+}
+
+pub fn stale_active_index_with_no_matches_emits_no_activedescendant_test() {
+  let rendered = render(True, Some(0), "zzz", [])
+
+  should.be_false(string.contains(rendered, "aria-activedescendant"))
+  should.be_true(string.contains(rendered, "role=\"status\""))
+}
+
+pub fn out_of_range_active_index_emits_no_activedescendant_test() {
+  let rendered = render(True, Some(5), "a", ["Amsterdam"])
+
+  should.be_false(string.contains(rendered, "aria-activedescendant"))
 }
 
 pub fn active_highlight_is_not_a_committed_selection_test() {

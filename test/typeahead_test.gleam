@@ -47,3 +47,14 @@ pub fn only_plain_printable_keys_are_typed_test() {
   typeahead.on_key(key: "Tab", modified: False, labels: items, active: 0)
   |> should.equal(Error(Nil))
 }
+
+pub fn reset_clears_accumulated_prefix_test() {
+  typeahead.reset()
+  typeahead.on_key(key: "d", modified: False, labels: items, active: 0)
+  |> should.equal(Ok(1))
+  // Resetting clears the buffer so "a" starts a fresh search for Archive, not "da".
+  typeahead.reset()
+  typeahead.on_key(key: "a", modified: False, labels: items, active: 1)
+  |> should.equal(Ok(2))
+  typeahead.reset()
+}

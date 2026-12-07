@@ -8,23 +8,24 @@ message constructors named in each fragment; rename those to fit your app.
 Shared imports used across the fragments:
 
 ```gleam
+import gamut/ui/alert_dialog
 import gamut/ui/button
 import gamut/ui/combobox
+import gamut/ui/command_palette
 import gamut/ui/date_picker
 import gamut/ui/dialog
 import gamut/ui/dropdown_menu
 import gamut/ui/field
 import gamut/ui/floating
 import gamut/ui/input
+import gamut/ui/select
 import gamut/ui/toast
 import gamut/ui/tone
-import gleam/dynamic/decode
 import gleam/int
-import gleam/json
 import gleam/list
 import gleam/option.{type Option, None, Some}
 import gleam/string
-import lustre/attribute.{type Attribute}
+import lustre/attribute
 import lustre/effect.{type Effect}
 import lustre/element.{type Element, text}
 import lustre/element/html
@@ -38,12 +39,12 @@ import lustre/event
 | Validate on blur or submit. | Validate on the first keystroke. |
 | Let `field` own `aria-describedby` and `aria-invalid`. | Reimplement those attributes on the control. |
 | Put examples in the placeholder, requirements in help. | Use the placeholder as the label. |
-| Let an error replace help while it is present. | Announce contradictory help and error text together. |
+| Let an error replace help while it is present — and restate any hidden requirement in the error text. | Announce contradictory help and error text together. |
 
 ```gleam
 fn email_error(touched: Bool, email: String) -> Option(List(Element(Msg))) {
   case touched && email != "" && !string.contains(email, "@") {
-    True -> Some([text("That address has no @.")])
+    True -> Some([text("Enter an email address with an @ sign.")])
     False -> None
   }
 }
@@ -62,7 +63,7 @@ fn email_field(model: Model) -> Element(Msg) {
         attrs: list.append(attrs, [
           attribute.type_("email"),
           attribute.placeholder("Example: name@studio.com"),
-          attribute.property("value", json.string(model.email)),
+          attribute.value(model.email),
           event.on_input(EmailChanged),
           event.on_blur(EmailBlurred),
         ]),
@@ -80,6 +81,58 @@ fn email_field(model: Model) -> Element(Msg) {
 | Use `combobox` when the person types to filter a larger set. | Move DOM focus into the combobox listbox. |
 | Keep the committed value separate from the active suggestion. | Treat highlighting an option as choosing it. |
 | Handle every `combobox.Action` or `select.Action`. | Only wire click handling and leave keyboard actions stale. |
+
+The select recipe: wrap it in `field` so the label names both the trigger
+and the listbox, and handle every `select.Action` in `update`:
+
+```gleam
+const sizes = ["Small", "Medium", "Large"]
+
+fn size_field(model: Model) -> Element(Msg) {
+  field.field(
+    props: field.props(),
+    attrs: [],
+    id: "size",
+    label: [text("Size")],
+    help: [text("Select one option.")],
+    error: None,
+    control: fn(attrs) {
+      select.select(
+        props: select.props(),
+        attrs: attrs,
+        id: "size",
+        open: model.size_open,
+        active: model.size_active,
+        selected: model.size,
+        options: sizes,
+        on_action: SizeAction,
+      )
+    },
+  )
+}
+```
+
+```gleam
+SizeAction(select.Open(index)) -> #(
+  Model(..model, size_open: True, size_active: index),
+  effect.batch([
+    select.reveal("size", index),
+    select.dismiss("size", SizeAction(select.Close)),
+  ]),
+)
+SizeAction(select.Move(index)) -> #(
+  Model(..model, size_active: index),
+  select.reveal("size", index),
+)
+SizeAction(select.Choose(index)) -> #(
+  Model(..model, size_open: False, size: Some(index)),
+  select.release("size"),
+)
+SizeAction(select.Close) -> #(
+  Model(..model, size_open: False),
+  select.release("size"),
+)
+```
 
 The combobox recipe: your model owns the query and filtering; the library
 owns the input/listbox semantics and focus.
@@ -266,66 +319,107 @@ MenuChose(label) -> #(
 | Use `alert_dialog` for a decision that blocks progress. | Use a modal for ordinary passive information. |
 | Let nested modals form a stack. | Release a lower modal while one above it is open. |
 
-The dialog module's focus trap needs a real close message. This helper
-turns only Escape into that message:
+For an irreversible confirmation, use `alert_dialog`: it renders
+`role="alertdialog"`, describes the dialog with its message, and omits the
+corner close button so initial focus lands on the safe action first:
 
 ```gleam
-fn on_escape(close: Msg) -> Attribute(Msg) {
-  event.on("keydown", {
-    use key <- decode.field("key", decode.string)
-    case key {
-      "Escape" -> decode.success(close)
-      _ -> decode.failure(close, "Escape")
-    }
-  })
-}
-
-fn dialog_view(model: Model) -> Element(Msg) {
-  dialog.dialog(
-    props: dialog.Props(
-      ..dialog.props(),
-      id: "draft",
-      on_close: Some(DialogClosed),
-    ),
-    attrs: [on_escape(DialogClosed)],
-    open: model.dialog_open,
+fn discard_dialog(model: Model) -> Element(Msg) {
+  alert_dialog.alert_dialog(
+    props: alert_dialog.Props(..alert_dialog.props(), id: "discard-draft"),
+    attrs: [floating.on_escape(DraftKept)],
+    open: model.confirm_discard,
     title: [text("Discard draft?")],
-    content: [
-      html.p([], [text("Discarding cannot be undone.")]),
-      html.div([attribute.class("dialog-actions")], [
-        button.button(
-          props: button.Props(variant: button.Outline, size: button.Md),
-          attrs: [event.on_click(DialogClosed)],
-          content: [text("Keep editing")],
-        ),
-        button.button(
-          props: button.Props(..button.props(), variant: button.Danger),
-          attrs: [event.on_click(DialogClosed)],
-          content: [text("Discard")],
-        ),
-      ]),
+    description: [text("Discarding cannot be undone.")],
+    actions: [
+      html.div(
+        [
+          attribute.styles([
+            #("display", "flex"),
+            #("justify-content", "flex-end"),
+            #("gap", "var(--gamut-space-2xs)"),
+          ]),
+        ],
+        [
+          button.button(
+            props: button.Props(variant: button.Outline, size: button.Md),
+            attrs: [event.on_click(DraftKept)],
+            content: [text("Keep editing")],
+          ),
+          button.button(
+            props: button.Props(..button.props(), variant: button.Danger),
+            attrs: [event.on_click(DraftDiscarded)],
+            content: [text("Discard")],
+          ),
+        ],
+      ),
     ],
   )
 }
 ```
 
-Pair every open with `dialog.trap` and every close with `dialog.release`
-using the same id:
+Pair every open with `dialog.trap` and every close path with
+`dialog.release` using the same id:
 
 ```gleam
-DialogOpened -> #(
-  Model(..model, dialog_open: True),
-  dialog.trap("draft"),
+DiscardRequested -> #(
+  Model(..model, confirm_discard: True),
+  dialog.trap("discard-draft"),
 )
-DialogClosed -> #(
-  Model(..model, dialog_open: False),
-  dialog.release("draft"),
+DraftKept -> #(
+  Model(..model, confirm_discard: False),
+  dialog.release("discard-draft"),
+)
+DraftDiscarded -> #(
+  Model(..model, confirm_discard: False, draft: ""),
+  dialog.release("discard-draft"),
 )
 ```
 
-A command palette uses the same contract because it is a modal dialog:
-`dialog.trap("palette")` on open and `dialog.release("palette")` on close,
-including the close path after a command runs.
+A command palette uses the same modal contract (`dialog.trap("palette")` on
+open and `dialog.release("palette")` on every close path, including after
+running a command). Register the global shortcut once in `init`:
+
+```gleam
+// In init:
+// command_palette.shortcut("k", PaletteAction(command_palette.Open))
+
+fn palette_view(model: Model) -> Element(Msg) {
+  command_palette.command_palette(
+    props: command_palette.Props(..command_palette.props(), id: "palette"),
+    attrs: [],
+    open: model.palette_open,
+    query: model.palette_query,
+    active: model.palette_active,
+    groups: filtered_groups(model.palette_query),
+    on_action: PaletteAction,
+  )
+}
+```
+
+```gleam
+PaletteAction(command_palette.Open) -> #(
+  Model(..model, palette_open: True, palette_query: "", palette_active: 0),
+  dialog.trap("palette"),
+)
+PaletteAction(command_palette.Typed(query)) -> #(
+  Model(..model, palette_query: query, palette_active: 0),
+  effect.none(),
+)
+PaletteAction(command_palette.Move(index)) -> #(
+  Model(..model, palette_active: index),
+  command_palette.reveal("palette", index),
+)
+PaletteAction(command_palette.Choose(index)) -> {
+  let closed = Model(..model, palette_open: False)
+  let #(next, fx) = run_command(closed, index)
+  #(next, effect.batch([dialog.release("palette"), fx]))
+}
+PaletteAction(command_palette.Close) -> #(
+  Model(..model, palette_open: False),
+  dialog.release("palette"),
+)
+```
 
 ## Date picker
 
@@ -448,16 +542,19 @@ ToastShown(t, message) -> {
   {
     Ok(existing) -> {
       // A fresh id invalidates the previous timer, so the repeat also
-      // restarts the time the reader has to read it.
+      // restarts the time the reader has to read it. Update in place so
+      // keyboard focus on another toast's dismiss button never shifts.
       let id = model.next_toast
       let updated = ToastEntry(..existing, id: id, count: existing.count + 1)
       #(
         Model(
           ..model,
-          toasts: [
-            updated,
-            ..list.filter(model.toasts, fn(entry) { entry.id != existing.id })
-          ],
+          toasts: list.map(model.toasts, fn(entry) {
+            case entry.id == existing.id {
+              True -> updated
+              False -> entry
+            }
+          }),
           next_toast: id + 1,
         ),
         timer_for(id),

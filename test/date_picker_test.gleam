@@ -1,8 +1,11 @@
 import gamut/ui/date_picker.{Close, Date, Focus}
+import gamut/ui/field
 import gleam/option.{None, Some}
 import gleam/string
 import gleeunit/should
+import lustre/attribute
 import lustre/element
+import lustre/element/html
 
 pub fn days_in_month_knows_leap_years_test() {
   date_picker.days_in_month(2024, 2) |> should.equal(29)
@@ -130,4 +133,61 @@ pub fn date_picker_trigger_shows_selection_or_placeholder_test() {
     render(None),
     "aria-labelledby=\"due-label due-trigger\"",
   ))
+}
+
+pub fn date_picker_routes_field_control_attrs_to_trigger_test() {
+  let rendered =
+    field.field(
+      props: field.Props(disabled: True),
+      attrs: [],
+      id: "due",
+      label: [html.text("Due date")],
+      help: [html.text("Pick a weekday.")],
+      error: Some([html.text("Date is required.")]),
+      control: fn(attrs) {
+        date_picker.date_picker(
+          props: date_picker.props(),
+          attrs: [attribute.class("extra"), ..attrs],
+          id: "due",
+          open: False,
+          focused: Date(2026, 12, 9),
+          selected: None,
+          today: None,
+          on_action: fn(a) { a },
+        )
+      },
+    )
+    |> element.to_string
+
+  // Wrapper keeps wrapper class and id; trigger receives disabled, aria-invalid, aria-describedby.
+  let assert [wrapper, trigger_and_rest] = string.split(rendered, "<button ")
+  should.be_true(string.contains(wrapper, "extra"))
+  should.be_false(string.contains(wrapper, "aria-invalid"))
+  should.be_false(string.contains(wrapper, "aria-describedby"))
+  should.be_true(string.contains(trigger_and_rest, "gamut-date-picker__trigger"))
+  should.be_true(string.contains(trigger_and_rest, "id=\"due-trigger\""))
+  should.be_true(string.contains(trigger_and_rest, "disabled"))
+  should.be_true(string.contains(trigger_and_rest, "aria-invalid=\"true\""))
+  should.be_true(string.contains(
+    trigger_and_rest,
+    "aria-describedby=\"due-error\"",
+  ))
+}
+
+pub fn date_picker_standalone_aria_label_replaces_default_labelledby_test() {
+  let rendered =
+    date_picker.date_picker(
+      props: date_picker.props(),
+      attrs: [attribute.aria_label("Start date")],
+      id: "start",
+      open: False,
+      focused: Date(2026, 12, 9),
+      selected: None,
+      today: None,
+      on_action: fn(a) { a },
+    )
+    |> element.to_string
+
+  should.be_true(string.contains(rendered, "aria-label=\"Start date\""))
+  should.be_false(string.contains(rendered, "aria-labelledby"))
 }

@@ -28,6 +28,7 @@
   border-color: var(--gamut-danger);
 }
 
+.gamut-select:disabled,
 .gamut-select[aria-disabled="true"] {
   opacity: var(--gamut-opacity-disabled);
   pointer-events: none;
@@ -62,6 +63,7 @@
 .gamut-select__option {
   display: flex;
   align-items: center;
+  gap: var(--gamut-space-2xs);
   min-height: 2rem;
   padding-inline: var(--gamut-space-2xs);
   font-size: var(--gamut-text-sm);
@@ -90,18 +92,28 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .gamut-select__check {
   margin-inline-start: auto;
-  padding-inline-start: var(--gamut-space-2xs);
-  color: var(--gamut-primary-text);
+  color: currentColor;
 }
 
 @media (forced-colors: active) {
-  .gamut-select__option--active {
+  .gamut-select:disabled,
+  .gamut-select[aria-disabled="true"] {
+    opacity: 1;
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .gamut-select__option--active,
+  .gamut-select__option--active:hover,
+  .gamut-select__option--active[aria-selected="true"],
+  .gamut-select__option--active[aria-selected="true"]:hover {
     background-color: Highlight;
     color: HighlightText;
-    forced-color-adjust: none;
+    outline-color: HighlightText;
   }
 }

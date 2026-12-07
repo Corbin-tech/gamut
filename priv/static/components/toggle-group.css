@@ -67,3 +67,12 @@
   padding-inline: var(--gamut-space-l);
   font-size: var(--gamut-text-md);
 }
+
+/* Standalone toggle (gamut/ui/toggle): the ghost variant, for toolbars. */
+.gamut-toggle--ghost {
+  border-color: transparent;
+}
+
+.gamut-toggle--ghost:hover {
+  border-color: transparent;
+}

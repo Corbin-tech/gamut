@@ -20,4 +20,7 @@ CONTRIBUTING.md for the component rules. ROADMAP.md is the plan.
   need one fact.
 - A new component needs: `src/gamut/ui/<name>.gleam` (APG link in the module
   doc), `priv/static/components/<name>.css` imported in `priv/static/gamut.css`,
-  `test/<name>_test.gleam`, a showcase section, and a CHANGELOG line.
+  `test/<name>_test.gleam`, a showcase demo, an entry in
+  `examples/showcase/src/showcase/reference.gleam` plus a `component_demo`
+  arm (its component page), a row in `pages/accessibility.md`, and a
+  CHANGELOG line. Run `node tools/gen-tokens.mjs` if it adds tokens.

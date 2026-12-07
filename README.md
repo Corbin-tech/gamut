@@ -86,7 +86,7 @@ The design gates are the CI-enforceable rules: a WCAG contrast matrix over every
 
 ## Roadmap
 
-v0.1 "Foundation" is the token contract, fluid scales, motion system, brand presets, 25 typed components, and 105 stroke icons. See [ROADMAP.md](https://github.com/Corbin-tech/ui-components/blob/main/ROADMAP.md) for what comes next.
+v0.1 "Foundation" is the token contract, fluid scales, motion system, brand presets, 25 typed components, and 105 stroke icons. v0.2 "Overlays" adds the anchor-positioning engine and nine more: popover, dropdown menu, select, toast, slider, table, pagination, toggle, and label. See [ROADMAP.md](https://github.com/Corbin-tech/ui-components/blob/main/ROADMAP.md) for what comes next.
 
 ## Documentation
 

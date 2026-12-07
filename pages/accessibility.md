@@ -25,19 +25,29 @@ Drawn from the module docstrings in `src/gamut/ui/`:
 | `card` | No APG pattern | A grouping, not a widget: give the header a real heading; interactivity belongs to an element inside. |
 | `checkbox` | APG Checkbox (dual-state) | Native `input[type=checkbox]`, so Space toggling is native. |
 | `collapsible` | APG Disclosure | Native disclosure button with `aria-expanded`/`aria-controls`; closed content is `visibility: hidden` — out of the tab order and the a11y tree. |
+| `dropdown_menu` | APG Menu Button | `aria-haspopup="menu"` trigger; `role="menu"` of `menuitem` buttons with roving focus. `on_key` handles Enter/Space/arrows (open), arrows/Home/End (rove), Escape (close, focus back), Tab (close), and prevents default only for those keys. |
 | `dialog` | APG Dialog (Modal) | Controlled; `trap`/`release` effects own focus movement, Tab cycling, and scroll lock; `aria-modal`, labelled by its title. |
 | `field` | APG *Names and Descriptions* practice | `label[for]` names the control; help/error referenced with `aria-describedby`; `aria-invalid` on error. |
+| `floating` | — | The positioning engine, not a widget. Panels flip at the viewport edge (CSS anchor positioning); `dismiss` adds light dismiss without moving focus. |
 | `input` | Native `<input>` | The APG has no widget pattern for a plain text box — the native control is the accessible baseline. |
 | `kbd` | Native `<kbd>` | Semantics from the element; no ARIA added. |
+| `label` | Native `<label>` | Names its control through `for`. The required mark is `aria-hidden`; the control's `required` attribute is what is announced. |
+| `pagination` | Landmark guidance (no APG pattern) | A labelled `nav` of links, `aria-current="page"` on the current page; the disabled ends are text, not links. Labels are props, for translation. |
+| `popover` | APG Disclosure + non-modal dialog | Trigger has `aria-expanded`, `aria-controls`, `aria-haspopup="dialog"`; the panel is a labelled non-modal dialog. Escape closes and returns focus; outside presses dismiss without moving focus. |
 | `progress` | `role="progressbar"` | Per the WAI-ARIA guidance the APG Meter pattern points to; requires an accessible name; `Indeterminate` omits `aria-valuenow`. |
 | `radio` | APG Radio Group | Native inputs sharing a `name`; `group` renders the fieldset + legend grouping the pattern calls for; arrows are native. |
+| `select` | APG Select-Only Combobox | Focus stays on the `combobox`; `aria-activedescendant` tracks the highlighted option, `aria-selected` marks the chosen one. Inside a `field`, the field's label names it. No type-to-select yet. |
 | `separator` | Native `<hr>` / `role="separator"` | Static divider only; the APG window-splitter contract (focusable, arrow keys) is deliberately not taken on. |
 | `sheet` | APG Dialog (Modal) | A dialog preset anchored to an edge; the dialog's contract, unchanged. |
 | `skeleton` | No APG pattern | `aria-hidden="true"` baked in — announce loading from a parent `role="status"` live region. |
 | `spinner` | No APG pattern | `aria-hidden="true"` baked in; same live-region guidance as skeleton. |
+| `slider` | APG Slider (native range) | `input[type=range]`: keyboard and value announcements come from the platform. Use `aria-valuetext` when the number alone is unclear. |
 | `switch` | APG Switch | Native `input[type=checkbox] role="switch"` — the HTML `checked` attribute, not `aria-checked`, per the pattern. |
+| `table` | APG Table | Native `table` with `caption`, `th scope`, and `aria-sort` on sortable headers (a button inside). The scroll wrapper is a focusable region named by the caption. |
 | `tabs` | APG Tabs | Controlled; roving `tabindex`, `aria-selected`, panels labelled and focusable; `tabs.focus` moves DOM focus to the newly selected tab for automatic activation. |
 | `textarea` | Native `<textarea>` | Same reasoning as `input`. |
+| `toast` | APG Alert / live regions | A labelled region with a polite live list, rendered before content arrives. Danger toasts are `role="alert"`. Toasts never take focus; errors never time out. |
+| `toggle` | APG Button (toggle variant) | A native button with `aria-pressed`; the label never changes with the state. |
 | `toggle_group` | APG Button (toggle variant) | Native buttons with `aria-pressed`; pressed styling keys off the attribute, so it is CSS-only. |
 | `tooltip` | APG Tooltip | CSS-only in v0.1; never focusable, focus stays on the trigger, association via `aria-describedby` is caller-wired. |
 | `tone` | — | The shared `Tone` type behind status-colored components; not a component. |

@@ -352,11 +352,17 @@ pub const ring_offset: Token(Length) = Token("--gamut-ring-offset")
 /// `--gamut-overlay`. Default: `color-mix(in oklab, oklch(0.25 0 0) 45%, transparent)`.
 pub const overlay: Token(Color) = Token("--gamut-overlay")
 
+/// `--gamut-z-popover`. Default: `30`.
+pub const z_popover: Token(Number) = Token("--gamut-z-popover")
+
 /// `--gamut-z-tooltip`. Default: `40`.
 pub const z_tooltip: Token(Number) = Token("--gamut-z-tooltip")
 
 /// `--gamut-z-overlay`. Default: `50`.
 pub const z_overlay: Token(Number) = Token("--gamut-z-overlay")
+
+/// `--gamut-z-toast`. Default: `60`.
+pub const z_toast: Token(Number) = Token("--gamut-z-toast")
 
 /// `--gamut-opacity-disabled`. Default: `0.5`.
 pub const opacity_disabled: Token(Number) = Token("--gamut-opacity-disabled")
@@ -544,10 +550,28 @@ pub const alert_dialog_accent: Token(Color) =
 /// `--gamut-field-gap`. A field override point. Default: `var(--gamut-space-2xs)`.
 pub const field_gap: Token(Length) = Token("--gamut-field-gap")
 
+// ——— floating: set in the component's own attrs ———
+
+/// `--gamut-floating-offset`. A floating override point. Default: `var(--gamut-space-3xs)`.
+pub const floating_offset: Token(Length) = Token("--gamut-floating-offset")
+
 // ——— input: set in the component's own attrs ———
 
 /// `--gamut-input-height`. A input override point. Default: `2.5rem`.
 pub const input_height: Token(Length) = Token("--gamut-input-height")
+
+// ——— menu: set in the component's own attrs ———
+
+/// `--gamut-menu-padding`. A menu override point. Default: `var(--gamut-space-3xs)`.
+pub const menu_padding: Token(Length) = Token("--gamut-menu-padding")
+
+// ——— popover: set in the component's own attrs ———
+
+/// `--gamut-popover-padding`. A popover override point. Default: `var(--gamut-space-s)`.
+pub const popover_padding: Token(Length) = Token("--gamut-popover-padding")
+
+/// `--gamut-popover-width`. A popover override point. Default: `18rem`.
+pub const popover_width: Token(Length) = Token("--gamut-popover-width")
 
 // ——— progress: set in the component's own attrs ———
 
@@ -562,6 +586,15 @@ pub const radio_box: Token(Length) = Token("--gamut-radio-box")
 
 /// `--gamut-radio-hit`. A radio override point. Default: `max(var(--gamut-radio-box), 1.5rem)`.
 pub const radio_hit: Token(Length) = Token("--gamut-radio-hit")
+
+// ——— select: set in the component's own attrs ———
+
+/// `--gamut-select-height`. A select override point. Default: `2.5rem`.
+pub const select_height: Token(Length) = Token("--gamut-select-height")
+
+/// `--gamut-select-listbox-max-height`. A select override point. Default: `16rem`.
+pub const select_listbox_max_height: Token(Length) =
+  Token("--gamut-select-listbox-max-height")
 
 // ——— separator: set in the component's own attrs ———
 
@@ -608,6 +641,16 @@ pub const switch_knob: Token(Length) = Token("--gamut-switch-knob")
 /// `--gamut-switch-hit`. A switch override point. Default: `max(var(--gamut-switch-track-height), 1.5rem)`.
 pub const switch_hit: Token(Length) = Token("--gamut-switch-hit")
 
+// ——— table: set in the component's own attrs ———
+
+/// `--gamut-table-cell-padding-block`. A table override point. Default: `var(--gamut-space-2xs)`.
+pub const table_cell_padding_block: Token(Length) =
+  Token("--gamut-table-cell-padding-block")
+
+/// `--gamut-table-cell-padding-inline`. A table override point. Default: `var(--gamut-space-s)`.
+pub const table_cell_padding_inline: Token(Length) =
+  Token("--gamut-table-cell-padding-inline")
+
 // ——— tabs: set in the component's own attrs ———
 
 /// `--gamut-tabs-underline-width`. A tabs override point. Default: `2px`.
@@ -619,6 +662,14 @@ pub const tabs_underline_width: Token(Length) =
 /// `--gamut-textarea-min-height`. A textarea override point. Default: `2.5rem`.
 pub const textarea_min_height: Token(Length) =
   Token("--gamut-textarea-min-height")
+
+// ——— toast: set in the component's own attrs ———
+
+/// `--gamut-toast-width`. A toast override point. Default: `22rem`.
+pub const toast_width: Token(Length) = Token("--gamut-toast-width")
+
+/// `--gamut-toast-accent`. A toast override point. Default: `var(--gamut-border)`.
+pub const toast_accent: Token(Color) = Token("--gamut-toast-accent")
 
 // ——— tooltip: set in the component's own attrs ———
 

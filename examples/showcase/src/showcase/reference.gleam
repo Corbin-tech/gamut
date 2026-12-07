@@ -388,6 +388,171 @@ dialog.dialog(
   content: [filter_form],
 )",
     ),
+    Entry(
+      slug: "floating",
+      group: "overlays",
+      summary: "The positioning engine: CSS anchor positioning that flips at the viewport edge, with an absolute fallback.",
+      pattern: NoPattern(
+        "Positioning only. The overlays that use it follow their own patterns.",
+      ),
+      css: "floating",
+      code: "// Light dismiss: the next press outside the anchor closes it.
+MenuOpened -> #(
+  Model(..model, menu_open: True),
+  floating.dismiss(\"file-menu\", MenuClosed),
+)
+
+// Placement, before any flip:
+popover.Props(..popover.props(), placement: floating.Placement(floating.Top, floating.End))",
+    ),
+    Entry(
+      slug: "popover",
+      group: "overlays",
+      summary: "A non-modal panel of interactive content, anchored to its trigger.",
+      pattern: Apg("Disclosure (non-modal dialog)", apg <> "disclosure/"),
+      css: "popover",
+      code: "popover.popover(
+  props: popover.Props(..popover.props(), label: \"Share link\"),
+  attrs: [popover.on_escape(Escaped)],
+  id: \"share\",
+  open: model.share_open,
+  trigger: fn(attrs) {
+    button.button(props: button.props(), attrs: [event.on_click(Toggled), ..attrs], content: [html.text(\"Share\")])
+  },
+  content: [share_form],
+)",
+    ),
+    Entry(
+      slug: "dropdown_menu",
+      group: "overlays",
+      summary: "A menu button. on_key turns every key into an Action and prevents the default only for the keys it handles.",
+      pattern: Apg("Menu Button", apg <> "menu-button/"),
+      css: "menu",
+      code: "dropdown_menu.dropdown_menu(
+  props: dropdown_menu.props(),
+  attrs: [dropdown_menu.on_key(open: model.open, active: model.active, count: 2, to_msg: MenuKeyed)],
+  id: \"row-actions\",
+  open: model.open,
+  trigger: fn(attrs) { button.button(props: button.props(), attrs: [event.on_click(Toggled), ..attrs], content: [html.text(\"Actions\")]) },
+  items: [
+    dropdown_menu.item(attrs: [event.on_click(Renamed)], content: [html.text(\"Rename\")]),
+    dropdown_menu.separator(),
+    dropdown_menu.item(attrs: [event.on_click(Archived)], content: [html.text(\"Archive\")]),
+  ],
+)",
+    ),
+    Entry(
+      slug: "select",
+      group: "overlays",
+      summary: "A select-only combobox. Focus stays on the control; aria-activedescendant tracks the highlighted option.",
+      pattern: Apg(
+        "Select-Only Combobox",
+        apg <> "combobox/examples/combobox-select-only/",
+      ),
+      css: "select",
+      code: "select.select(
+  props: select.props(),
+  attrs: attrs, // from field.field's control callback
+  id: \"plan\",
+  open: model.plan_open,
+  active: model.plan_active,
+  selected: model.plan,
+  options: [\"Hobby\", \"Studio\", \"Agency\"],
+  on_action: PlanAction,
+)",
+    ),
+    Entry(
+      slug: "toast",
+      group: "overlays",
+      summary: "Notifications in a polite live region. Errors are alerts and never time out.",
+      pattern: Apg("Alert (live regions)", apg <> "alert/"),
+      css: "toast",
+      code: "// update: Saved -> #(model, toast.dismiss_after(6000, ToastDismissed(id)))
+toast.region(props: toast.region_props(), attrs: [], content: [
+  toast.toast(
+    props: toast.Props(..toast.props(), tone: tone.Success),
+    attrs: [],
+    title: [html.text(\"Draft saved.\")],
+    description: [],
+    on_dismiss: Some(ToastDismissed(id)),
+  ),
+])",
+    ),
+    Entry(
+      slug: "slider",
+      group: "overlays",
+      summary: "A native range input, painted with accent-color.",
+      pattern: Apg("Slider", apg <> "slider/"),
+      css: "slider",
+      code: "slider.slider(
+  props: slider.props(),
+  attrs: [attribute.aria_label(\"Volume\"), event.on_input(VolumeChanged)],
+  min: 0,
+  max: 100,
+  step: 5,
+  value: model.volume,
+)",
+    ),
+    Entry(
+      slug: "table",
+      group: "overlays",
+      summary: "A data table with a caption, header scopes, sortable columns, and a keyboard-scrollable wrapper.",
+      pattern: Apg("Table", apg <> "table/"),
+      css: "table",
+      code: "table.table(
+  props: table.props(),
+  attrs: [],
+  id: \"invoices\",
+  caption: [html.text(\"Invoices, March\")],
+  head: [table.row([], [
+    table.sort_header(attrs: [], sort: model.sort, on_sort: SortToggled, content: [html.text(\"Number\")]),
+    table.header([], [html.text(\"Client\")]),
+  ])],
+  body: list.map(model.invoices, invoice_row),
+)",
+    ),
+    Entry(
+      slug: "pagination",
+      group: "overlays",
+      summary: "Page links in a labelled nav landmark, with the current page marked.",
+      pattern: NoPattern(
+        "A labelled nav landmark of links, aria-current on the current page.",
+      ),
+      css: "pagination",
+      code: "pagination.pagination(
+  props: pagination.props(),
+  attrs: [],
+  current: model.page,
+  total: 24,
+  href: fn(page) { \"/invoices?page=\" <> int.to_string(page) },
+)",
+    ),
+    Entry(
+      slug: "toggle",
+      group: "overlays",
+      summary: "One on/off button with aria-pressed, in outline or ghost style.",
+      pattern: Apg("Button (toggle)", apg <> "button/"),
+      css: "toggle-group",
+      code: "toggle.toggle(
+  props: toggle.Props(..toggle.props(), variant: toggle.Ghost),
+  attrs: [event.on_click(BoldToggled)],
+  pressed: model.bold,
+  content: [html.text(\"Bold\")],
+)",
+    ),
+    Entry(
+      slug: "label",
+      group: "overlays",
+      summary: "A native label with an optional required mark that assistive technology skips.",
+      pattern: Native("<label>"),
+      css: "label",
+      code: "label.label(
+  props: label.Props(..label.props(), required: True),
+  attrs: [],
+  for: \"project-name\",
+  content: [html.text(\"Project name\")],
+)",
+    ),
   ]
 }
 

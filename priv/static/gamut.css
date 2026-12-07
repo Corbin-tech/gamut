@@ -1,5 +1,5 @@
 /*!
- * gamut v0.1.0 — the opinionated design system for Lustre.
+ * gamut v0.2.0 — the opinionated design system for Lustre.
  *
  * The layer order below is public API: declared once, never reordered.
  * Theme by setting token values (unlayered :root always wins); the empty
@@ -39,6 +39,15 @@
 @import url("./components/collapsible.css") layer(gamut.components);
 @import url("./components/tooltip.css") layer(gamut.components);
 @import url("./components/dialog.css") layer(gamut.components);
+@import url("./components/floating.css") layer(gamut.components);
+@import url("./components/popover.css") layer(gamut.components);
+@import url("./components/menu.css") layer(gamut.components);
+@import url("./components/select.css") layer(gamut.components);
+@import url("./components/toast.css") layer(gamut.components);
+@import url("./components/slider.css") layer(gamut.components);
+@import url("./components/table.css") layer(gamut.components);
+@import url("./components/pagination.css") layer(gamut.components);
+@import url("./components/label.css") layer(gamut.components);
 
 @layer gamut.tokens {
   :root {
@@ -106,8 +115,10 @@
 
     /* ——— overlays, stacking, disabled ——— */
     --gamut-overlay: color-mix(in oklab, oklch(0.25 0 0) 45%, transparent);
+    --gamut-z-popover: 30;
     --gamut-z-tooltip: 40;
     --gamut-z-overlay: 50;
+    --gamut-z-toast: 60;
     --gamut-opacity-disabled: 0.5;
 
     /* ——— radius: one driver, derived steps ——— */

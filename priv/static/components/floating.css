@@ -1,0 +1,73 @@
+/* gamut floating — the positioning engine for popover, dropdown menu, and
+ * select. Fallback first: absolute positioning inside the anchor. Where CSS
+ * anchor positioning exists, the panel is tethered with position-area and
+ * flips to stay in the viewport. */
+
+.gamut-anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.gamut-floating {
+  --gamut-floating-offset: var(--gamut-space-3xs);
+  position: absolute;
+  z-index: var(--gamut-z-popover);
+  min-width: max-content;
+  background-color: var(--gamut-surface);
+  color: var(--gamut-text);
+  border: 1px solid var(--gamut-border-subtle);
+  border-radius: var(--gamut-radius-md);
+  box-shadow: var(--gamut-shadow-lg);
+  transition: opacity var(--gamut-motion-duration-quick) var(--gamut-motion-easing-out);
+}
+
+@starting-style {
+  .gamut-floating {
+    opacity: 0;
+  }
+}
+
+/* ——— fallback: absolute, on the requested side ——— */
+
+.gamut-floating--bottom { top: 100%; margin-top: var(--gamut-floating-offset); }
+.gamut-floating--top { bottom: 100%; margin-bottom: var(--gamut-floating-offset); }
+.gamut-floating--right { left: 100%; margin-left: var(--gamut-floating-offset); }
+.gamut-floating--left { right: 100%; margin-right: var(--gamut-floating-offset); }
+
+.gamut-floating--top.gamut-floating--start,
+.gamut-floating--bottom.gamut-floating--start { left: 0; }
+.gamut-floating--top.gamut-floating--end,
+.gamut-floating--bottom.gamut-floating--end { right: 0; }
+.gamut-floating--top.gamut-floating--center,
+.gamut-floating--bottom.gamut-floating--center { left: 50%; translate: -50% 0; }
+
+.gamut-floating--left.gamut-floating--start,
+.gamut-floating--right.gamut-floating--start { top: 0; }
+.gamut-floating--left.gamut-floating--end,
+.gamut-floating--right.gamut-floating--end { bottom: 0; }
+.gamut-floating--left.gamut-floating--center,
+.gamut-floating--right.gamut-floating--center { top: 50%; translate: 0 -50%; }
+
+/* ——— anchor positioning: tethered, and flips at the viewport edge ——— */
+
+@supports (position-area: block-end) {
+  .gamut-floating {
+    position: fixed;
+    inset: auto;
+    translate: none;
+    position-try-fallbacks: flip-block, flip-inline;
+  }
+
+  .gamut-floating--bottom.gamut-floating--start { position-area: block-end span-inline-end; }
+  .gamut-floating--bottom.gamut-floating--center { position-area: block-end; }
+  .gamut-floating--bottom.gamut-floating--end { position-area: block-end span-inline-start; }
+  .gamut-floating--top.gamut-floating--start { position-area: block-start span-inline-end; }
+  .gamut-floating--top.gamut-floating--center { position-area: block-start; }
+  .gamut-floating--top.gamut-floating--end { position-area: block-start span-inline-start; }
+  .gamut-floating--right.gamut-floating--start { position-area: inline-end span-block-end; }
+  .gamut-floating--right.gamut-floating--center { position-area: inline-end; }
+  .gamut-floating--right.gamut-floating--end { position-area: inline-end span-block-start; }
+  .gamut-floating--left.gamut-floating--start { position-area: inline-start span-block-end; }
+  .gamut-floating--left.gamut-floating--center { position-area: inline-start; }
+  .gamut-floating--left.gamut-floating--end { position-area: inline-start span-block-start; }
+}

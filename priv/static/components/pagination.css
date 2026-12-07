@@ -1,0 +1,54 @@
+/* gamut pagination — a nav landmark with a list of page links. */
+
+.gamut-pagination__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gamut-space-3xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gamut-pagination__link,
+.gamut-pagination__gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding-inline: var(--gamut-space-2xs);
+  font-size: var(--gamut-text-sm);
+  border-radius: var(--gamut-radius-sm);
+}
+
+.gamut-pagination__link {
+  color: var(--gamut-text);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-pagination__link:hover {
+  background-color: var(--gamut-bg-subtle);
+}
+
+.gamut-pagination__link[aria-current="page"] {
+  font-weight: 600;
+  color: var(--gamut-primary-text);
+  background-color: var(--gamut-primary-subtle);
+  border-color: var(--gamut-primary);
+}
+
+.gamut-pagination__link--disabled {
+  color: var(--gamut-text-muted);
+  opacity: var(--gamut-opacity-disabled);
+}
+
+.gamut-pagination__link--disabled:hover {
+  background-color: transparent;
+}
+
+.gamut-pagination__gap {
+  color: var(--gamut-text-muted);
+}

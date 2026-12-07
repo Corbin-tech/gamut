@@ -143,7 +143,11 @@ pub fn field(
     [_, ..] -> [
       html.label(
         attrs.merge(
-          [attribute.for(id), attribute.class("gamut-field__label")],
+          [
+            attribute.id(id <> "-label"),
+            attribute.for(id),
+            attribute.class("gamut-field__label"),
+          ],
           [],
         ),
         label,

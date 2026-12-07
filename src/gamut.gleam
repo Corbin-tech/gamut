@@ -30,4 +30,4 @@
 //// component via its `--gamut-{component}-*` tokens. See `DESIGN.md` for the
 //// full contract.
 
-pub const version = "0.1.0"
+pub const version = "0.2.0"

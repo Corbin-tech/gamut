@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.0 (unreleased) — Overlays
+
+### Added
+- `gamut/ui/floating`: the positioning engine. CSS anchor positioning (`position-area`, flips with `position-try-fallbacks`) with an absolute fallback, and `dismiss` for light dismiss.
+- Nine components, each with an APG reference, tests, a showcase demo, and a component page: `popover`, `dropdown_menu` (Menu Button), `select` (Select-Only Combobox), `toast` (live region), `slider` (native range), `table` (sortable headers), `pagination`, `toggle`, `label`.
+- `dropdown_menu.on_key` and `select` turn keys into typed actions and prevent the default only for the keys they handle.
+- Tokens `--gamut-z-popover` (30) and `--gamut-z-toast` (60), and component tokens for the new parts.
+
+### Changed
+- `field` gives its label the id `{id}-label`, so a non-labelable control (`select`) can point `aria-labelledby` at it.
+- Tabs, menus, and listboxes share one roving-focus module (`gamut/internal/focus`).
+
+### Fixed
+- `attrs.merge` dropped the library's `style` when a caller passed one. Styles now concatenate, library first.
+
 ## 0.1.0 (unreleased)
 
 ### Added
@@ -36,7 +51,7 @@
 ### Fixed
 - Theming guide: component tokens must be set on the component element. On an ancestor they have no effect, but the guide said they did.
 - `gleam.toml` `links` moved above `[repository]`. Below it, TOML read it as `repository.links`, so the links never reached Hex.
-- `tabs.focus(id)` effect (dual-target FFI, `src/gamut/tabs.ffi.mjs` + `gamut_tabs_ffi.erl`): automatic activation now moves DOM focus to the newly selected tab, per the APG — wire it from `update` on arrow/Home/End.
+- `tabs.focus(id)` effect (dual-target FFI, a no-op on the server): automatic activation now moves DOM focus to the newly selected tab, per the APG — wire it from `update` on arrow/Home/End.
 - `--gamut-text-xs` fluid floor raised to 0.75rem (12px) — help text, badges, kbd, tooltips, and sm buttons no longer render sub-12px.
 - Showcase reflow at 320–390px: `minmax(min(Nrem, 100%), 1fr)` on the auto-fit grids (`.scale-panels`, `.demo-grid--2`, `.demo-grid--cards`) — no more horizontal overflow (WCAG 1.4.10).
 - Showcase craft: brandmark is the page `h1`; demo labels no longer sit above headings (no eyebrow labels above headings); section intros measure 50ch with `text-wrap: pretty`.

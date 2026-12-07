@@ -12,6 +12,8 @@ import lustre/vdom/vattr.{type Attribute, Attribute}
 ///
 /// - a user string attribute replaces the library default of the same name;
 /// - `class` values concatenate (library classes first, user classes after);
+/// - `style` values concatenate too (library first, so a user declaration
+///   wins per property); Lustre joins the two when it renders;
 /// - DOM properties and event handlers always pass through untouched.
 pub fn merge(
   defaults: List(Attribute(msg)),
@@ -23,6 +25,7 @@ pub fn merge(
       case attr {
         // Library classes are carried by the merged class attribute below.
         Attribute(name: "class", ..) -> False
+        Attribute(name: "style", ..) -> True
         Attribute(name: name, ..) -> !list.contains(user_names, name)
         _ -> True
       }

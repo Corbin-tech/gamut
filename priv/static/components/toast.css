@@ -1,0 +1,87 @@
+/* gamut toast — a fixed live region of notifications, newest first. */
+
+.gamut-toast-region {
+  --gamut-toast-width: 22rem;
+  position: fixed;
+  inset-block-end: var(--gamut-space-s);
+  inset-inline-end: var(--gamut-space-s);
+  z-index: var(--gamut-z-toast);
+  width: min(var(--gamut-toast-width), calc(100vw - 2 * var(--gamut-space-s)));
+  pointer-events: none;
+}
+
+.gamut-toast-region__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gamut-space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gamut-toast {
+  --gamut-toast-accent: var(--gamut-border);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gamut-space-2xs);
+  padding: var(--gamut-space-xs) var(--gamut-space-s);
+  background-color: var(--gamut-surface);
+  color: var(--gamut-text);
+  border: 1px solid var(--gamut-border-subtle);
+  border-inline-start: 3px solid var(--gamut-toast-accent);
+  border-radius: var(--gamut-radius-md);
+  box-shadow: var(--gamut-shadow-lg);
+  pointer-events: auto;
+  transition:
+    opacity var(--gamut-motion-duration-moderate) var(--gamut-motion-easing-out),
+    transform var(--gamut-motion-duration-moderate) var(--gamut-motion-easing-out);
+}
+
+@starting-style {
+  .gamut-toast {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.gamut-toast--primary { --gamut-toast-accent: var(--gamut-primary); }
+.gamut-toast--success { --gamut-toast-accent: var(--gamut-success); }
+.gamut-toast--warning { --gamut-toast-accent: var(--gamut-warning); }
+.gamut-toast--danger { --gamut-toast-accent: var(--gamut-danger); }
+.gamut-toast--info { --gamut-toast-accent: var(--gamut-info); }
+
+.gamut-toast__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gamut-space-3xs);
+  flex: 1;
+  min-width: 0;
+}
+
+.gamut-toast__title {
+  font-size: var(--gamut-text-sm);
+  font-weight: 600;
+}
+
+.gamut-toast__description {
+  font-size: var(--gamut-text-sm);
+  color: var(--gamut-text-muted);
+}
+
+.gamut-toast__dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: var(--gamut-text-md);
+  line-height: 1;
+  color: var(--gamut-text-muted);
+  border-radius: var(--gamut-radius-sm);
+  cursor: pointer;
+}
+
+.gamut-toast__dismiss:hover {
+  color: var(--gamut-text);
+  background-color: var(--gamut-bg-subtle);
+}

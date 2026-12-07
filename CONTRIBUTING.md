@@ -70,7 +70,8 @@ and gitignored — never commit them.
 1. Run `tools/ci.sh`. Every check must pass.
 2. Set the new version in `gleam.toml`, `src/gamut.gleam` (`version`), and
    the header of `priv/static/gamut.css`. The "versions agree" check fails
-   if they differ.
+   if they differ. Also update the `gamut` entry in
+   `examples/showcase/manifest.toml`, or the showcase build fails.
 3. In `CHANGELOG.md`, replace "unreleased" with the date. List each
    breaking change under "Breaking", as the
    [stability policy](pages/stability.md) requires.

@@ -7,7 +7,7 @@ Where gamut is headed. Dates are not promised; order is.
 - [x] Package metadata, links, and tarball contents checked (`gleam export hex-tarball`).
 - [x] Stability policy: [pages/stability.md](pages/stability.md), published as a HexDocs page.
 - [x] Release checklist in CONTRIBUTING.md; CI checks that the three version strings agree.
-- [ ] Tag `v0.1.0` and run `gleam publish`. This needs the maintainer's Hex account.
+- [ ] Tag `v0.1.0` at commit `b96ff6f` (the last commit before the v0.2 work) and run `gleam publish` there, then tag and publish `v0.2.0` from the v0.2 commit. This needs the maintainer's Hex account.
 
 ## Docs site
 
@@ -23,9 +23,9 @@ Where gamut is headed. Dates are not promised; order is.
 
 ## v0.2 "Overlays"
 
-- Collision-aware positioning (CSS anchor positioning with a fallback).
-- Popover, dropdown menu, select, toast, slider, table, pagination, toggle, label.
-- Every new component ships with an APG reference, tests, and a showcase section.
+- [x] Collision-aware positioning (CSS anchor positioning with a fallback): `gamut/ui/floating`.
+- [x] Popover, dropdown menu, select, toast, slider, table, pagination, toggle, label.
+- [x] Every new component ships with an APG reference, tests, and a showcase section.
 
 ## v0.3 "Power patterns"
 

@@ -1,0 +1,16 @@
+/* gamut slider — a native range input. accent-color paints the filled
+ * track and the thumb in every engine, with no gradient and no script. */
+
+.gamut-slider {
+  width: 100%;
+  /* The whole row is the pointer target: at least 24px (WCAG 2.5.8). */
+  min-height: 1.5rem;
+  margin: 0;
+  accent-color: var(--gamut-primary);
+  cursor: pointer;
+}
+
+.gamut-slider:disabled {
+  opacity: var(--gamut-opacity-disabled);
+  pointer-events: none;
+}

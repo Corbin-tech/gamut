@@ -1,0 +1,9 @@
+/* gamut popover — a non-modal panel; positioning comes from floating.css. */
+
+.gamut-popover {
+  --gamut-popover-padding: var(--gamut-space-s);
+  --gamut-popover-width: 18rem;
+  width: min(var(--gamut-popover-width), calc(100vw - 2 * var(--gamut-space-s)));
+  min-width: 0;
+  padding: var(--gamut-popover-padding);
+}

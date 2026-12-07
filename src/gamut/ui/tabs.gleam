@@ -136,6 +136,7 @@
 //// that is no longer selected.
 
 import gamut/internal/attrs
+import gamut/internal/focus as roving
 import lustre/attribute.{type Attribute}
 import lustre/effect.{type Effect}
 import lustre/element.{type Element}
@@ -253,20 +254,14 @@ pub fn panel(
 /// the tab after `selected`, wrapping from the last tab back to the
 /// first. `count` is the number of tabs; an empty tab list stays at `0`.
 pub fn next_index(selected: Int, count: Int) -> Int {
-  case count <= 0 {
-    True -> 0
-    False -> { selected + 1 } % count
-  }
+  roving.next(selected, count)
 }
 
 /// Index for `Left Arrow` (horizontal) or `Up Arrow` (vertical):
 /// the tab before `selected`, wrapping from the first tab back to the
 /// last. `count` is the number of tabs; an empty tab list stays at `0`.
 pub fn prev_index(selected: Int, count: Int) -> Int {
-  case count <= 0 {
-    True -> 0
-    False -> { selected - 1 + count } % count
-  }
+  roving.prev(selected, count)
 }
 
 /// Focus-follow effect for automatic activation: moves DOM focus to the
@@ -276,12 +271,8 @@ pub fn prev_index(selected: Int, count: Int) -> Int {
 /// APG's automatic-activation pattern expects. Clicking a tab already
 /// focuses it natively, so clicks need no effect.
 pub fn focus(id: String) -> Effect(msg) {
-  effect.before_paint(fn(_dispatch, _root) { focus_tab(id) })
+  roving.element(id)
 }
-
-@external(erlang, "gamut_tabs_ffi", "focus_tab")
-@external(javascript, "../tabs.ffi.mjs", "focusTab")
-fn focus_tab(id: String) -> Nil
 
 fn orientation_class(orientation: Orientation) -> String {
   case orientation {

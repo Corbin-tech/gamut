@@ -27,21 +27,31 @@ import gamut/ui/card
 import gamut/ui/checkbox
 import gamut/ui/collapsible
 import gamut/ui/dialog
+import gamut/ui/dropdown_menu
 import gamut/ui/field
+import gamut/ui/floating
 import gamut/ui/icons/actions
 import gamut/ui/icons/catalog
 import gamut/ui/icons/status
 import gamut/ui/input
 import gamut/ui/kbd
+import gamut/ui/label
+import gamut/ui/pagination
+import gamut/ui/popover
 import gamut/ui/progress
 import gamut/ui/radio
+import gamut/ui/select
 import gamut/ui/separator
 import gamut/ui/sheet
 import gamut/ui/skeleton
+import gamut/ui/slider
 import gamut/ui/spinner
 import gamut/ui/switch
+import gamut/ui/table
 import gamut/ui/tabs
 import gamut/ui/textarea
+import gamut/ui/toast
+import gamut/ui/toggle
 import gamut/ui/toggle_group
 import gamut/ui/tone
 import gamut/ui/tooltip
@@ -120,6 +130,21 @@ pub type Model {
     sheet_open: Bool,
     // feedback
     progress: Int,
+    // overlays
+    popover_open: Bool,
+    menu_open: Bool,
+    menu_active: Int,
+    menu_last: String,
+    size_open: Bool,
+    size_active: Int,
+    size: Option(Int),
+    toasts: List(#(Int, tone.Tone, String)),
+    next_toast: Int,
+    volume: Int,
+    sort: table.Sort,
+    page: Int,
+    bold: Bool,
+    italic: Bool,
   )
 }
 
@@ -149,6 +174,20 @@ pub type Msg {
   ProgressStepped(Int)
   TooltipKeyed(String)
   TooltipShown
+  PopoverToggled
+  PopoverDismissed
+  PopoverEscaped
+  MenuToggled
+  MenuKeyed(dropdown_menu.Action)
+  MenuDismissed
+  MenuChose(String)
+  SizeAction(select.Action)
+  ToastShown(tone.Tone, String)
+  ToastDismissed(Int)
+  VolumeChanged(String)
+  SortToggled
+  BoldToggled
+  ItalicToggled
 }
 
 // ——— app ——————————————————————————————————————————————————————————————————
@@ -185,6 +224,20 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       alert_open: False,
       sheet_open: False,
       progress: 40,
+      popover_open: False,
+      menu_open: False,
+      menu_active: 0,
+      menu_last: "",
+      size_open: False,
+      size_active: 0,
+      size: None,
+      toasts: [],
+      next_toast: 0,
+      volume: 60,
+      sort: table.Ascending,
+      page: page_from_hash(current_hash()),
+      bold: True,
+      italic: False,
     ),
     effect.batch([
       theme.set(theme.Light),
@@ -203,6 +256,7 @@ fn parse_route(hash: String) -> Route {
   case hash {
     "#/components" | "#/components/" -> ComponentIndex
     "#/components/" <> slug -> ComponentPage(slug)
+    "#overlays-page-" <> _ -> Overview("overlays")
     "#" <> anchor -> Overview(anchor)
     _ -> Overview("")
   }
@@ -255,7 +309,12 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     RouteChanged(hash) -> {
       let route = parse_route(hash)
       #(
-        Model(..model, route: route, page_tokens: TokensLoading),
+        Model(
+          ..model,
+          route: route,
+          page_tokens: TokensLoading,
+          page: page_from_hash(hash),
+        ),
         route_effect(route),
       )
     }
@@ -354,6 +413,138 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     TooltipKeyed(_) -> #(model, effect.none())
     // Re-arm the tooltip once the pointer leaves the dismissed trigger.
     TooltipShown -> #(Model(..model, tooltip_dismissed: False), effect.none())
+
+    // The popover recipe: outside presses dismiss it where it is; Escape
+    // closes it and returns focus to the trigger.
+    PopoverToggled ->
+      case model.popover_open {
+        True -> #(
+          Model(..model, popover_open: False),
+          floating.release("share"),
+        )
+        False -> #(
+          Model(..model, popover_open: True),
+          floating.dismiss("share", PopoverDismissed),
+        )
+      }
+    PopoverDismissed -> #(Model(..model, popover_open: False), effect.none())
+    PopoverEscaped -> #(
+      Model(..model, popover_open: False),
+      popover.return_focus("share"),
+    )
+
+    // The dropdown menu recipe: every key arrives as an Action.
+    MenuToggled ->
+      case model.menu_open {
+        True -> #(
+          Model(..model, menu_open: False),
+          dropdown_menu.return_focus("row-actions"),
+        )
+        False -> open_menu(model, 0)
+      }
+    MenuKeyed(dropdown_menu.OpenAt(index)) -> open_menu(model, index)
+    MenuKeyed(dropdown_menu.MoveTo(index)) -> #(
+      Model(..model, menu_active: index),
+      dropdown_menu.focus_item("row-actions", index),
+    )
+    MenuKeyed(dropdown_menu.Close) -> #(
+      Model(..model, menu_open: False),
+      dropdown_menu.return_focus("row-actions"),
+    )
+    MenuKeyed(dropdown_menu.CloseAndLeave) -> #(
+      Model(..model, menu_open: False),
+      floating.release("row-actions"),
+    )
+    MenuDismissed -> #(Model(..model, menu_open: False), effect.none())
+    MenuChose(label) -> #(
+      Model(..model, menu_open: False, menu_last: label),
+      dropdown_menu.return_focus("row-actions"),
+    )
+
+    // The select recipe: one branch per Action.
+    SizeAction(select.Open(index)) -> #(
+      Model(..model, size_open: True, size_active: index),
+      effect.batch([
+        select.reveal("plan", index),
+        select.dismiss("plan", SizeAction(select.Close)),
+      ]),
+    )
+    SizeAction(select.Move(index)) -> #(
+      Model(..model, size_active: index),
+      select.reveal("plan", index),
+    )
+    SizeAction(select.Choose(index)) -> #(
+      Model(..model, size_open: False, size: Some(index)),
+      select.release("plan"),
+    )
+    SizeAction(select.Close) -> #(
+      Model(..model, size_open: False),
+      select.release("plan"),
+    )
+
+    // Errors stay until dismissed; everything else leaves after 6 seconds.
+    ToastShown(t, message) -> {
+      let id = model.next_toast
+      let timer = case t {
+        tone.Danger -> effect.none()
+        _ -> toast.dismiss_after(6000, ToastDismissed(id))
+      }
+      #(
+        Model(
+          ..model,
+          toasts: [#(id, t, message), ..model.toasts],
+          next_toast: id + 1,
+        ),
+        timer,
+      )
+    }
+    ToastDismissed(id) -> #(
+      Model(
+        ..model,
+        toasts: list.filter(model.toasts, fn(entry) { entry.0 != id }),
+      ),
+      effect.none(),
+    )
+
+    VolumeChanged(value) -> #(
+      Model(..model, volume: result_or(int.parse(value), model.volume)),
+      effect.none(),
+    )
+    SortToggled -> #(
+      Model(..model, sort: case model.sort {
+        table.Ascending -> table.Descending
+        _ -> table.Ascending
+      }),
+      effect.none(),
+    )
+    BoldToggled -> #(Model(..model, bold: !model.bold), effect.none())
+    ItalicToggled -> #(Model(..model, italic: !model.italic), effect.none())
+  }
+}
+
+fn open_menu(model: Model, index: Int) -> #(Model, Effect(Msg)) {
+  #(
+    Model(..model, menu_open: True, menu_active: index),
+    effect.batch([
+      dropdown_menu.focus_item("row-actions", index),
+      floating.dismiss("row-actions", MenuDismissed),
+    ]),
+  )
+}
+
+fn result_or(result: Result(a, b), default: a) -> a {
+  case result {
+    Ok(value) -> value
+    Error(_) -> default
+  }
+}
+
+/// Pagination links in the demo are `#overlays-page-N`: the page lives in
+/// the URL, as it would with real routing.
+fn page_from_hash(hash: String) -> Int {
+  case hash {
+    "#overlays-page-" <> n -> result_or(int.parse(n), 1)
+    _ -> 1
   }
 }
 
@@ -374,6 +565,7 @@ pub fn view(model: Model) -> Element(Msg) {
     dialog_view(model),
     alert_dialog_view(model),
     sheet_view(model),
+    toast_region(model),
   ])
 }
 
@@ -387,6 +579,7 @@ fn overview(model: Model) -> Element(Msg) {
     feedback_section(model),
     disclosures_section(model),
     dialogs_section(),
+    overlays_section(model),
     icons_section(),
   ])
 }
@@ -437,6 +630,7 @@ fn header(model: Model) -> Element(Msg) {
       nav_link("#feedback", "Feedback"),
       nav_link("#disclosures", "Disclosures"),
       nav_link("#dialogs", "Dialogs"),
+      nav_link("#overlays", "Overlays"),
       nav_link("#icons", "Icons"),
       nav_link("#/components", "Component pages"),
     ]),
@@ -1522,7 +1716,277 @@ fn sheet_view(model: Model) -> Element(Msg) {
   )
 }
 
-// ——— 9. icons ——————————————————————————————————————————————————————————
+// ——— 9. overlays (v0.2) ————————————————————————————————————————————
+
+fn overlays_section(model: Model) -> Element(Msg) {
+  section(
+    id: "overlays",
+    title: "Overlays",
+    intro: "Anchored panels that flip at the viewport edge, a menu and a select with the full APG keyboard contracts, toasts in a live region, and the v0.2 data and form pieces.",
+    content: [
+      html.div([attribute.class("demo-grid demo-grid--2")], [
+        demo_block("Popover", [popover_demo(model)]),
+        demo_block("Dropdown menu", [menu_demo(model)]),
+        demo_block("Select", [select_demo(model)]),
+        demo_block("Toast", [toast_demo()]),
+        demo_block("Slider", [slider_demo(model)]),
+        demo_block("Toggle", [toggle_demo(model)]),
+        demo_block("Label", [label_demo()]),
+      ]),
+      demo_block("Table", [table_demo(model)]),
+      demo_block("Pagination", [pagination_demo(model)]),
+    ],
+  )
+}
+
+fn popover_demo(model: Model) -> Element(Msg) {
+  popover.popover(
+    props: popover.Props(..popover.props(), label: "Share link"),
+    attrs: [popover.on_escape(PopoverEscaped)],
+    id: "share",
+    open: model.popover_open,
+    trigger: fn(attrs) {
+      button.button(
+        props: button.Props(..button.props(), variant: button.Outline),
+        attrs: [event.on_click(PopoverToggled), ..attrs],
+        content: [actions.share([]), text("Share")],
+      )
+    },
+    content: [
+      html.div([attribute.class("demo-grid")], [
+        label.label(props: label.props(), attrs: [], for: "share-url", content: [
+          text("Anyone with the link can view"),
+        ]),
+        input.input(props: input.props(), attrs: [
+          attribute.id("share-url"),
+          attribute.readonly(True),
+          attribute.value("gamut.dev/s/0042"),
+        ]),
+      ]),
+    ],
+  )
+}
+
+const menu_items = ["Rename", "Duplicate", "Archive"]
+
+fn menu_demo(model: Model) -> Element(Msg) {
+  let item = fn(label: String) {
+    dropdown_menu.item(attrs: [event.on_click(MenuChose(label))], content: [
+      text(label),
+    ])
+  }
+  html.div([attribute.class("demo-row")], [
+    dropdown_menu.dropdown_menu(
+      props: dropdown_menu.props(),
+      attrs: [
+        dropdown_menu.on_key(
+          open: model.menu_open,
+          active: model.menu_active,
+          count: list.length(menu_items),
+          to_msg: MenuKeyed,
+        ),
+      ],
+      id: "row-actions",
+      open: model.menu_open,
+      trigger: fn(attrs) {
+        button.button(
+          props: button.Props(..button.props(), variant: button.Outline),
+          attrs: [event.on_click(MenuToggled), ..attrs],
+          content: [text("Invoice actions"), actions.more_horizontal([])],
+        )
+      },
+      items: [
+        item("Rename"),
+        item("Duplicate"),
+        dropdown_menu.separator(),
+        item("Archive"),
+      ],
+    ),
+    html.span([attribute.class("card-meta"), attribute.role("status")], [
+      text(case model.menu_last {
+        "" -> "No action yet."
+        label -> "Last action: " <> label
+      }),
+    ]),
+  ])
+}
+
+const plans = ["Hobby — free", "Studio — $12 / seat", "Agency — $40 / seat"]
+
+fn select_demo(model: Model) -> Element(Msg) {
+  field.field(
+    props: field.props(),
+    attrs: [],
+    id: "plan",
+    label: [text("Plan")],
+    help: [text("Billed monthly. Change it any time.")],
+    error: None,
+    control: fn(attrs) {
+      select.select(
+        props: select.props(),
+        attrs: attrs,
+        id: "plan",
+        open: model.size_open,
+        active: model.size_active,
+        selected: model.size,
+        options: plans,
+        on_action: SizeAction,
+      )
+    },
+  )
+}
+
+fn toast_demo() -> Element(Msg) {
+  html.div([attribute.class("demo-row")], [
+    button.button(
+      props: button.Props(..button.props(), variant: button.Outline),
+      attrs: [event.on_click(ToastShown(tone.Success, "Draft saved."))],
+      content: [text("Save draft")],
+    ),
+    button.button(
+      props: button.Props(..button.props(), variant: button.Outline),
+      attrs: [
+        event.on_click(ToastShown(
+          tone.Danger,
+          "Upload failed: the file is over 25 MB.",
+        )),
+      ],
+      content: [text("Upload a large file")],
+    ),
+  ])
+}
+
+fn toast_region(model: Model) -> Element(Msg) {
+  toast.region(
+    props: toast.region_props(),
+    attrs: [],
+    content: list.map(model.toasts, fn(entry) {
+      let #(id, t, message) = entry
+      toast.toast(
+        props: toast.Props(..toast.props(), tone: t),
+        attrs: [],
+        title: [text(message)],
+        description: [],
+        on_dismiss: Some(ToastDismissed(id)),
+      )
+    }),
+  )
+}
+
+fn slider_demo(model: Model) -> Element(Msg) {
+  html.div([attribute.class("demo-grid")], [
+    label.label(props: label.props(), attrs: [], for: "volume", content: [
+      text("Preview volume: " <> int.to_string(model.volume) <> "%"),
+    ]),
+    slider.slider(
+      props: slider.props(),
+      attrs: [attribute.id("volume"), event.on_input(VolumeChanged)],
+      min: 0,
+      max: 100,
+      step: 5,
+      value: model.volume,
+    ),
+  ])
+}
+
+fn toggle_demo(model: Model) -> Element(Msg) {
+  html.div(
+    [
+      attribute.class("demo-row"),
+      attribute.role("toolbar"),
+      attribute.aria_label("Text formatting"),
+    ],
+    [
+      toggle.toggle(
+        props: toggle.Props(..toggle.props(), variant: toggle.Ghost),
+        attrs: [event.on_click(BoldToggled)],
+        pressed: model.bold,
+        content: [html.strong([], [text("Bold")])],
+      ),
+      toggle.toggle(
+        props: toggle.Props(..toggle.props(), variant: toggle.Ghost),
+        attrs: [event.on_click(ItalicToggled)],
+        pressed: model.italic,
+        content: [html.em([], [text("Italic")])],
+      ),
+    ],
+  )
+}
+
+fn label_demo() -> Element(Msg) {
+  html.div([attribute.class("demo-grid")], [
+    label.label(
+      props: label.Props(..label.props(), required: True),
+      attrs: [],
+      for: "project-name",
+      content: [text("Project name")],
+    ),
+    input.input(props: input.props(), attrs: [
+      attribute.id("project-name"),
+      attribute.required(True),
+      attribute.placeholder("Spring catalog"),
+    ]),
+  ])
+}
+
+const invoices = [
+  #("#0039", "Harbor & Pine", "1,200.00"),
+  #("#0040", "Mira Patel Studio", "480.00"),
+  #("#0041", "Okafor Print", "2,915.50"),
+  #("#0042", "Northwind Books", "75.00"),
+]
+
+fn table_demo(model: Model) -> Element(Msg) {
+  let rows = case model.sort {
+    table.Descending -> list.reverse(invoices)
+    _ -> invoices
+  }
+  table.table(
+    props: table.props(),
+    attrs: [],
+    id: "invoices",
+    caption: [text("Invoices, March")],
+    head: [
+      table.row([], [
+        table.sort_header(
+          attrs: [],
+          sort: model.sort,
+          on_sort: SortToggled,
+          content: [text("Number")],
+        ),
+        table.header([], [text("Client")]),
+        table.header([attribute.class("gamut-table__number")], [
+          text("Amount"),
+        ]),
+      ]),
+    ],
+    body: list.map(rows, fn(row) {
+      let #(number, client, amount) = row
+      table.row([], [
+        table.row_header([], [text(number)]),
+        table.cell([], [text(client)]),
+        table.number_cell([], [text("$" <> amount)]),
+      ])
+    }),
+  )
+}
+
+fn pagination_demo(model: Model) -> Element(Msg) {
+  html.div([attribute.class("demo-grid")], [
+    pagination.pagination(
+      props: pagination.props(),
+      attrs: [],
+      current: model.page,
+      total: 24,
+      href: fn(page) { "#overlays-page-" <> int.to_string(page) },
+    ),
+    html.p([attribute.class("card-meta")], [
+      text("Showing page " <> int.to_string(model.page) <> " of 24."),
+    ]),
+  ])
+}
+
+// ——— 10. icons ——————————————————————————————————————————————————————————
 
 fn icons_section() -> Element(Msg) {
   section(
@@ -1731,6 +2195,16 @@ fn component_demo(model: Model, slug: String) -> List(Element(Msg)) {
       demo_row([open_button(AlertDialogOpened, "Open alert dialog")]),
     ]
     "sheet" -> [demo_row([open_button(SheetOpened, "Open sheet")])]
+    "floating" -> [popover_demo(model)]
+    "popover" -> [popover_demo(model)]
+    "dropdown_menu" -> [menu_demo(model)]
+    "select" -> [select_demo(model)]
+    "toast" -> [toast_demo()]
+    "slider" -> [slider_demo(model)]
+    "table" -> [table_demo(model)]
+    "pagination" -> [pagination_demo(model)]
+    "toggle" -> [toggle_demo(model)]
+    "label" -> [label_demo()]
     _ -> [text("No demo yet.")]
   }
 }

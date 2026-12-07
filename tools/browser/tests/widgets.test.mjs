@@ -9,7 +9,7 @@ after(() => app.stop());
 
 test("tabs: arrows rove and wrap, Home/End, selection follows focus", async () => {
   const page = await app.open();
-  const tabs = page.locator("#disclosures [role=tab]");
+  const tabs = page.locator('button[id^="deploy-tab-"]');
   const count = await tabs.count();
   await tabs.first().focus();
   const selected = () => page.evaluate(() => document.activeElement.getAttribute("aria-selected"));
@@ -28,7 +28,7 @@ test("tabs: arrows rove and wrap, Home/End, selection follows focus", async () =
 
 test("accordion: Enter and Space toggle a panel", async () => {
   const page = await app.open();
-  const header = page.locator("#disclosures .gamut-accordion button[aria-expanded]").first();
+  const header = page.locator("#faq-semantic-button").first();
   await header.focus();
   const before = await header.getAttribute("aria-expanded");
   await press(page, "Enter");

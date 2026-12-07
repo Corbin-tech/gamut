@@ -22,7 +22,7 @@
 ### Changed
 - Light-mode scale step 8 is darker (L 0.685 → 0.620) so control borders reach 3:1; inputs, selects, textareas, outline buttons, checkboxes, radios, toggles and the switch's off track now use `--gamut-border-control`.
 - `--gamut-primary-active` is a darker step, so a press is visible after hover.
-- The progress and skeleton tracks, the kbd key, table sort arrows, pagination's current page, and field, select, toggle and menu label sizes were retuned for contrast and consistency. Field errors carry an icon; the date picker and toast use the icon set instead of text glyphs.
+- The progress and skeleton tracks, the slider fill, the kbd key, table sort arrows, pagination's current page, and field, select, toggle and menu label sizes were retuned for contrast and consistency. Field errors carry an icon; the date picker and toast use the icon set instead of text glyphs.
 - `forced-colors` rules: button, checkbox, radio, switch, toggle, toggle group, select, pagination, badge, progress, skeleton, calendar and sidebar keep their state in Windows High Contrast.
 - `button.button` renders `type="button"` by default, so it no longer submits an enclosing form. Pass `attribute.type_("submit")` for a submit button.
 - `dialog.release` takes the dialog's id (`dialog.release("confirm")`), the same one given to `dialog.trap`, so nested modals can close in any order.

@@ -2478,7 +2478,7 @@ fn popover_demo(model: Model) -> Element(Msg) {
   )
 }
 
-const menu_items = ["Rename", "Duplicate", "Archive"]
+const menu_items = ["Rename", "Duplicate", "Archive", "Delete"]
 
 fn menu_demo(model: Model) -> Element(Msg) {
   let item = fn(label: String) {
@@ -2509,6 +2509,7 @@ fn menu_demo(model: Model) -> Element(Msg) {
       items: [
         item("Rename"),
         item("Duplicate"),
+        item("Archive"),
         dropdown_menu.separator(),
         dropdown_menu.danger_item(
           attrs: [event.on_click(MenuChose("Delete"))],
@@ -4221,7 +4222,6 @@ fn variants_demo(model: Model, slug: String) -> List(Element(Msg)) {
       demo_block("Bottom", [
         tooltip.tooltip(
           props: tooltip.Props(
-            ..tooltip.props(),
             id: "tip-bottom",
             placement: tooltip.Bottom,
             dismissed: False,

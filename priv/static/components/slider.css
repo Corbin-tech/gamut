@@ -1,12 +1,14 @@
 /* gamut slider — a native range input. accent-color paints the filled
- * track and the thumb in every engine, with no gradient and no script. */
+ * track and the thumb in every engine, with no gradient and no script.
+ * primary-text is the darker accent in light mode and the lighter one in
+ * dark mode, so the browser picks a track that stays visible against it. */
 
 .gamut-slider {
   width: 100%;
   /* The whole row is the pointer target: at least 24px (WCAG 2.5.8). */
   min-height: 1.5rem;
   margin: 0;
-  accent-color: var(--gamut-primary);
+  accent-color: var(--gamut-primary-text);
   cursor: pointer;
 }
 

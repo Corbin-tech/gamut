@@ -1,0 +1,13 @@
+/* gamut combobox — an input with a suggestion listbox. The listbox reuses
+ * the select listbox styles; positioning comes from floating.css. */
+
+.gamut-combobox {
+  display: flex;
+  min-width: 12rem;
+}
+
+.gamut-combobox__empty {
+  padding: var(--gamut-space-2xs) var(--gamut-space-xs);
+  font-size: var(--gamut-text-sm);
+  color: var(--gamut-text-muted);
+}

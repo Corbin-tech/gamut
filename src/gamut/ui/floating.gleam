@@ -21,15 +21,20 @@
 //// )
 //// ```
 
+import gamut/internal/focus
+import gleam/dynamic/decode
 import lustre/attribute.{type Attribute}
 import lustre/effect.{type Effect}
+import lustre/event
 
-/// The side of the anchor that the panel sits on.
+/// The side of the anchor that the panel sits on. The inline sides are
+/// logical: `InlineEnd` is the right in left-to-right text and the left in
+/// right-to-left text.
 pub type Side {
   Top
   Bottom
-  Left
-  Right
+  InlineStart
+  InlineEnd
 }
 
 /// How the panel lines up along that side.
@@ -88,6 +93,31 @@ pub fn release(id: String) -> Effect(msg) {
   effect.from(fn(_) { unwatch_outside(id) })
 }
 
+/// A keydown listener that dispatches `msg` on `Escape` only, and
+/// prevents its default. Put it on the overlay's wrapper, so that it hears
+/// keys from the trigger and the panel.
+pub fn on_escape(msg: msg) -> Attribute(msg) {
+  event.advanced("keydown", {
+    use key <- decode.field("key", decode.string)
+    case key {
+      "Escape" ->
+        decode.success(event.handler(
+          dispatch: msg,
+          prevent_default: True,
+          stop_propagation: False,
+        ))
+      _ -> decode.failure(event.handler(msg, False, False), "Escape")
+    }
+  })
+}
+
+/// Close-by-keyboard effect for the overlay `id`: stop the outside-press
+/// watcher and move focus back to its trigger, `{id}-trigger`, as the APG
+/// asks after `Escape`.
+pub fn return_focus(id: String) -> Effect(msg) {
+  effect.batch([release(id), focus.element(id <> "-trigger")])
+}
+
 fn anchor_name(id: String) -> String {
   "--gamut-anchor-" <> id
 }
@@ -96,8 +126,8 @@ fn side_name(side: Side) -> String {
   case side {
     Top -> "top"
     Bottom -> "bottom"
-    Left -> "left"
-    Right -> "right"
+    InlineStart -> "inline-start"
+    InlineEnd -> "inline-end"
   }
 }
 

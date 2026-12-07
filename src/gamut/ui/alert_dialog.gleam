@@ -57,12 +57,17 @@ import lustre/element.{type Element}
 /// `dialog.Props`, but `show_close` defaults to `False` — alert dialogs
 /// commit through explicit action buttons, not a close affordance.
 pub type Props(msg) {
-  Props(id: String, show_close: Bool, on_close: Option(msg))
+  Props(
+    id: String,
+    show_close: Bool,
+    close_label: String,
+    on_close: Option(msg),
+  )
 }
 
 /// Default alert dialog configuration: no id, no close affordance.
 pub fn props() -> Props(msg) {
-  Props(id: "", show_close: False, on_close: option.None)
+  Props(id: "", show_close: False, close_label: "Close", on_close: option.None)
 }
 
 /// Render a controlled alert dialog.
@@ -83,6 +88,7 @@ pub fn alert_dialog(
     props: dialog.Props(
       id: props.id,
       show_close: props.show_close,
+      close_label: props.close_label,
       on_close: props.on_close,
     ),
     attrs: attrs,

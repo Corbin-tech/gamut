@@ -42,3 +42,14 @@ export function scrollToAnchor(anchor) {
   if (target != null) target.scrollIntoView()
   else if (anchor === "") window.scrollTo(0, 0)
 }
+
+// Today in the visitor's time zone: [year, month (1-12), day].
+export function today() {
+  const now = new Date()
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+}
+
+// Reading direction lives on <html>, like gamut's theme attributes.
+export function setDirection(rtl) {
+  document.documentElement.dir = rtl ? "rtl" : "ltr"
+}

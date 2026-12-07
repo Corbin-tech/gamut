@@ -13,8 +13,8 @@
 //// - The trigger toggles the popover. Clicks go through the trigger
 ////   callback's attributes, or your own `event.on_click` added to them.
 //// - `Escape` closes the popover and returns focus to the trigger: wire
-////   [`on_escape`](#on_escape) on the popover and return
-////   [`return_focus`](#return_focus) from `update`.
+////   `floating.on_escape` on the popover and return
+////   `floating.return_focus` from `update`.
 //// - A pointer press outside closes it: return `floating.dismiss(id, …)`
 ////   when it opens. Focus stays where the user put it.
 //// - Placement comes from `props.placement` and flips at the viewport
@@ -29,13 +29,13 @@
 //// FiltersDismissed -> #(Model(..model, filters_open: False), effect.none())
 //// FiltersEscaped -> #(
 ////   Model(..model, filters_open: False),
-////   popover.return_focus("filters"),
+////   floating.return_focus("filters"),
 //// )
 ////
 //// // view
 //// popover.popover(
 ////   props: popover.Props(..popover.props(), label: "Filters"),
-////   attrs: [popover.on_escape(FiltersEscaped)],
+////   attrs: [floating.on_escape(FiltersEscaped)],
 ////   id: "filters",
 ////   open: model.filters_open,
 ////   trigger: fn(attrs) {
@@ -50,14 +50,10 @@
 //// ```
 
 import gamut/internal/attrs
-import gamut/internal/focus
 import gamut/ui/floating
-import gleam/dynamic/decode
 import lustre/attribute.{type Attribute}
-import lustre/effect.{type Effect}
 import lustre/element.{type Element}
 import lustre/element/html
-import lustre/event
 
 /// Typed, defaulted configuration for a popover.
 pub type Props {
@@ -106,27 +102,4 @@ pub fn popover(
     trigger(trigger_attrs),
     ..panel
   ])
-}
-
-/// A keydown listener that dispatches `msg` on `Escape` only. Put it in
-/// the popover's `attrs`, so it hears keys from the trigger and the panel.
-pub fn on_escape(msg: msg) -> Attribute(msg) {
-  event.advanced("keydown", {
-    use key <- decode.field("key", decode.string)
-    case key {
-      "Escape" ->
-        decode.success(event.handler(
-          dispatch: msg,
-          prevent_default: True,
-          stop_propagation: False,
-        ))
-      _ -> decode.failure(event.handler(msg, False, False), "Escape")
-    }
-  })
-}
-
-/// Close-by-keyboard effect: stop the outside-press watcher and move focus
-/// back to the trigger, as the APG asks after `Escape`.
-pub fn return_focus(id: String) -> Effect(msg) {
-  effect.batch([floating.release(id), focus.element(id <> "-trigger")])
 }

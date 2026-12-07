@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0 (unreleased) — Power patterns
+
+### Added
+- Nine components, each with an APG reference, tests, a showcase demo, and a component page: `combobox` (list autocomplete), `command_palette` (combobox in a modal dialog, with a Meta/Ctrl+K `shortcut`), `date_picker` (calendar grid with its own `Date` math), `navigation_menu` (disclosure navigation), `context_menu`, `hover_card`, `scroll_area`, `resizable` (window splitter, pointer and keyboard), `sidebar`.
+- Label hooks: `dialog`, `alert_dialog`, and `sheet` take `close_label`; `breadcrumb` takes `label`. Every built-in string is now a prop.
+- Right-to-left: a CI gate (`rtl` in `tools/check-design.mjs`) requires logical properties in component CSS. The switch knob, separator, tooltip, and floating fallback now mirror. The showcase has an LTR/RTL toggle.
+- `gamut-visually-hidden` utility class in the `gamut.utilities` layer.
+
+### Changed
+- `floating.Side` is `Top | Bottom | InlineStart | InlineEnd`: the inline sides are logical. (Unreleased v0.2 API.)
+- `on_escape` and `return_focus` moved from `popover` and `dropdown_menu` to `floating`, where every overlay can use them. (Unreleased v0.2 API.)
+
 ## 0.2.0 (unreleased) — Overlays
 
 ### Added

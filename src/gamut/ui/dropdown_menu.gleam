@@ -137,23 +137,32 @@ pub fn dropdown_menu(
   ]
   let menu = case open {
     False -> []
-    True -> [
-      html.div(
-        [
-          attribute.id(id <> "-menu"),
-          attribute.role("menu"),
-          attribute.aria_labelledby(id <> "-trigger"),
-          attribute.class("gamut-menu"),
-          ..floating.panel(id, props.placement)
-        ],
-        render_entries(id, items),
-      ),
-    ]
+    True -> [menu(id, items, floating.panel(id, props.placement))]
   }
   html.div(attrs.merge([attribute.id(id), ..floating.anchor(id)], attrs), [
     trigger(trigger_attrs),
     ..menu
   ])
+}
+
+/// The `role="menu"` panel and its items, positioned by `position`.
+/// Shared with `context_menu`.
+@internal
+pub fn menu(
+  id: String,
+  entries: List(Entry(msg)),
+  position: List(Attribute(msg)),
+) -> Element(msg) {
+  html.div(
+    [
+      attribute.id(id <> "-menu"),
+      attribute.role("menu"),
+      attribute.aria_labelledby(id <> "-trigger"),
+      attribute.class("gamut-menu"),
+      ..position
+    ],
+    render_entries(id, entries),
+  )
 }
 
 fn render_entries(id: String, entries: List(Entry(msg))) -> List(Element(msg)) {
@@ -247,10 +256,4 @@ pub fn on_key(
 /// Move DOM focus to item `index` of the menu `id`.
 pub fn focus_item(id: String, index: Int) -> Effect(msg) {
   focus.element(item_id(id, index))
-}
-
-/// Close-by-keyboard effect: stop the outside-press watcher and move focus
-/// back to the trigger.
-pub fn return_focus(id: String) -> Effect(msg) {
-  effect.batch([floating.release(id), focus.element(id <> "-trigger")])
 }

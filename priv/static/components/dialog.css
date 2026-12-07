@@ -85,7 +85,7 @@
 .gamut-sheet--left {
   position: absolute;
   inset-block: 0;
-  left: 0;
+  left: 0; /* rtl-ok: sheet.Left names a physical side */
   width: min(92vw, 24rem);
   max-height: none;
   border-radius: 0 var(--gamut-radius-lg) var(--gamut-radius-lg) 0;
@@ -94,7 +94,7 @@
 .gamut-sheet--right {
   position: absolute;
   inset-block: 0;
-  right: 0;
+  right: 0; /* rtl-ok: sheet.Right names a physical side */
   width: min(92vw, 24rem);
   max-height: none;
   border-radius: var(--gamut-radius-lg) 0 0 var(--gamut-radius-lg);
@@ -124,12 +124,12 @@
 
   .gamut-sheet--left {
     opacity: 1;
-    transform: translateX(-100%);
+    transform: translateX(-100%); /* rtl-ok: physical side */
   }
 
   .gamut-sheet--right {
     opacity: 1;
-    transform: translateX(100%);
+    transform: translateX(100%); /* rtl-ok: physical side */
   }
 
   .gamut-sheet--bottom {

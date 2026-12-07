@@ -53,12 +53,17 @@ pub type Side {
 /// Typed, defaulted configuration for a sheet — same shape as
 /// `dialog.Props`.
 pub type Props(msg) {
-  Props(id: String, show_close: Bool, on_close: Option(msg))
+  Props(
+    id: String,
+    show_close: Bool,
+    close_label: String,
+    on_close: Option(msg),
+  )
 }
 
 /// Default sheet configuration: closable, no id, inert close button.
 pub fn props() -> Props(msg) {
-  Props(id: "", show_close: True, on_close: option.None)
+  Props(id: "", show_close: True, close_label: "Close", on_close: option.None)
 }
 
 /// Render a controlled sheet.
@@ -79,6 +84,7 @@ pub fn sheet(
     props: dialog.Props(
       id: props.id,
       show_close: props.show_close,
+      close_label: props.close_label,
       on_close: props.on_close,
     ),
     attrs: attrs,

@@ -26,23 +26,32 @@ import gamut/ui/button
 import gamut/ui/card
 import gamut/ui/checkbox
 import gamut/ui/collapsible
+import gamut/ui/combobox
+import gamut/ui/command_palette
+import gamut/ui/context_menu
+import gamut/ui/date_picker
 import gamut/ui/dialog
 import gamut/ui/dropdown_menu
 import gamut/ui/field
 import gamut/ui/floating
+import gamut/ui/hover_card
 import gamut/ui/icons/actions
 import gamut/ui/icons/catalog
 import gamut/ui/icons/status
 import gamut/ui/input
 import gamut/ui/kbd
 import gamut/ui/label
+import gamut/ui/navigation_menu
 import gamut/ui/pagination
 import gamut/ui/popover
 import gamut/ui/progress
 import gamut/ui/radio
+import gamut/ui/resizable
+import gamut/ui/scroll_area
 import gamut/ui/select
 import gamut/ui/separator
 import gamut/ui/sheet
+import gamut/ui/sidebar
 import gamut/ui/skeleton
 import gamut/ui/slider
 import gamut/ui/spinner
@@ -145,6 +154,24 @@ pub type Model {
     page: Int,
     bold: Bool,
     italic: Bool,
+    // power patterns
+    rtl: Bool,
+    city_query: String,
+    city_open: Bool,
+    city_active: Option(Int),
+    palette_open: Bool,
+    palette_query: String,
+    palette_active: Int,
+    today: date_picker.Date,
+    due_open: Bool,
+    due_focused: date_picker.Date,
+    due: Option(date_picker.Date),
+    nav_open: Option(String),
+    file_menu: Option(#(Int, Int)),
+    file_active: Int,
+    file_last: String,
+    split: Int,
+    sidebar_open: Bool,
   )
 }
 
@@ -188,6 +215,19 @@ pub type Msg {
   SortToggled
   BoldToggled
   ItalicToggled
+  DirectionSet(Bool)
+  CityAction(combobox.Action)
+  PaletteAction(command_palette.Action)
+  DueAction(date_picker.Action)
+  NavToggled(String)
+  NavEscaped
+  NavDismissed
+  FileMenuOpened(Int, Int)
+  FileMenuKeyed(dropdown_menu.Action)
+  FileMenuDismissed
+  FileMenuChose(String)
+  SplitAction(resizable.Action)
+  SidebarToggled
 }
 
 // ——— app ——————————————————————————————————————————————————————————————————
@@ -238,6 +278,23 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       page: page_from_hash(current_hash()),
       bold: True,
       italic: False,
+      rtl: False,
+      city_query: "",
+      city_open: False,
+      city_active: None,
+      palette_open: False,
+      palette_query: "",
+      palette_active: 0,
+      today: today(),
+      due_open: False,
+      due_focused: today(),
+      due: None,
+      nav_open: None,
+      file_menu: None,
+      file_active: 0,
+      file_last: "",
+      split: 35,
+      sidebar_open: True,
     ),
     effect.batch([
       theme.set(theme.Light),
@@ -246,6 +303,7 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
         on_hash_change(fn(hash) { dispatch(RouteChanged(hash)) })
       }),
       route_effect(route),
+      command_palette.shortcut("k", PaletteAction(command_palette.Open)),
     ]),
   )
 }
@@ -430,7 +488,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     PopoverDismissed -> #(Model(..model, popover_open: False), effect.none())
     PopoverEscaped -> #(
       Model(..model, popover_open: False),
-      popover.return_focus("share"),
+      floating.return_focus("share"),
     )
 
     // The dropdown menu recipe: every key arrives as an Action.
@@ -438,7 +496,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       case model.menu_open {
         True -> #(
           Model(..model, menu_open: False),
-          dropdown_menu.return_focus("row-actions"),
+          floating.return_focus("row-actions"),
         )
         False -> open_menu(model, 0)
       }
@@ -449,7 +507,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     )
     MenuKeyed(dropdown_menu.Close) -> #(
       Model(..model, menu_open: False),
-      dropdown_menu.return_focus("row-actions"),
+      floating.return_focus("row-actions"),
     )
     MenuKeyed(dropdown_menu.CloseAndLeave) -> #(
       Model(..model, menu_open: False),
@@ -458,7 +516,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     MenuDismissed -> #(Model(..model, menu_open: False), effect.none())
     MenuChose(label) -> #(
       Model(..model, menu_open: False, menu_last: label),
-      dropdown_menu.return_focus("row-actions"),
+      floating.return_focus("row-actions"),
     )
 
     // The select recipe: one branch per Action.
@@ -519,8 +577,216 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     )
     BoldToggled -> #(Model(..model, bold: !model.bold), effect.none())
     ItalicToggled -> #(Model(..model, italic: !model.italic), effect.none())
+
+    DirectionSet(rtl) -> #(
+      Model(..model, rtl: rtl),
+      effect.from(fn(_) { set_direction(rtl) }),
+    )
+
+    // The combobox recipe: you own the query and the filtering.
+    CityAction(combobox.Typed(query)) -> #(
+      Model(..model, city_query: query, city_open: True, city_active: None),
+      combobox.dismiss("city", CityAction(combobox.Close)),
+    )
+    CityAction(combobox.Open(active)) -> #(
+      Model(..model, city_open: True, city_active: active),
+      combobox.dismiss("city", CityAction(combobox.Close)),
+    )
+    CityAction(combobox.Move(index)) -> #(
+      Model(..model, city_active: Some(index)),
+      combobox.reveal("city", index),
+    )
+    CityAction(combobox.Choose(index)) -> #(
+      Model(
+        ..model,
+        city_query: at_or(matching_cities(model.city_query), index, ""),
+        city_open: False,
+        city_active: None,
+      ),
+      combobox.release("city"),
+    )
+    CityAction(combobox.Close) -> #(
+      Model(..model, city_open: False, city_active: None),
+      combobox.release("city"),
+    )
+    CityAction(combobox.Clear) -> #(
+      Model(..model, city_query: ""),
+      effect.none(),
+    )
+
+    // The command palette recipe: trap on open, release on close.
+    PaletteAction(command_palette.Open) -> #(
+      Model(..model, palette_open: True, palette_query: "", palette_active: 0),
+      dialog.trap("palette"),
+    )
+    PaletteAction(command_palette.Typed(query)) -> #(
+      Model(..model, palette_query: query, palette_active: 0),
+      effect.none(),
+    )
+    PaletteAction(command_palette.Move(index)) -> #(
+      Model(..model, palette_active: index),
+      command_palette.reveal("palette", index),
+    )
+    PaletteAction(command_palette.Choose(index)) -> {
+      let closed = Model(..model, palette_open: False)
+      case list.drop(palette_commands(model.palette_query), index) {
+        [#(_, _, msg), ..] -> {
+          let #(next, fx) = update(closed, msg)
+          #(next, effect.batch([dialog.release(), fx]))
+        }
+        [] -> #(closed, dialog.release())
+      }
+    }
+    PaletteAction(command_palette.Close) -> #(
+      Model(..model, palette_open: False),
+      dialog.release(),
+    )
+
+    // The date picker recipe.
+    DueAction(date_picker.Open) -> {
+      let focused = option.unwrap(model.due, model.today)
+      #(
+        Model(..model, due_open: True, due_focused: focused),
+        effect.batch([
+          date_picker.focus_day("due", focused),
+          floating.dismiss("due", DueAction(date_picker.Close)),
+        ]),
+      )
+    }
+    DueAction(date_picker.Focus(date)) -> #(
+      Model(..model, due_focused: date),
+      date_picker.focus_day("due", date),
+    )
+    DueAction(date_picker.Navigate(date)) -> #(
+      Model(..model, due_focused: date),
+      effect.none(),
+    )
+    DueAction(date_picker.Select(date)) -> #(
+      Model(..model, due: Some(date), due_open: False),
+      floating.return_focus("due"),
+    )
+    DueAction(date_picker.Close) -> #(
+      Model(..model, due_open: False),
+      floating.return_focus("due"),
+    )
+
+    NavToggled(section) ->
+      case model.nav_open == Some(section) {
+        True -> #(
+          Model(..model, nav_open: None),
+          floating.release(navigation_menu.section_id("docs-nav", section)),
+        )
+        False -> #(
+          Model(..model, nav_open: Some(section)),
+          floating.dismiss(
+            navigation_menu.section_id("docs-nav", section),
+            NavDismissed,
+          ),
+        )
+      }
+    NavEscaped ->
+      case model.nav_open {
+        Some(section) -> #(
+          Model(..model, nav_open: None),
+          floating.return_focus(navigation_menu.section_id("docs-nav", section)),
+        )
+        None -> #(model, effect.none())
+      }
+    NavDismissed -> #(Model(..model, nav_open: None), effect.none())
+
+    // The context menu reuses the dropdown menu's actions.
+    FileMenuOpened(x, y) -> #(
+      Model(..model, file_menu: Some(#(x, y)), file_active: 0),
+      effect.batch([
+        dropdown_menu.focus_item("file", 0),
+        floating.dismiss("file", FileMenuDismissed),
+      ]),
+    )
+    FileMenuKeyed(dropdown_menu.MoveTo(index))
+    | FileMenuKeyed(dropdown_menu.OpenAt(index)) -> #(
+      Model(..model, file_active: index),
+      dropdown_menu.focus_item("file", index),
+    )
+    FileMenuKeyed(dropdown_menu.Close) -> #(
+      Model(..model, file_menu: None),
+      floating.return_focus("file"),
+    )
+    FileMenuKeyed(dropdown_menu.CloseAndLeave) -> #(
+      Model(..model, file_menu: None),
+      floating.release("file"),
+    )
+    FileMenuDismissed -> #(Model(..model, file_menu: None), effect.none())
+    FileMenuChose(label) -> #(
+      Model(..model, file_menu: None, file_last: label),
+      floating.return_focus("file"),
+    )
+
+    SplitAction(resizable.Resize(size)) -> #(
+      Model(..model, split: size),
+      effect.none(),
+    )
+    SplitAction(resizable.DragStarted) -> #(
+      model,
+      resizable.drag("editor", resizable.props(), fn(size) {
+        SplitAction(resizable.Resize(size))
+      }),
+    )
+    SidebarToggled -> #(
+      Model(..model, sidebar_open: !model.sidebar_open),
+      effect.none(),
+    )
   }
 }
+
+const cities = [
+  "Amsterdam", "Athens", "Berlin", "Bern", "Bogotá", "Lagos", "Lisbon",
+  "Montréal", "Nairobi", "Osaka", "Oslo", "Porto", "Seoul", "Tbilisi",
+]
+
+fn matching_cities(query: String) -> List(String) {
+  let query = string.lowercase(query)
+  list.filter(cities, fn(city) {
+    string.contains(string.lowercase(city), query)
+  })
+}
+
+fn at_or(items: List(a), index: Int, default: a) -> a {
+  case list.drop(items, index) {
+    [item, ..] -> item
+    [] -> default
+  }
+}
+
+/// The palette's commands, filtered by the query: label, group, message.
+fn palette_commands(query: String) -> List(#(String, String, Msg)) {
+  let all = [
+    #("Go to Tokens", "Navigate", RouteChanged("#tokens")),
+    #("Go to Overlays", "Navigate", RouteChanged("#overlays")),
+    #("Go to Power patterns", "Navigate", RouteChanged("#power")),
+    #("Open component pages", "Navigate", RouteChanged("#/components")),
+    #("Switch to dark mode", "Theme", SetMode(theme.Dark)),
+    #("Switch to light mode", "Theme", SetMode(theme.Light)),
+    #("Use the Tidewater brand", "Theme", SetBrand(Tidewater)),
+    #("Use the default brand", "Theme", SetBrand(Default)),
+    #("Read right to left", "Theme", DirectionSet(True)),
+    #("Read left to right", "Theme", DirectionSet(False)),
+  ]
+  let query = string.lowercase(query)
+  list.filter(all, fn(command) {
+    string.contains(string.lowercase(command.0), query)
+  })
+}
+
+@external(javascript, "./showcase/route.ffi.mjs", "today")
+fn today_parts() -> #(Int, Int, Int)
+
+fn today() -> date_picker.Date {
+  let #(year, month, day) = today_parts()
+  date_picker.date(year, month, day)
+}
+
+@external(javascript, "./showcase/route.ffi.mjs", "setDirection")
+fn set_direction(rtl: Bool) -> Nil
 
 fn open_menu(model: Model, index: Int) -> #(Model, Effect(Msg)) {
   #(
@@ -566,6 +832,7 @@ pub fn view(model: Model) -> Element(Msg) {
     alert_dialog_view(model),
     sheet_view(model),
     toast_region(model),
+    palette_view(model),
   ])
 }
 
@@ -580,6 +847,7 @@ fn overview(model: Model) -> Element(Msg) {
     disclosures_section(model),
     dialogs_section(),
     overlays_section(model),
+    power_section(model),
     icons_section(),
   ])
 }
@@ -620,6 +888,24 @@ fn header(model: Model) -> Element(Msg) {
           brand_toggle(model, Flare, "Flare"),
         ],
       ),
+      toggle_group.toggle_group(
+        props: toggle_group.props(),
+        attrs: [attribute.aria_label("Reading direction")],
+        content: [
+          toggle_group.toggle(
+            props: toggle_group.toggle_props(),
+            attrs: [event.on_click(DirectionSet(False))],
+            pressed: !model.rtl,
+            content: [text("LTR")],
+          ),
+          toggle_group.toggle(
+            props: toggle_group.toggle_props(),
+            attrs: [event.on_click(DirectionSet(True))],
+            pressed: model.rtl,
+            content: [text("RTL")],
+          ),
+        ],
+      ),
     ]),
     html.nav([attribute.class("showcase-nav")], [
       nav_link("#tokens", "Tokens"),
@@ -631,6 +917,7 @@ fn header(model: Model) -> Element(Msg) {
       nav_link("#disclosures", "Disclosures"),
       nav_link("#dialogs", "Dialogs"),
       nav_link("#overlays", "Overlays"),
+      nav_link("#power", "Power patterns"),
       nav_link("#icons", "Icons"),
       nav_link("#/components", "Component pages"),
     ]),
@@ -1742,7 +2029,7 @@ fn overlays_section(model: Model) -> Element(Msg) {
 fn popover_demo(model: Model) -> Element(Msg) {
   popover.popover(
     props: popover.Props(..popover.props(), label: "Share link"),
-    attrs: [popover.on_escape(PopoverEscaped)],
+    attrs: [floating.on_escape(PopoverEscaped)],
     id: "share",
     open: model.popover_open,
     trigger: fn(attrs) {
@@ -1986,7 +2273,293 @@ fn pagination_demo(model: Model) -> Element(Msg) {
   ])
 }
 
-// ——— 10. icons ——————————————————————————————————————————————————————————
+// ——— 10. power patterns (v0.3) ——————————————————————————————————————
+
+fn power_section(model: Model) -> Element(Msg) {
+  section(
+    id: "power",
+    title: "Power patterns",
+    intro: "Search-as-you-type, a command palette on ⌘K / Ctrl+K, a keyboard-first calendar, disclosure navigation, a context menu, previews on hover, and layout pieces that resize and scroll. Flip the header to RTL: everything mirrors.",
+    content: [
+      html.div([attribute.class("demo-grid demo-grid--2")], [
+        demo_block("Combobox", [combobox_demo(model)]),
+        demo_block("Command palette", [palette_demo()]),
+        demo_block("Date picker", [date_picker_demo(model)]),
+        demo_block("Hover card", [hover_card_demo()]),
+      ]),
+      demo_block("Navigation menu", [navigation_demo(model)]),
+      demo_block("Context menu", [context_menu_demo(model)]),
+      demo_block("Resizable panels", [resizable_demo(model)]),
+      demo_block("Scroll area", [scroll_area_demo()]),
+      demo_block("Sidebar", [sidebar_demo(model)]),
+    ],
+  )
+}
+
+fn combobox_demo(model: Model) -> Element(Msg) {
+  field.field(
+    props: field.props(),
+    attrs: [],
+    id: "city",
+    label: [text("Ship from")],
+    help: [text("Type part of a city name.")],
+    error: None,
+    control: fn(attrs) {
+      combobox.combobox(
+        props: combobox.props(),
+        attrs: attrs,
+        id: "city",
+        open: model.city_open,
+        active: model.city_active,
+        query: model.city_query,
+        options: matching_cities(model.city_query),
+        on_action: CityAction,
+      )
+    },
+  )
+}
+
+fn palette_demo() -> Element(Msg) {
+  html.div([attribute.class("demo-row")], [
+    button.button(
+      props: button.Props(..button.props(), variant: button.Outline),
+      attrs: [event.on_click(PaletteAction(command_palette.Open))],
+      content: [text("Open the palette")],
+    ),
+    html.span([attribute.class("kbd-line")], [
+      kbd.kbd([], [text("⌘")]),
+      kbd.kbd([], [text("K")]),
+    ]),
+  ])
+}
+
+fn palette_view(model: Model) -> Element(Msg) {
+  let commands = palette_commands(model.palette_query)
+  let group = fn(name: String) {
+    command_palette.Group(
+      label: name,
+      commands: list.filter_map(commands, fn(command) {
+        case command.1 == name {
+          True -> Ok(command_palette.Command(label: command.0, hint: ""))
+          False -> Error(Nil)
+        }
+      }),
+    )
+  }
+  command_palette.command_palette(
+    props: command_palette.Props(..command_palette.props(), id: "palette"),
+    attrs: [],
+    open: model.palette_open,
+    query: model.palette_query,
+    active: model.palette_active,
+    groups: [group("Navigate"), group("Theme")],
+    on_action: PaletteAction,
+  )
+}
+
+fn date_picker_demo(model: Model) -> Element(Msg) {
+  html.div([attribute.class("demo-grid")], [
+    html.span([attribute.class("gamut-field__label")], [text("Due date")]),
+    date_picker.date_picker(
+      props: date_picker.props(),
+      attrs: [floating.on_escape(DueAction(date_picker.Close))],
+      id: "due",
+      open: model.due_open,
+      focused: model.due_focused,
+      selected: model.due,
+      today: Some(model.today),
+      on_action: DueAction,
+    ),
+  ])
+}
+
+fn hover_card_demo() -> Element(Msg) {
+  html.p([], [
+    text("Reviewed by "),
+    hover_card.hover_card(
+      props: hover_card.props(),
+      attrs: [],
+      id: "reviewer",
+      trigger: html.a([attribute.href("#/components/hover_card")], [
+        text("Mira Patel"),
+      ]),
+      content: [
+        html.strong([], [text("Mira Patel")]),
+        html.p([attribute.class("card-meta")], [
+          text("Design systems, Lisbon. 214 reviews this year."),
+        ]),
+      ],
+    ),
+    text(" on Tuesday."),
+  ])
+}
+
+fn navigation_demo(model: Model) -> Element(Msg) {
+  navigation_menu.navigation_menu(
+    props: navigation_menu.Props(..navigation_menu.props(), label: "Docs"),
+    attrs: [floating.on_escape(NavEscaped)],
+    id: "docs-nav",
+    open: model.nav_open,
+    items: [
+      navigation_menu.Page(navigation_menu.Link("Overview", "#power", True, "")),
+      navigation_menu.Section("guides", "Guides", [
+        navigation_menu.Link(
+          "Theming",
+          "#tokens",
+          False,
+          "Tokens, brands, and modes",
+        ),
+        navigation_menu.Link(
+          "Motion",
+          "#disclosures",
+          False,
+          "Durations under 200ms",
+        ),
+      ]),
+      navigation_menu.Section("components", "Components", [
+        navigation_menu.Link(
+          "Overlays",
+          "#overlays",
+          False,
+          "Anchored panels that flip",
+        ),
+        navigation_menu.Link(
+          "All component pages",
+          "#/components",
+          False,
+          "Demo, code, pattern, tokens",
+        ),
+      ]),
+    ],
+    on_toggle: NavToggled,
+  )
+}
+
+const file_actions = ["Open", "Rename", "Move to trash"]
+
+fn context_menu_demo(model: Model) -> Element(Msg) {
+  let item = fn(label: String) {
+    dropdown_menu.item(attrs: [event.on_click(FileMenuChose(label))], content: [
+      text(label),
+    ])
+  }
+  let keys = case model.file_menu {
+    Some(_) -> [
+      dropdown_menu.on_key(
+        open: True,
+        active: model.file_active,
+        count: list.length(file_actions),
+        to_msg: FileMenuKeyed,
+      ),
+    ]
+    None -> []
+  }
+  html.div([attribute.class("demo-grid")], [
+    context_menu.context_menu(
+      props: context_menu.Props(label: "quarterly-report.pdf"),
+      attrs: [attribute.class("context-demo"), ..keys],
+      id: "file",
+      open: model.file_menu,
+      target: [
+        actions.paperclip([]),
+        text(
+          " quarterly-report.pdf — right-click, or focus and press Shift+F10",
+        ),
+      ],
+      items: [
+        item("Open"),
+        item("Rename"),
+        dropdown_menu.separator(),
+        item("Move to trash"),
+      ],
+      on_open: FileMenuOpened,
+    ),
+    html.p([attribute.class("card-meta"), attribute.role("status")], [
+      text(case model.file_last {
+        "" -> "No action yet."
+        label -> "Last action: " <> label
+      }),
+    ]),
+  ])
+}
+
+fn resizable_demo(model: Model) -> Element(Msg) {
+  resizable.resizable(
+    props: resizable.Props(..resizable.props(), label: "Resize the file list"),
+    attrs: [attribute.class("resizable-demo")],
+    id: "editor",
+    size: model.split,
+    first: [
+      sidebar.links([
+        sidebar.Link("showcase.gleam", "#power", True),
+        sidebar.Link("reference.gleam", "#power", False),
+        sidebar.Link("route.ffi.mjs", "#power", False),
+      ]),
+    ],
+    second: [
+      html.pre([attribute.class("code-block resizable-code")], [
+        html.code([], [
+          text("pub fn main() {\n  lustre.application(init, update, view)\n}"),
+        ]),
+      ]),
+    ],
+    on_action: SplitAction,
+  )
+}
+
+fn scroll_area_demo() -> Element(Msg) {
+  scroll_area.scroll_area(
+    props: scroll_area.Props(..scroll_area.props(), label: "Release notes"),
+    attrs: [attribute.class("scroll-demo")],
+    content: list.map(
+      [
+        "0.3.0 — Combobox, command palette, date picker, navigation menu.",
+        "0.3.0 — Context menu, hover card, scroll area, resizable panels, sidebar.",
+        "0.3.0 — Every built-in string is a prop; a CI gate keeps CSS logical.",
+        "0.2.0 — Anchor positioning that flips at the viewport edge.",
+        "0.2.0 — Popover, dropdown menu, select, toast, slider, table.",
+        "0.2.0 — Pagination, toggle, and label.",
+        "0.1.0 — The token contract, 25 components, and 105 icons.",
+      ],
+      fn(line) { html.p([attribute.class("scroll-line")], [text(line)]) },
+    ),
+  )
+}
+
+fn sidebar_demo(model: Model) -> Element(Msg) {
+  html.div([attribute.class("demo-grid")], [
+    button.button(
+      props: button.Props(variant: button.Outline, size: button.Sm),
+      attrs: [
+        event.on_click(SidebarToggled),
+        ..sidebar.toggle_attrs("demo-sidebar", model.sidebar_open)
+      ],
+      content: [actions.sliders([]), text("Sidebar")],
+    ),
+    sidebar.layout(
+      props: sidebar.Props(label: "Project"),
+      attrs: [attribute.class("sidebar-demo")],
+      id: "demo-sidebar",
+      open: model.sidebar_open,
+      sidebar: [
+        sidebar.links([
+          sidebar.Link("Overview", "#power", True),
+          sidebar.Link("Invoices", "#overlays", False),
+          sidebar.Link("Settings", "#forms", False),
+        ]),
+      ],
+      content: [
+        html.p([], [
+          text(
+            "The sidebar is a labelled aside. Hidden, it leaves the tab order and the accessibility tree. Below 48rem it stacks above this text.",
+          ),
+        ]),
+      ],
+    ),
+  ])
+}
+
+// ——— 11. icons ——————————————————————————————————————————————————————————
 
 fn icons_section() -> Element(Msg) {
   section(
@@ -2205,6 +2778,15 @@ fn component_demo(model: Model, slug: String) -> List(Element(Msg)) {
     "pagination" -> [pagination_demo(model)]
     "toggle" -> [toggle_demo(model)]
     "label" -> [label_demo()]
+    "combobox" -> [combobox_demo(model)]
+    "command_palette" -> [palette_demo()]
+    "date_picker" -> [date_picker_demo(model)]
+    "navigation_menu" -> [navigation_demo(model)]
+    "context_menu" -> [context_menu_demo(model)]
+    "hover_card" -> [hover_card_demo()]
+    "scroll_area" -> [scroll_area_demo()]
+    "resizable" -> [resizable_demo(model)]
+    "sidebar" -> [sidebar_demo(model)]
     _ -> [text("No demo yet.")]
   }
 }

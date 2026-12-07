@@ -13,5 +13,5 @@
   height: 100%;
   align-self: stretch;
   border: none;
-  border-left: var(--gamut-separator-thickness) solid var(--gamut-separator-color);
+  border-inline-start: var(--gamut-separator-thickness) solid var(--gamut-separator-color);
 }

@@ -1,5 +1,5 @@
 name = "gamut"
-version = "0.2.0"
+version = "0.3.0"
 description = "The opinionated design system for Lustre: typed Gleam UI primitives, a locked semantic CSS token contract, built-in fluid scales, and subtle, spec-derived motion."
 licences = ["MIT"]
 gleam = ">= 1.18.0"

@@ -1,0 +1,61 @@
+/* gamut resizable — two panels and a window-splitter handle. The first
+ * panel's share comes from --gamut-resizable-size (set inline). */
+
+.gamut-resizable {
+  --gamut-resizable-size: 50%;
+  --gamut-resizable-handle: 0.5rem;
+  display: grid;
+  min-height: 0;
+  border: 1px solid var(--gamut-border-subtle);
+  border-radius: var(--gamut-radius-md);
+  overflow: hidden;
+}
+
+.gamut-resizable--horizontal {
+  grid-template-columns: var(--gamut-resizable-size) var(--gamut-resizable-handle) 1fr;
+}
+
+.gamut-resizable--vertical {
+  grid-template-rows: var(--gamut-resizable-size) var(--gamut-resizable-handle) 1fr;
+}
+
+.gamut-resizable__panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.gamut-resizable__handle {
+  position: relative;
+  background-color: var(--gamut-border-subtle);
+  touch-action: none;
+  transition: background-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-resizable--horizontal > .gamut-resizable__handle {
+  cursor: col-resize;
+}
+
+.gamut-resizable--vertical > .gamut-resizable__handle {
+  cursor: row-resize;
+}
+
+.gamut-resizable__handle:hover,
+.gamut-resizable__handle:focus-visible {
+  background-color: var(--gamut-primary);
+}
+
+/* A 24px pointer target around the thin handle (WCAG 2.5.8). */
+.gamut-resizable__handle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.gamut-resizable--horizontal > .gamut-resizable__handle::before {
+  inset-inline: -0.5rem;
+}
+
+.gamut-resizable--vertical > .gamut-resizable__handle::before {
+  inset-block: -0.5rem;
+}

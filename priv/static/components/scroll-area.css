@@ -1,0 +1,26 @@
+/* gamut scroll area — a focusable, named region with quiet native
+ * scrollbars. */
+
+.gamut-scroll-area {
+  --gamut-scroll-area-max-height: 16rem;
+  max-height: var(--gamut-scroll-area-max-height);
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gamut-border-hover) transparent;
+  border-radius: var(--gamut-radius-md);
+}
+
+.gamut-scroll-area--vertical {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.gamut-scroll-area--horizontal {
+  max-height: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.gamut-scroll-area--both {
+  overflow: auto;
+}

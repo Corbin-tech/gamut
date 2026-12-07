@@ -556,6 +556,9 @@ section[id] {
 }
 
 .code-block {
+  /* Code reads left to right in every locale. */
+  direction: ltr;
+  text-align: left;
   margin: 0;
   padding: var(--gamut-space-s);
   overflow-x: auto;
@@ -574,4 +577,49 @@ section[id] {
   padding: 0;
   list-style: none;
   font-size: var(--gamut-text-sm);
+}
+
+/* ——— power patterns demos ——— */
+
+.context-demo .gamut-context-menu__target {
+  display: flex;
+  align-items: center;
+  gap: var(--gamut-space-2xs);
+  padding: var(--gamut-space-m);
+  border: 1px dashed var(--gamut-border);
+}
+
+.resizable-demo {
+  height: 12rem;
+}
+
+.resizable-demo .gamut-sidebar__links {
+  padding: var(--gamut-space-2xs);
+}
+
+.resizable-code {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.scroll-demo {
+  --gamut-scroll-area-max-height: 8rem;
+  padding: var(--gamut-space-2xs) var(--gamut-space-s);
+  border: 1px solid var(--gamut-border-subtle);
+}
+
+.scroll-line {
+  padding-block: var(--gamut-space-3xs);
+  font-size: var(--gamut-text-sm);
+}
+
+.sidebar-demo {
+  min-height: 10rem;
+  border: 1px solid var(--gamut-border-subtle);
+  border-radius: var(--gamut-radius-md);
+}
+
+.sidebar-demo .gamut-sidebar-layout__content {
+  padding: var(--gamut-space-s);
 }

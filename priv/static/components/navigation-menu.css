@@ -1,0 +1,89 @@
+/* gamut navigation menu — a nav of links and disclosure sections; panels
+ * are positioned by floating.css. */
+
+.gamut-nav-menu__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gamut-space-3xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gamut-nav-menu__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding-inline: var(--gamut-space-xs);
+  font-size: var(--gamut-text-sm);
+  font-weight: 500;
+  color: var(--gamut-text);
+  text-decoration: none;
+  border-radius: var(--gamut-radius-sm);
+  cursor: pointer;
+}
+
+.gamut-nav-menu__link:hover,
+.gamut-nav-menu__trigger[aria-expanded="true"] {
+  background-color: var(--gamut-bg-subtle);
+}
+
+.gamut-nav-menu__link[aria-current="page"] {
+  color: var(--gamut-primary-text);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* The section chevron turns when the panel is open. */
+.gamut-nav-menu__trigger::after {
+  content: "";
+  width: 0.4em;
+  height: 0.4em;
+  margin-inline-start: var(--gamut-space-2xs);
+  margin-block-start: -0.2em;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  rotate: 45deg;
+  transition: rotate var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
+}
+
+.gamut-nav-menu__trigger[aria-expanded="true"]::after {
+  rotate: 225deg;
+}
+
+.gamut-nav-menu__panel {
+  --gamut-nav-menu-panel-width: 20rem;
+  display: flex;
+  flex-direction: column;
+  width: min(var(--gamut-nav-menu-panel-width), calc(100vw - 2 * var(--gamut-space-s)));
+  min-width: 0;
+  margin: 0;
+  padding: var(--gamut-space-3xs);
+  list-style: none;
+}
+
+.gamut-nav-menu__panel-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--gamut-space-2xs);
+  font-size: var(--gamut-text-sm);
+  font-weight: 500;
+  color: var(--gamut-text);
+  text-decoration: none;
+  border-radius: var(--gamut-radius-sm);
+}
+
+.gamut-nav-menu__panel-link:hover {
+  background-color: var(--gamut-bg-subtle);
+}
+
+.gamut-nav-menu__panel-link[aria-current="page"] {
+  color: var(--gamut-primary-text);
+}
+
+.gamut-nav-menu__description {
+  font-weight: 400;
+  color: var(--gamut-text-muted);
+}

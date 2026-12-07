@@ -1,5 +1,5 @@
 /*!
- * gamut v0.2.0 — the opinionated design system for Lustre.
+ * gamut v0.3.0 — the opinionated design system for Lustre.
  *
  * The layer order below is public API: declared once, never reordered.
  * Theme by setting token values (unlayered :root always wins); the empty
@@ -48,6 +48,14 @@
 @import url("./components/table.css") layer(gamut.components);
 @import url("./components/pagination.css") layer(gamut.components);
 @import url("./components/label.css") layer(gamut.components);
+@import url("./components/combobox.css") layer(gamut.components);
+@import url("./components/command-palette.css") layer(gamut.components);
+@import url("./components/calendar.css") layer(gamut.components);
+@import url("./components/navigation-menu.css") layer(gamut.components);
+@import url("./components/hover-card.css") layer(gamut.components);
+@import url("./components/scroll-area.css") layer(gamut.components);
+@import url("./components/resizable.css") layer(gamut.components);
+@import url("./components/sidebar.css") layer(gamut.components);
 
 @layer gamut.tokens {
   :root {
@@ -278,7 +286,20 @@
 }
 
 @layer gamut.utilities {
-  /* Reserved for small helpers the library itself uses. */
+  /* Small helpers the library itself uses. */
+
+  /* Visible to assistive technology only. */
+  .gamut-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
 }
 
 @layer gamut.overrides {

@@ -123,15 +123,22 @@ pub type Role {
 ///   for the ARIA wiring; it is also the selector the focus trap targets.
 ///   Empty means no wiring is emitted — pass an id.
 /// - `show_close` renders the labelled close affordance in the header.
+/// - `close_label` names the close affordance (default `"Close"`); set it
+///   to translate the dialog.
 /// - `on_close` is dispatched by that affordance when clicked; `None`
 ///   leaves it inert (server-render, or wire your own dismissal).
 pub type Props(msg) {
-  Props(id: String, show_close: Bool, on_close: Option(msg))
+  Props(
+    id: String,
+    show_close: Bool,
+    close_label: String,
+    on_close: Option(msg),
+  )
 }
 
 /// Default dialog configuration: closable, no id, inert close button.
 pub fn props() -> Props(msg) {
-  Props(id: "", show_close: True, on_close: option.None)
+  Props(id: "", show_close: True, close_label: "Close", on_close: option.None)
 }
 
 /// Render a controlled modal dialog.
@@ -241,7 +248,7 @@ fn render(
     True ->
       html.header([attribute.class("gamut-dialog__header")], [
         html.h2(title_attrs, title),
-        close_button(props.on_close),
+        close_button(props.close_label, props.on_close),
       ])
     False ->
       html.header([attribute.class("gamut-dialog__header")], [
@@ -258,7 +265,7 @@ fn render(
   ])
 }
 
-fn close_button(on_close: Option(msg)) -> Element(msg) {
+fn close_button(label: String, on_close: Option(msg)) -> Element(msg) {
   let events = case on_close {
     option.Some(close) -> [event.on_click(close)]
     option.None -> []
@@ -269,7 +276,7 @@ fn close_button(on_close: Option(msg)) -> Element(msg) {
       [
         attribute.class("gamut-dialog__close"),
         attribute.type_("button"),
-        attribute.attribute("aria-label", "Close"),
+        attribute.attribute("aria-label", label),
       ],
       events,
     ),

@@ -526,6 +526,11 @@ pub const badge_padding_inline: Token(Length) =
 pub const breadcrumb_separator_gap: Token(Length) =
   Token("--gamut-breadcrumb-separator-gap")
 
+// ——— calendar: set in the component's own attrs ———
+
+/// `--gamut-calendar-cell`. A calendar override point. Default: `2.25rem`.
+pub const calendar_cell: Token(Length) = Token("--gamut-calendar-cell")
+
 // ——— card: set in the component's own attrs ———
 
 /// `--gamut-card-padding`. A card override point. Default: `var(--gamut-space-m)`.
@@ -538,6 +543,12 @@ pub const checkbox_box: Token(Length) = Token("--gamut-checkbox-box")
 
 /// `--gamut-checkbox-hit`. A checkbox override point. Default: `max(var(--gamut-checkbox-box), 1.5rem)`.
 pub const checkbox_hit: Token(Length) = Token("--gamut-checkbox-hit")
+
+// ——— command-palette: set in the component's own attrs ———
+
+/// `--gamut-command-palette-width`. A command-palette override point. Default: `36rem`.
+pub const command_palette_width: Token(Length) =
+  Token("--gamut-command-palette-width")
 
 // ——— dialog: set in the component's own attrs ———
 
@@ -555,6 +566,15 @@ pub const field_gap: Token(Length) = Token("--gamut-field-gap")
 /// `--gamut-floating-offset`. A floating override point. Default: `var(--gamut-space-3xs)`.
 pub const floating_offset: Token(Length) = Token("--gamut-floating-offset")
 
+// ——— hover-card: set in the component's own attrs ———
+
+/// `--gamut-hover-card-show-delay`. A hover-card override point. Default: `500ms`.
+pub const hover_card_show_delay: Token(Duration) =
+  Token("--gamut-hover-card-show-delay")
+
+/// `--gamut-hover-card-width`. A hover-card override point. Default: `18rem`.
+pub const hover_card_width: Token(Length) = Token("--gamut-hover-card-width")
+
 // ——— input: set in the component's own attrs ———
 
 /// `--gamut-input-height`. A input override point. Default: `2.5rem`.
@@ -564,6 +584,12 @@ pub const input_height: Token(Length) = Token("--gamut-input-height")
 
 /// `--gamut-menu-padding`. A menu override point. Default: `var(--gamut-space-3xs)`.
 pub const menu_padding: Token(Length) = Token("--gamut-menu-padding")
+
+// ——— navigation-menu: set in the component's own attrs ———
+
+/// `--gamut-nav-menu-panel-width`. A navigation-menu override point. Default: `20rem`.
+pub const nav_menu_panel_width: Token(Length) =
+  Token("--gamut-nav-menu-panel-width")
 
 // ——— popover: set in the component's own attrs ———
 
@@ -587,6 +613,20 @@ pub const radio_box: Token(Length) = Token("--gamut-radio-box")
 /// `--gamut-radio-hit`. A radio override point. Default: `max(var(--gamut-radio-box), 1.5rem)`.
 pub const radio_hit: Token(Length) = Token("--gamut-radio-hit")
 
+// ——— resizable: set in the component's own attrs ———
+
+/// `--gamut-resizable-size`. A resizable override point. Default: `50%`.
+pub const resizable_size: Token(Percent) = Token("--gamut-resizable-size")
+
+/// `--gamut-resizable-handle`. A resizable override point. Default: `0.5rem`.
+pub const resizable_handle: Token(Length) = Token("--gamut-resizable-handle")
+
+// ——— scroll-area: set in the component's own attrs ———
+
+/// `--gamut-scroll-area-max-height`. A scroll-area override point. Default: `16rem`.
+pub const scroll_area_max_height: Token(Length) =
+  Token("--gamut-scroll-area-max-height")
+
 // ——— select: set in the component's own attrs ———
 
 /// `--gamut-select-height`. A select override point. Default: `2.5rem`.
@@ -604,6 +644,11 @@ pub const separator_thickness: Token(Length) =
 
 /// `--gamut-separator-color`. A separator override point. Default: `var(--gamut-border-subtle)`.
 pub const separator_color: Token(Color) = Token("--gamut-separator-color")
+
+// ——— sidebar: set in the component's own attrs ———
+
+/// `--gamut-sidebar-width`. A sidebar override point. Default: `16rem`.
+pub const sidebar_width: Token(Length) = Token("--gamut-sidebar-width")
 
 // ——— skeleton: set in the component's own attrs ———
 
@@ -640,6 +685,9 @@ pub const switch_knob: Token(Length) = Token("--gamut-switch-knob")
 
 /// `--gamut-switch-hit`. A switch override point. Default: `max(var(--gamut-switch-track-height), 1.5rem)`.
 pub const switch_hit: Token(Length) = Token("--gamut-switch-hit")
+
+/// `--gamut-switch-travel`. A switch override point. Default: `calc(var(--gamut-switch-track-width) - var(--gamut-switch-track-height))`.
+pub const switch_travel: Token(Length) = Token("--gamut-switch-travel")
 
 // ——— table: set in the component's own attrs ———
 

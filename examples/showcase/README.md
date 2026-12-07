@@ -59,7 +59,7 @@ examples/showcase/
 │   ├── showcase.css     page chrome (layout, grids); theme lands on <html>
 │   └── avatar.svg       stand-in portrait for the image-avatar demo
 └── src/
-    ├── showcase.gleam   the app: model/update/view, sticky header, 10 sections,
+    ├── showcase.gleam   the app: model/update/view, sticky header, 11 sections,
     │                    hash routes for the component pages
     └── showcase/
         ├── reference.gleam   one entry per component: summary, pattern, code
@@ -71,7 +71,9 @@ elevation, fluid type and space scales) · typography · buttons · form
 controls · data display · feedback · disclosures (tabs, accordion,
 collapsibles, tooltip) · dialogs (dialog, alert dialog, sheet) · overlays
 (popover, dropdown menu, select, toast, slider, toggle, label, table,
-pagination) · icons
+pagination) · power patterns (combobox, command palette, date picker,
+hover card, navigation menu, context menu, resizable panels, scroll area,
+sidebar) · icons
 (the library's `gamut/ui/icons/catalog`, all 105 glyphs).
 
 ## Theming

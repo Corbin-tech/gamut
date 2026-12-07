@@ -64,6 +64,11 @@ and gitignored — never commit them.
    the class/ARIA matrix and the attrs-merge contract. Keep `gleam test` green.
 5. **Types over strings.** Variants, sizes, tones, and sides are Gleam custom
    types — invalid UI must not compile.
+6. **Every visible or announced string is a prop** with an English default,
+   so it can be translated.
+7. **Logical properties only** (`inset-inline-start`, `margin-inline-end`).
+   The `rtl` design gate fails a physical `left`/`right` unless the line
+   carries a `/* rtl-ok: why */` note.
 
 ## Releasing
 

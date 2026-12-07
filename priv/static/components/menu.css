@@ -43,3 +43,12 @@
   margin-block: var(--gamut-space-3xs);
   background-color: var(--gamut-border-subtle);
 }
+
+/* Context menu: placed at the pointer, in viewport coordinates. */
+.gamut-context-menu {
+  position: fixed;
+}
+
+.gamut-context-menu__target {
+  border-radius: var(--gamut-radius-md);
+}

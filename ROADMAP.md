@@ -7,7 +7,7 @@ Where gamut is headed. Dates are not promised; order is.
 - [x] Package metadata, links, and tarball contents checked (`gleam export hex-tarball`).
 - [x] Stability policy: [pages/stability.md](pages/stability.md), published as a HexDocs page.
 - [x] Release checklist in CONTRIBUTING.md; CI checks that the three version strings agree.
-- [ ] Tag `v0.1.0` at commit `b96ff6f` (the last commit before the v0.2 work) and run `gleam publish` there, then tag and publish `v0.2.0` from the v0.2 commit. This needs the maintainer's Hex account.
+- [ ] Tag `v0.1.0` at commit `b96ff6f` (the last commit before the v0.2 work) and run `gleam publish` there, then tag and publish `v0.2.0` and `v0.3.0` from their commits (or publish only `v0.3.0` from the head). This needs the maintainer's Hex account.
 
 ## Docs site
 
@@ -29,5 +29,10 @@ Where gamut is headed. Dates are not promised; order is.
 
 ## v0.3 "Power patterns"
 
-- Combobox, command palette, date picker, navigation menu, context menu, hover card, scroll area, resizable panels, sidebar.
-- Label hooks for localization and a right-to-left check.
+- [x] Combobox, command palette, date picker, navigation menu, context menu, hover card, scroll area, resizable panels, sidebar.
+- [x] Label hooks for localization (every built-in string is a prop) and a right-to-left check (a CI gate plus a showcase toggle).
+
+## Next
+
+- Type-to-select in `select` and `combobox`.
+- Per-component axe and keyboard-contract browser tests in CI.

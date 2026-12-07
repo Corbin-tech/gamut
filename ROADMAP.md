@@ -11,8 +11,9 @@ Where gamut is headed. Dates are not promised; order is.
 
 ## Docs site
 
-- A hosted showcase with live theme and brand toggles, linked from the README and HexDocs.
-- Per-component pages pairing a live demo with its code, the APG pattern it follows, and the tokens it reads.
+- [x] A hosted showcase with live theme and brand toggles (`.github/workflows/pages.yml`), linked from the README and the HexDocs sidebar.
+- [x] Per-component pages (`#/components/<module>`): the live demo, its code, the APG pattern it follows, and the tokens it reads.
+- [ ] Turn on Pages once: Settings → Pages → Source: "GitHub Actions". This needs the repository owner.
 
 ## Theming API
 

@@ -9,3 +9,4 @@ examples/showcase/assets/
 .lustre/
 icons/preview.html
 .impeccable/
+.claude/launch.json

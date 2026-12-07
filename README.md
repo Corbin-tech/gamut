@@ -67,11 +67,13 @@ Generate your own brand from a clone of this repo: `node tools/gen-brand.mjs <na
 
 ## Showcase
 
+**[corbin-tech.github.io/ui-components](https://corbin-tech.github.io/ui-components/)** — every component, token, and icon with live theme and brand toggles, plus [one page per component](https://corbin-tech.github.io/ui-components/#/components): the live demo, its code, the APG pattern it follows, and the tokens it reads.
+
+Run it locally:
+
 ```sh
 cd examples/showcase && ./dev.sh && gleam run -m lustre/dev start
 ```
-
-Every component, token, and icon with live theme/brand toggles.
 
 ## Quality gates
 

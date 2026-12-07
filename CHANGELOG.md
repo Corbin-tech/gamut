@@ -27,6 +27,8 @@
 - Stability policy (`pages/stability.md`, a HexDocs page): what is public API, what 0.x minors may break, and the one-minor deprecation window.
 - `tools/ci.sh`: every CI check in one command, one line per check. CI runs it. It also checks that the version in `gleam.toml`, `src/gamut.gleam`, and `gamut.css` agree.
 
+- Showcase site: `examples/showcase/build.sh` builds a static site that works under any base path, and `.github/workflows/pages.yml` deploys it to GitHub Pages. Component pages at `#/components/<module>` pair each live demo with its code, its APG pattern, and the tokens it reads (read from its stylesheet at runtime).
+
 ### Fixed
 - `gleam.toml` `links` moved above `[repository]`. Below it, TOML read it as `repository.links`, so the links never reached Hex.
 - `tabs.focus(id)` effect (dual-target FFI, `src/gamut/tabs.ffi.mjs` + `gamut_tabs_ffi.erl`): automatic activation now moves DOM focus to the newly selected tab, per the APG — wire it from `update` on arrow/Home/End.

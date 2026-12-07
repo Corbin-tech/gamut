@@ -7,6 +7,7 @@ gleam = ">= 1.18.0"
 # Top-level keys must come before the first [table]: below [repository],
 # `links` would parse as repository.links and never reach Hex.
 links = [
+  { title = "Showcase", href = "https://corbin-tech.github.io/ui-components/" },
   { title = "Changelog", href = "https://github.com/Corbin-tech/ui-components/blob/main/CHANGELOG.md" },
 ]
 

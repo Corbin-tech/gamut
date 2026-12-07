@@ -58,6 +58,7 @@ import lustre/effect.{type Effect}
 import lustre/element.{type Element, text}
 import lustre/element/html
 import lustre/event
+import showcase/reference.{type Entry}
 
 // ——— constants ——————————————————————————————————————————————————————————
 
@@ -80,10 +81,26 @@ pub type Brand {
   Flare
 }
 
+/// Which page is showing. Component pages live at `#/components/<module>`;
+/// any other hash, such as a section anchor, shows the overview.
+pub type Route {
+  Overview(anchor: String)
+  ComponentIndex
+  ComponentPage(slug: String)
+}
+
+/// The tokens a component page read from the component stylesheet.
+pub type PageTokens {
+  TokensLoading
+  TokensLoaded(defined: List(String), read: List(String))
+}
+
 pub type Model {
   Model(
     mode: theme.Mode,
     brand: Brand,
+    route: Route,
+    page_tokens: PageTokens,
     // forms
     email: String,
     notes: String,
@@ -107,6 +124,8 @@ pub type Model {
 }
 
 pub type Msg {
+  RouteChanged(String)
+  TokensRead(defined: String, read: String)
   SetMode(theme.Mode)
   SetBrand(Brand)
   EmailChanged(String)
@@ -142,12 +161,15 @@ pub fn main() -> Nil {
 }
 
 pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
+  let route = parse_route(current_hash())
   // Theming lives on <html> (the library's contract), so the initial mode
   // and brand are applied to the document root alongside the model.
   #(
     Model(
       mode: theme.Light,
       brand: Default,
+      route: route,
+      page_tokens: TokensLoading,
       email: "",
       notes: "Leave at the front desk if I'm out.",
       receipt: True,
@@ -164,12 +186,84 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       sheet_open: False,
       progress: 40,
     ),
-    effect.batch([theme.set(theme.Light), theme.set_brand("")]),
+    effect.batch([
+      theme.set(theme.Light),
+      theme.set_brand(""),
+      effect.from(fn(dispatch) {
+        on_hash_change(fn(hash) { dispatch(RouteChanged(hash)) })
+      }),
+      route_effect(route),
+    ]),
   )
 }
 
+// ——— routing ———————————————————————————————————————————————————————————
+
+fn parse_route(hash: String) -> Route {
+  case hash {
+    "#/components" | "#/components/" -> ComponentIndex
+    "#/components/" <> slug -> ComponentPage(slug)
+    "#" <> anchor -> Overview(anchor)
+    _ -> Overview("")
+  }
+}
+
+/// After a route renders: a page moves focus to its heading and reads its
+/// tokens; the overview scrolls to its anchor, if any.
+fn route_effect(route: Route) -> Effect(Msg) {
+  case route {
+    Overview(anchor) ->
+      effect.after_paint(fn(_, _) { scroll_to_anchor(anchor) })
+    ComponentIndex -> effect.after_paint(fn(_, _) { focus_page_heading() })
+    ComponentPage(slug) ->
+      effect.batch([
+        effect.after_paint(fn(_, _) { focus_page_heading() }),
+        case reference.find(slug) {
+          Ok(entry) ->
+            effect.from(fn(dispatch) {
+              fetch_tokens(entry.css, fn(defined, read) {
+                dispatch(TokensRead(defined, read))
+              })
+            })
+          Error(Nil) -> effect.none()
+        },
+      ])
+  }
+}
+
+fn lines(text: String) -> List(String) {
+  string.split(text, "\n") |> list.filter(fn(line) { line != "" })
+}
+
+@external(javascript, "./showcase/route.ffi.mjs", "currentHash")
+fn current_hash() -> String
+
+@external(javascript, "./showcase/route.ffi.mjs", "onHashChange")
+fn on_hash_change(callback: fn(String) -> Nil) -> Nil
+
+@external(javascript, "./showcase/route.ffi.mjs", "focusPageHeading")
+fn focus_page_heading() -> Nil
+
+@external(javascript, "./showcase/route.ffi.mjs", "scrollToAnchor")
+fn scroll_to_anchor(anchor: String) -> Nil
+
+@external(javascript, "./showcase/route.ffi.mjs", "fetchTokens")
+fn fetch_tokens(css: String, callback: fn(String, String) -> Nil) -> Nil
+
 pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
   case msg {
+    RouteChanged(hash) -> {
+      let route = parse_route(hash)
+      #(
+        Model(..model, route: route, page_tokens: TokensLoading),
+        route_effect(route),
+      )
+    }
+    TokensRead(defined, read) -> #(
+      Model(..model, page_tokens: TokensLoaded(lines(defined), lines(read))),
+      effect.none(),
+    )
+
     // The toggles return the library's document-root effects: data-theme
     // and data-brand land on <html>, where every scope resolves.
     SetMode(mode) -> #(Model(..model, mode: mode), theme.set(mode))
@@ -180,7 +274,10 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
 
     EmailChanged(email) -> #(Model(..model, email: email), effect.none())
     NotesChanged(notes) -> #(Model(..model, notes: notes), effect.none())
-    ReceiptChanged(receipt) -> #(Model(..model, receipt: receipt), effect.none())
+    ReceiptChanged(receipt) -> #(
+      Model(..model, receipt: receipt),
+      effect.none(),
+    )
     ShippingSelected(shipping) -> #(
       Model(..model, shipping: shipping),
       effect.none(),
@@ -239,10 +336,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       Model(..model, alert_open: True),
       dialog.trap("delete-key"),
     )
-    AlertDialogClosed -> #(
-      Model(..model, alert_open: False),
-      dialog.release(),
-    )
+    AlertDialogClosed -> #(Model(..model, alert_open: False), dialog.release())
     KeyDeleted -> #(Model(..model, alert_open: False), dialog.release())
     SheetOpened -> #(Model(..model, sheet_open: True), dialog.trap("filters"))
     SheetClosed -> #(Model(..model, sheet_open: False), dialog.release())
@@ -269,25 +363,32 @@ pub fn view(model: Model) -> Element(Msg) {
   // No theme attributes here: the model drives <html> through the
   // theme.set / theme.set_brand effects returned from update.
   html.div([attribute.class("showcase")], [
-      header(model),
-      html.main([attribute.class("showcase-main")], [
-        tokens_section(),
-        typography_section(),
-        buttons_section(),
-        forms_section(model),
-        data_section(),
-        feedback_section(model),
-        disclosures_section(model),
-        dialogs_section(),
-        icons_section(),
-      ]),
-      // Dialogs render nothing while closed; the trap/release effects in
-      // update assume they mount at the moment of opening.
-      dialog_view(model),
-      alert_dialog_view(model),
-      sheet_view(model),
-    ],
-  )
+    header(model),
+    case model.route {
+      Overview(_) -> overview(model)
+      ComponentIndex -> component_index()
+      ComponentPage(slug) -> component_page(model, slug)
+    },
+    // Dialogs render nothing while closed; the trap/release effects in
+    // update assume they mount at the moment of opening.
+    dialog_view(model),
+    alert_dialog_view(model),
+    sheet_view(model),
+  ])
+}
+
+fn overview(model: Model) -> Element(Msg) {
+  html.main([attribute.class("showcase-main")], [
+    tokens_section(),
+    typography_section(),
+    buttons_section(),
+    forms_section(model),
+    data_section(),
+    feedback_section(model),
+    disclosures_section(model),
+    dialogs_section(),
+    icons_section(),
+  ])
 }
 
 fn brand_name(brand: Brand) -> String {
@@ -337,6 +438,7 @@ fn header(model: Model) -> Element(Msg) {
       nav_link("#disclosures", "Disclosures"),
       nav_link("#dialogs", "Dialogs"),
       nav_link("#icons", "Icons"),
+      nav_link("#/components", "Component pages"),
     ]),
   ])
 }
@@ -371,10 +473,30 @@ fn section(
   intro intro: String,
   content content: List(Element(Msg)),
 ) -> Element(Msg) {
+  let pages = list.filter(reference.all(), fn(entry) { entry.group == id })
+  let links = case pages {
+    [] -> []
+    _ -> [
+      html.nav(
+        [
+          attribute.class("component-links"),
+          attribute.aria_label(title <> " component pages"),
+        ],
+        [
+          html.span([], [text("Component pages:")]),
+          ..list.map(pages, fn(entry) {
+            html.a([attribute.href("#/components/" <> entry.slug)], [
+              html.code([], [text(entry.slug)]),
+            ])
+          })
+        ],
+      ),
+    ]
+  }
   html.section([attribute.id(id), attribute.class("showcase-section")], [
     html.h2([attribute.class("showcase-section-title")], [text(title)]),
     html.p([attribute.class("showcase-section-intro")], [text(intro)]),
-    ..content
+    ..list.append(content, links)
   ])
 }
 
@@ -453,11 +575,7 @@ fn family_row(family: String) -> Element(Msg) {
               // game here.
               attribute.style(
                 "background",
-                "var(--gamut-"
-                  <> family
-                  <> "-"
-                  <> int.to_string(step)
-                  <> ")",
+                "var(--gamut-" <> family <> "-" <> int.to_string(step) <> ")",
               ),
             ],
             [],
@@ -552,8 +670,7 @@ fn type_scale() -> Element(Msg) {
 fn space_scale() -> Element(Msg) {
   let steps = [
     "space-3xs", "space-2xs", "space-xs", "space-s", "space-m", "space-l",
-    "space-xl", "space-2xl", "space-3xl", "space-s-m", "space-m-l",
-    "space-l-xl",
+    "space-xl", "space-2xl", "space-3xl", "space-s-m", "space-m-l", "space-l-xl",
   ]
   html.div(
     [attribute.class("demo-grid")],
@@ -589,7 +706,9 @@ fn typography_section() -> Element(Msg) {
           text("Ink on the page, not paint on the wall"),
         ]),
         html.p([attribute.class("specimen-lead")], [
-          text("Hierarchy comes from scale and weight. Color stays out of the prose: one accent at a time, carried by components."),
+          text(
+            "Hierarchy comes from scale and weight. Color stays out of the prose: one accent at a time, carried by components.",
+          ),
         ]),
         html.p([], [
           text(
@@ -618,40 +737,44 @@ fn buttons_section() -> Element(Msg) {
     id: "buttons",
     title: "Buttons",
     intro: "Four variants × three sizes. The disabled row dims through --gamut-opacity-disabled and leaves the tab order.",
-    content: [
-      size_row(button.Sm, "Small"),
-      size_row(button.Md, "Medium"),
-      size_row(button.Lg, "Large"),
-      demo_block("Disabled", [
-        html.div([attribute.class("demo-row")], [
-          variant_button(
-            button.Md,
-            button.Solid,
-            [attribute.disabled(True)],
-            "Deploy build",
-          ),
-          variant_button(
-            button.Md,
-            button.Outline,
-            [attribute.disabled(True)],
-            "Preview diff",
-          ),
-          variant_button(
-            button.Md,
-            button.Soft,
-            [attribute.disabled(True)],
-            "Request review",
-          ),
-          variant_button(
-            button.Md,
-            button.Ghost,
-            [attribute.disabled(True)],
-            "Not now",
-          ),
-        ]),
-      ]),
-    ],
+    content: buttons_demo(),
   )
+}
+
+fn buttons_demo() -> List(Element(Msg)) {
+  [
+    size_row(button.Sm, "Small"),
+    size_row(button.Md, "Medium"),
+    size_row(button.Lg, "Large"),
+    demo_block("Disabled", [
+      html.div([attribute.class("demo-row")], [
+        variant_button(
+          button.Md,
+          button.Solid,
+          [attribute.disabled(True)],
+          "Deploy build",
+        ),
+        variant_button(
+          button.Md,
+          button.Outline,
+          [attribute.disabled(True)],
+          "Preview diff",
+        ),
+        variant_button(
+          button.Md,
+          button.Soft,
+          [attribute.disabled(True)],
+          "Request review",
+        ),
+        variant_button(
+          button.Md,
+          button.Ghost,
+          [attribute.disabled(True)],
+          "Not now",
+        ),
+      ]),
+    ]),
+  ]
 }
 
 fn size_row(size: button.Size, label: String) -> Element(Msg) {
@@ -688,100 +811,118 @@ fn forms_section(model: Model) -> Element(Msg) {
     content: [
       html.div([attribute.class("demo-grid demo-grid--2")], [
         html.div([attribute.class("demo-grid")], [
-          field.field(
-            props: field.props(),
-            attrs: [],
-            id: "email",
-            label: [text("Email")],
-            help: [text("We only use it to send the receipt.")],
-            error: email_error(model.email),
-            control: fn(attrs) {
-              input.input(
-                props: input.props(),
-                attrs: list.append(attrs, [
-                  attribute.type_("email"),
-                  attribute.placeholder("name@studio.com"),
-                  attribute.property("value", json.string(model.email)),
-                  event.on_input(EmailChanged),
-                ]),
-              )
-            },
-          ),
-          field.field(
-            props: field.props(),
-            attrs: [],
-            id: "notes",
-            label: [text("Delivery notes")],
-            help: [text("Printed on the packing slip.")],
-            error: None,
-            control: fn(attrs) {
-              textarea.textarea(
-                props: textarea.props(),
-                attrs: list.append(attrs, [
-                  attribute.rows(4),
-                  attribute.placeholder("Anything the courier should know"),
-                  event.on_input(NotesChanged),
-                ]),
-                value: model.notes,
-              )
-            },
-          ),
-          html.p([attribute.class("kbd-line")], [
-            text("Press "),
-            kbd.kbd([], [text("⌘")]),
-            text(" "),
-            kbd.kbd([], [text("K")]),
-            text(" to open the palette."),
-          ]),
+          email_field(model),
+          notes_field(model),
+          kbd_line(),
         ]),
         html.div([attribute.class("demo-grid")], [
-          checkbox.labeled(
-            props: checkbox.props(),
-            attrs: [
-              attribute.name("receipt"),
-              event.on_check(ReceiptChanged),
-            ],
-            checked: model.receipt,
-            content: [text("Email me a receipt")],
-          ),
-          radio.group(
-            props: radio.group_props(),
-            attrs: [],
-            legend: [text("Shipping speed")],
-            content: [
-              shipping_radio(model, "standard", "Standard (5–7 days)"),
-              shipping_radio(model, "express", "Express (2 days, $12)"),
-              shipping_radio(
-                model,
-                "overnight",
-                "Overnight (next morning, $24)",
-              ),
-            ],
-          ),
-          switch.labeled(
-            props: switch.props(),
-            attrs: [
-              attribute.name("autoplay"),
-              event.on_check(AutoplayChanged),
-            ],
-            checked: model.autoplay,
-            content: [text("Autoplay video previews")],
-          ),
-          demo_block("Chart options (multi-select)", [
-            toggle_group.toggle_group(
-              props: toggle_group.props(),
-              attrs: [attribute.aria_label("Chart options")],
-              content: [
-                chart_toggle(model, "grid", "Grid lines"),
-                chart_toggle(model, "labels", "Data labels"),
-                chart_toggle(model, "legend", "Legend"),
-              ],
-            ),
-          ]),
+          receipt_checkbox(model),
+          shipping_group(model),
+          autoplay_switch(model),
+          chart_options(model),
         ]),
       ]),
     ],
   )
+}
+
+fn email_field(model: Model) -> Element(Msg) {
+  field.field(
+    props: field.props(),
+    attrs: [],
+    id: "email",
+    label: [text("Email")],
+    help: [text("We only use it to send the receipt.")],
+    error: email_error(model.email),
+    control: fn(attrs) {
+      input.input(
+        props: input.props(),
+        attrs: list.append(attrs, [
+          attribute.type_("email"),
+          attribute.placeholder("name@studio.com"),
+          attribute.property("value", json.string(model.email)),
+          event.on_input(EmailChanged),
+        ]),
+      )
+    },
+  )
+}
+
+fn notes_field(model: Model) -> Element(Msg) {
+  field.field(
+    props: field.props(),
+    attrs: [],
+    id: "notes",
+    label: [text("Delivery notes")],
+    help: [text("Printed on the packing slip.")],
+    error: None,
+    control: fn(attrs) {
+      textarea.textarea(
+        props: textarea.props(),
+        attrs: list.append(attrs, [
+          attribute.rows(4),
+          attribute.placeholder("Anything the courier should know"),
+          event.on_input(NotesChanged),
+        ]),
+        value: model.notes,
+      )
+    },
+  )
+}
+
+fn kbd_line() -> Element(Msg) {
+  html.p([attribute.class("kbd-line")], [
+    text("Press "),
+    kbd.kbd([], [text("⌘")]),
+    text(" "),
+    kbd.kbd([], [text("K")]),
+    text(" to open the palette."),
+  ])
+}
+
+fn receipt_checkbox(model: Model) -> Element(Msg) {
+  checkbox.labeled(
+    props: checkbox.props(),
+    attrs: [attribute.name("receipt"), event.on_check(ReceiptChanged)],
+    checked: model.receipt,
+    content: [text("Email me a receipt")],
+  )
+}
+
+fn shipping_group(model: Model) -> Element(Msg) {
+  radio.group(
+    props: radio.group_props(),
+    attrs: [],
+    legend: [text("Shipping speed")],
+    content: [
+      shipping_radio(model, "standard", "Standard (5–7 days)"),
+      shipping_radio(model, "express", "Express (2 days, $12)"),
+      shipping_radio(model, "overnight", "Overnight (next morning, $24)"),
+    ],
+  )
+}
+
+fn autoplay_switch(model: Model) -> Element(Msg) {
+  switch.labeled(
+    props: switch.props(),
+    attrs: [attribute.name("autoplay"), event.on_check(AutoplayChanged)],
+    checked: model.autoplay,
+    content: [text("Autoplay video previews")],
+  )
+}
+
+fn chart_options(model: Model) -> Element(Msg) {
+  demo_block("Chart options (multi-select)", [
+    toggle_group.toggle_group(
+      props: toggle_group.props(),
+      attrs: [attribute.aria_label("Chart options")],
+      content: [
+        chart_toggle(model, "grid", "Grid lines"),
+        chart_toggle(model, "labels", "Data labels"),
+        chart_toggle(model, "legend", "Legend"),
+      ],
+    ),
+  ])
 }
 
 fn email_error(email: String) -> Option(List(Element(Msg))) {
@@ -851,7 +992,11 @@ fn badge_grid() -> Element(Msg) {
   )
 }
 
-fn badge_chip(t: tone.Tone, label: String, variant: badge.Variant) -> Element(Msg) {
+fn badge_chip(
+  t: tone.Tone,
+  label: String,
+  variant: badge.Variant,
+) -> Element(Msg) {
   badge.badge(
     props: badge.Props(variant: variant, tone: t, size: badge.Md),
     attrs: [],
@@ -891,7 +1036,7 @@ fn avatar_row() -> Element(Msg) {
       avatar.avatar(
         props: avatar.Props(size: avatar.Lg),
         attrs: [],
-        src: "/avatar.svg",
+        src: "avatar.svg",
         alt: "Corbin Johnson",
         name: "Corbin Johnson",
       ),
@@ -927,7 +1072,9 @@ fn separators_demo() -> Element(Msg) {
     ]),
     separator.separator(props: separator.props(), attrs: []),
     html.p([], [
-      text("The vertical rule is a div with an explicit role; it stretches to the row's cross axis."),
+      text(
+        "The vertical rule is a div with an explicit role; it stretches to the row's cross axis.",
+      ),
     ]),
     html.div([attribute.class("separator-row")], [
       html.span([attribute.class("chip")], [text("Draft")]),
@@ -960,7 +1107,10 @@ fn skeleton_demo() -> Element(Msg) {
       html.div([attribute.class("skeleton-lines")], [
         skeleton.skeleton(props: skeleton.props(), attrs: []),
         skeleton.skeleton(props: skeleton.props(), attrs: []),
-        skeleton.skeleton(props: skeleton.Props(shape: skeleton.Rect), attrs: []),
+        skeleton.skeleton(
+          props: skeleton.Props(shape: skeleton.Rect),
+          attrs: [],
+        ),
       ]),
     ]),
   ])
@@ -1030,24 +1180,23 @@ fn feedback_section(model: Model) -> Element(Msg) {
   )
 }
 
-fn alert_demo(t: tone.Tone, icon: Element(Msg), message: String) -> Element(Msg) {
-  alert.alert(
-    props: alert.Props(tone: t),
-    attrs: [],
-    content: [icon, text(message)],
-  )
+fn alert_demo(
+  t: tone.Tone,
+  icon: Element(Msg),
+  message: String,
+) -> Element(Msg) {
+  alert.alert(props: alert.Props(tone: t), attrs: [], content: [
+    icon,
+    text(message),
+  ])
 }
 
 fn breadcrumb_demo() -> Element(Msg) {
-  breadcrumb.breadcrumb(
-    props: breadcrumb.props(),
-    attrs: [],
-    items: [
-      breadcrumb.CrumbLink([text("Home")], "/"),
-      breadcrumb.CrumbLink([text("Design systems")], "/design-systems"),
-      breadcrumb.CrumbCurrent([text("Showcase")]),
-    ],
-  )
+  breadcrumb.breadcrumb(props: breadcrumb.props(), attrs: [], items: [
+    breadcrumb.CrumbLink([text("Home")], "#tokens"),
+    breadcrumb.CrumbLink([text("Design systems")], "#/components"),
+    breadcrumb.CrumbCurrent([text("Showcase")]),
+  ])
 }
 
 fn progress_demo(model: Model) -> Element(Msg) {
@@ -1136,7 +1285,10 @@ fn tabs_demo(model: Model) -> Element(Msg) {
       attrs: [event.on_keydown(TabKeyed)],
       content: strip,
     ),
-    panel(0, "Deploy #128 went out in 42 seconds. Three instances, all healthy."),
+    panel(
+      0,
+      "Deploy #128 went out in 42 seconds. Three instances, all healthy.",
+    ),
     panel(
       1,
       "No warnings. One notice: the font preload now ships with the CSS, not the HTML.",
@@ -1159,30 +1311,26 @@ fn accordion_demo(model: Model) -> Element(Msg) {
       content: [html.p([], [text(body)])],
     )
   }
-  accordion.accordion(
-    props: accordion.props(),
-    attrs: [],
-    content: [
-      item(
-        0,
-        "faq-semantic",
-        "What does a semantic token buy me?",
-        "A name for the role, not the color. Buttons read --gamut-primary; you retheme by setting the value, never by editing a component.",
-      ),
-      item(
-        1,
-        "faq-brand",
-        "Can I ship my own brand?",
-        "Yes. Link a preset after gamut.css and set data-brand on any scope — the accent family remaps and the semantics follow.",
-      ),
-      item(
-        2,
-        "faq-breaking",
-        "What breaks in a major version?",
-        "Renaming or removing a token. Values are yours; names are semver'd API. The empty gamut.overrides layer always wins, so every tier keeps an escape hatch.",
-      ),
-    ],
-  )
+  accordion.accordion(props: accordion.props(), attrs: [], content: [
+    item(
+      0,
+      "faq-semantic",
+      "What does a semantic token buy me?",
+      "A name for the role, not the color. Buttons read --gamut-primary; you retheme by setting the value, never by editing a component.",
+    ),
+    item(
+      1,
+      "faq-brand",
+      "Can I ship my own brand?",
+      "Yes. Link a preset after gamut.css and set data-brand on any scope — the accent family remaps and the semantics follow.",
+    ),
+    item(
+      2,
+      "faq-breaking",
+      "What breaks in a major version?",
+      "Renaming or removing a token. Values are yours; names are semver'd API. The empty gamut.overrides layer always wins, so every tier keeps an escape hatch.",
+    ),
+  ])
 }
 
 fn collapsibles_demo(model: Model) -> Element(Msg) {
@@ -1258,24 +1406,22 @@ fn dialogs_section() -> Element(Msg) {
     intro: "All three presets of the dialog family, wired with the module recipe: focus lands inside on open, Tab cycles within the panel, Escape closes, and focus returns to the invoker.",
     content: [
       html.div([attribute.class("demo-row")], [
-        button.button(
-          props: button.props(),
-          attrs: [event.on_click(DialogOpened)],
-          content: [text("Open dialog")],
-        ),
-        button.button(
-          props: button.props(),
-          attrs: [event.on_click(AlertDialogOpened)],
-          content: [text("Open alert dialog")],
-        ),
-        button.button(
-          props: button.props(),
-          attrs: [event.on_click(SheetOpened)],
-          content: [text("Open sheet")],
-        ),
+        open_button(DialogOpened, "Open dialog"),
+        open_button(AlertDialogOpened, "Open alert dialog"),
+        open_button(SheetOpened, "Open sheet"),
       ]),
     ],
   )
+}
+
+fn demo_row(content: List(Element(Msg))) -> Element(Msg) {
+  html.div([attribute.class("demo-row")], content)
+}
+
+fn open_button(msg: Msg, label: String) -> Element(Msg) {
+  button.button(props: button.props(), attrs: [event.on_click(msg)], content: [
+    text(label),
+  ])
 }
 
 // Escape closes; any other key fails the decoder and is silently ignored.
@@ -1291,13 +1437,19 @@ fn on_escape(close: Msg) -> Attribute(Msg) {
 
 fn dialog_view(model: Model) -> Element(Msg) {
   dialog.dialog(
-    props: dialog.Props(..dialog.props(), id: "draft", on_close: Some(DialogClosed)),
+    props: dialog.Props(
+      ..dialog.props(),
+      id: "draft",
+      on_close: Some(DialogClosed),
+    ),
     attrs: [on_escape(DialogClosed)],
     open: model.dialog_open,
     title: [text("Discard draft?")],
     content: [
       html.p([], [
-        text("The last edit was three minutes ago. Discarding cannot be undone."),
+        text(
+          "The last edit was three minutes ago. Discarding cannot be undone.",
+        ),
       ]),
       html.div([attribute.class("dialog-actions")], [
         button.button(
@@ -1391,4 +1543,194 @@ fn icons_section() -> Element(Msg) {
       ),
     ],
   )
+}
+
+// ——— component pages ——————————————————————————————————————————————————
+
+fn page_heading(title: String) -> Element(Msg) {
+  // tabindex -1: the route effect moves focus here, so a screen reader
+  // announces the new page. It is not in the Tab order.
+  html.h1(
+    [
+      attribute.class("page-title"),
+      attribute.attribute("data-page-heading", ""),
+      attribute.tabindex(-1),
+    ],
+    [text(title)],
+  )
+}
+
+fn component_index() -> Element(Msg) {
+  html.main([attribute.class("showcase-main")], [
+    html.section([attribute.class("showcase-section")], [
+      page_heading("Component pages"),
+      html.p([attribute.class("showcase-section-intro")], [
+        text(
+          "One page per module: the live demo, the code that renders it, the accessibility pattern it follows, and the tokens it reads.",
+        ),
+      ]),
+      html.ul(
+        [attribute.class("component-index")],
+        list.map(reference.all(), fn(entry) {
+          html.li([], [
+            html.a([attribute.href("#/components/" <> entry.slug)], [
+              html.code([], [text(entry.slug)]),
+            ]),
+            html.span([], [text(entry.summary)]),
+          ])
+        }),
+      ),
+    ]),
+  ])
+}
+
+fn component_page(model: Model, slug: String) -> Element(Msg) {
+  let body = case reference.find(slug) {
+    Ok(entry) -> component_page_body(model, entry)
+    Error(Nil) -> [
+      page_heading("No such component"),
+      html.p([], [
+        text("There is no gamut/ui/" <> slug <> " module. "),
+        html.a([attribute.href("#/components")], [text("See every component.")]),
+      ]),
+    ]
+  }
+  html.main([attribute.class("showcase-main")], [
+    html.article([attribute.class("showcase-section component-page")], body),
+  ])
+}
+
+fn component_page_body(model: Model, entry: Entry) -> List(Element(Msg)) {
+  [
+    html.a([attribute.class("back-link"), attribute.href("#/components")], [
+      text("← All component pages"),
+    ]),
+    page_heading(entry.slug),
+    html.p([attribute.class("showcase-section-intro")], [text(entry.summary)]),
+    html.dl([attribute.class("component-meta")], [
+      html.dt([], [text("Module")]),
+      html.dd([], [html.code([], [text("gamut/ui/" <> entry.slug)])]),
+      html.dt([], [text("Pattern")]),
+      html.dd([], [pattern_view(entry.pattern)]),
+      html.dt([], [text("Stylesheet")]),
+      html.dd([], [html.code([], [text("components/" <> entry.css <> ".css")])]),
+    ]),
+    html.section([attribute.class("page-part")], [
+      html.h2([], [text("Demo")]),
+      html.div(
+        [attribute.class("page-demo")],
+        component_demo(model, entry.slug),
+      ),
+    ]),
+    html.section([attribute.class("page-part")], [
+      html.h2([], [text("Code")]),
+      html.pre([attribute.class("code-block")], [
+        html.code([], [text(entry.code)]),
+      ]),
+    ]),
+    html.section([attribute.class("page-part")], [
+      html.h2([], [text("Tokens")]),
+      tokens_view(model.page_tokens),
+    ]),
+  ]
+}
+
+fn pattern_view(pattern: reference.Pattern) -> Element(Msg) {
+  case pattern {
+    reference.Apg(name, url) ->
+      html.a([attribute.href(url)], [text("WAI-ARIA APG: " <> name)])
+    reference.Native(element) ->
+      html.span([], [
+        text("Native "),
+        html.code([], [text(element)]),
+        text(" element"),
+      ])
+    reference.NoPattern(note) -> text("No APG pattern. " <> note)
+  }
+}
+
+fn tokens_view(tokens: PageTokens) -> Element(Msg) {
+  case tokens {
+    TokensLoading ->
+      html.p([attribute.role("status")], [text("Reading the stylesheet…")])
+    TokensLoaded(defined, read) ->
+      html.div([attribute.class("demo-grid demo-grid--2")], [
+        token_list(
+          "Override points",
+          "Set these to restyle only this component.",
+          defined,
+        ),
+        token_list(
+          "Reads",
+          "Semantic tokens that the component consumes.",
+          read,
+        ),
+      ])
+  }
+}
+
+fn token_list(
+  title: String,
+  note: String,
+  tokens: List(String),
+) -> Element(Msg) {
+  html.div([], [
+    html.h3([], [text(title)]),
+    html.p([attribute.class("card-meta")], [text(note)]),
+    case tokens {
+      [] -> html.p([], [text("None.")])
+      _ ->
+        html.ul(
+          [attribute.class("token-list")],
+          list.map(tokens, fn(token) {
+            html.li([], [html.code([], [text(token)])])
+          }),
+        )
+    },
+  ])
+}
+
+/// The live demo for one component page, reusing the overview demos.
+fn component_demo(model: Model, slug: String) -> List(Element(Msg)) {
+  case slug {
+    "button" -> buttons_demo()
+    "field" -> [email_field(model)]
+    "input" -> [email_field(model)]
+    "textarea" -> [notes_field(model)]
+    "kbd" -> [kbd_line()]
+    "checkbox" -> [receipt_checkbox(model)]
+    "radio" -> [shipping_group(model)]
+    "switch" -> [autoplay_switch(model)]
+    "toggle_group" -> [chart_options(model)]
+    "badge" -> [badge_grid()]
+    "card" -> [demo_card()]
+    "avatar" -> [avatar_row()]
+    "separator" -> [separators_demo()]
+    "skeleton" -> [skeleton_demo()]
+    "spinner" -> [spinner_row()]
+    "alert" -> [
+      alert_demo(
+        tone.Danger,
+        status.x_circle([]),
+        "The deploy failed: three tokens resolved to empty strings.",
+      ),
+      alert_demo(
+        tone.Success,
+        status.check_circle([]),
+        "Saved. A receipt is on its way.",
+      ),
+    ]
+    "breadcrumb" -> [breadcrumb_demo()]
+    "progress" -> [progress_demo(model)]
+    "tabs" -> [tabs_demo(model)]
+    "accordion" -> [accordion_demo(model)]
+    "collapsible" -> [collapsibles_demo(model)]
+    "tooltip" -> [tooltip_demo(model)]
+    "dialog" -> [demo_row([open_button(DialogOpened, "Open dialog")])]
+    "alert_dialog" -> [
+      demo_row([open_button(AlertDialogOpened, "Open alert dialog")]),
+    ]
+    "sheet" -> [demo_row([open_button(SheetOpened, "Open sheet")])]
+    _ -> [text("No demo yet.")]
+  }
 }

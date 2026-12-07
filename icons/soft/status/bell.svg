@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-keyline="square" data-motion="swing">
+  <!-- desc: Bell on a rim with a clapper — notifications. -->
+  <path data-role="primary" data-part="move" data-pivot="12 4" d="M4 17h16M6 17v-7a6 6 0 0 1 12 0v7"/>
+  <path data-role="detail" data-part="move" data-pivot="12 4" data-tone="light" d="M10 17v1a2 2 0 0 0 4 0v-1"/>
+</svg>

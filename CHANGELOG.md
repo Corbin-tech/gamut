@@ -22,6 +22,11 @@
 - Icon aliases: `settings` (`cog`), `delete` (`trash`), `email` (`mail`), `spinner` (`loader`), `more` (`more-horizontal`).
 - Icon gates in `tools/gen-icons.mjs`: an optical-size check (longest side of the drawn box 16–18px on the stroke centerline, 12px for a short list of compact marks; box centered within 1.5px) and a grid check (straight horizontal and vertical strokes on the 0.5px grid). Malformed path data now fails. `--stats` prints each icon's drawn box.
 - `--gamut-icon-stroke` sets the icon stroke weight (default `2`).
+- Soft icon style (pilot): 24 icons redrawn with 4px corners, whole-pixel strokes and one keyline each, in `gamut/ui/icons/soft/<category>` with the same function names as the stroke set, plus `gamut/ui/icons/soft/catalog`. Masters are in `icons/soft/`; the generator gates keyline, grid, corner radius, part roles and spacing.
+- Two-tone icons: paths marked `data-tone="light"` are painted with `--gamut-icon-tone` (`color-mix(in oklch, currentColor 42%, var(--gamut-bg-app))`).
+- Opt-in icon motion: `icon.animated()` plays an icon's motion once on hover or keyboard focus of the nearest button, link or menu item, or while `data-play` is set. Seven CSS-only presets (`lift`, `swing`, `rotate`, `draw`, `bounce`, `nudge`, `pulse`) in `components/icon-motion.css`, 350ms at most, never looping, off under reduced motion. 24 icons in each style declare a motion; the generator fails a motion that leaves the canvas.
+- `--gamut-motion-easing-overshoot`, for icon motion only.
+- Showcase: a Stroke/Soft switch, an Animate toggle and a 16/20/24 px preview-size switch in the icon section.
 - DESIGN.md: icon keylines (circle 20, square 18–19, portrait 16×20, landscape 20×16, stroke included) and a dot rule.
 
 ### Changed

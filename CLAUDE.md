@@ -11,11 +11,10 @@ CONTRIBUTING.md for the component rules. ROADMAP.md is the plan.
   - `priv/static/gamut-scales.css` and `src/gamut/internal/scales.gleam` ←
     `tools/gen-scales.mjs` (curves in `tools/scale-core.mjs`)
   - `src/gamut/ui/icons/*.gleam` ← `tools/gen-icons.mjs`
-    (masters in `icons/src/`)
+    (masters in `icons/src/`, soft style in `icons/soft/`)
   - `examples/showcase/src/showcase/icon_index.gleam` ←
     `tools/gen-icon-index.mjs` (reads the icon catalog; run it after
-    `gen-icons.mjs`)
-  - the constants block of `src/gamut/tokens.gleam` ← `tools/gen-tokens.mjs`
+    `gen-icons.mjs`)  - the constants block of `src/gamut/tokens.gleam` ← `tools/gen-tokens.mjs`
     (reads the stylesheets; run it after you add or rename a token)
   - `priv/static/gamut.min.css` ← `tools/gen-bundle.mjs` (run it after any
     change under `priv/static`; do not read it)

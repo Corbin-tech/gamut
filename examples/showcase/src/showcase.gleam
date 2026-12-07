@@ -40,7 +40,9 @@ import gamut/ui/floating
 import gamut/ui/hover_card
 import gamut/ui/icons/actions
 import gamut/ui/icons/catalog
+import gamut/ui/icons/icon
 import gamut/ui/icons/navigation
+import gamut/ui/icons/soft/catalog as soft_catalog
 import gamut/ui/icons/status
 import gamut/ui/input
 import gamut/ui/kbd
@@ -189,7 +191,17 @@ pub type Model {
     file_last: String,
     split: Int,
     sidebar_open: Bool,
+    // icons
+    icon_style: IconStyle,
+    icons_animated: Bool,
+    icon_size: Int,
   )
+}
+
+/// Which icon set the catalogue shows.
+pub type IconStyle {
+  Stroke
+  Soft
 }
 
 pub type Msg {
@@ -258,6 +270,9 @@ pub type Msg {
   FileMenuChose(String)
   SplitAction(resizable.Action)
   SidebarToggled
+  IconStyleSet(IconStyle)
+  IconsAnimatedToggled
+  IconSizeSet(Int)
 }
 
 // ——— app ——————————————————————————————————————————————————————————————————
@@ -347,6 +362,9 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       file_last: "",
       split: 35,
       sidebar_open: True,
+      icon_style: Stroke,
+      icons_animated: False,
+      icon_size: 24,
     ),
     effect.batch([
       mode_effect(mode),
@@ -791,6 +809,12 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       effect.none(),
     )
     BoldToggled -> #(Model(..model, bold: !model.bold), effect.none())
+    IconStyleSet(style) -> #(Model(..model, icon_style: style), effect.none())
+    IconsAnimatedToggled -> #(
+      Model(..model, icons_animated: !model.icons_animated),
+      effect.none(),
+    )
+    IconSizeSet(size) -> #(Model(..model, icon_size: size), effect.none())
     ItalicToggled -> #(Model(..model, italic: !model.italic), effect.none())
 
     // The combobox recipe: you own the query and the filtering.
@@ -3485,24 +3509,49 @@ fn layout_section(model: Model) -> Element(Msg) {
 // ——— icons ————————————————————————————————————————————————————————————
 
 /// The catalogue: one button per icon, grouped by category module. A
-/// press copies the call, `category.name([])`.
+/// press copies the call, `category.name([])`. Stroke is the full set;
+/// Soft is the piloted companion style. Animate is opt-in because motion
+/// is a prop, not a default.
 fn icons_section(model: Model) -> Element(Msg) {
   let query = string.lowercase(string.trim(model.icon_query))
-  let icons = list.zip(icon_index.all(), catalog.all())
+  let stroke_entries =
+    list.map(list.zip(icon_index.all(), catalog.all()), fn(pair) {
+      let #(#(category, name, function), icon) = pair
+      #(category, name, function, icon.render)
+    })
+  let soft_entries =
+    list.map(list.zip(icon_index.soft_all(), soft_catalog.all()), fn(pair) {
+      let #(#(category, name, function), icon) = pair
+      #(category, name, function, icon.render)
+    })
+  let entries = case model.icon_style {
+    Stroke -> stroke_entries
+    Soft -> soft_entries
+  }
   let matches =
-    list.filter(icons, fn(pair) {
-      let #(#(category, name, _), _) = pair
+    list.filter(entries, fn(entry) {
+      let #(category, name, _, _) = entry
       query == ""
       || string.contains(name, query)
       || string.contains(category, query)
     })
   let groups =
-    list.chunk(matches, fn(pair) {
-      let #(#(category, _, _), _) = pair
+    list.chunk(matches, fn(entry) {
+      let #(category, _, _, _) = entry
       category
     })
-  let cell = fn(pair: #(#(String, String, String), catalog.Icon(Msg))) {
-    let #(#(category, name, function), icon) = pair
+  let motion_attrs = case model.icons_animated {
+    True -> [icon.animated()]
+    False -> []
+  }
+  let icon_attrs = [
+    attribute.style("font-size", int.to_string(model.icon_size) <> "px"),
+    ..motion_attrs
+  ]
+  let cell = fn(
+    entry: #(String, String, String, fn(List(Attribute(Msg))) -> Element(Msg)),
+  ) {
+    let #(category, name, function, render) = entry
     html.li([], [
       html.button(
         [
@@ -3512,18 +3561,25 @@ fn icons_section(model: Model) -> Element(Msg) {
           event.on_click(CodeCopied(category <> "." <> function <> "([])")),
         ],
         [
-          icon.render([]),
+          render(icon_attrs),
           html.span([attribute.class("icon-name")], [text(name)]),
         ],
       ),
     ])
   }
   let count = list.length(matches)
+  let total = list.length(entries)
+  let style_name = case model.icon_style {
+    Stroke -> "stroke"
+    Soft -> "soft pilot"
+  }
   section(
     id: "icons",
     title: "Icons",
-    intro: int.to_string(list.length(icons))
-      <> " icons in 13 category modules, drawn on one 24 px grid with a 2 px stroke. An icon is a 1em square in the text color. Press one to copy its call; import its module from gamut/ui/icons/.",
+    intro: int.to_string(total)
+      <> " "
+      <> style_name
+      <> " icons, drawn on one 24 px grid. An icon is a 1em square in the text color. Press one to copy its call; import its module from gamut/ui/icons/. Soft is a piloted second tone style; Animate opts in to the icons that carry a motion. Preview them at 16, 20 or 24 px.",
     content: [
       html.div([attribute.class("filter-row")], [
         label.label(
@@ -3549,9 +3605,34 @@ fn icons_section(model: Model) -> Element(Msg) {
           }),
         ]),
       ]),
+      html.div([attribute.class("icon-controls")], [
+        toggle_group.toggle_group(
+          props: toggle_group.props(),
+          attrs: [attribute.aria_label("Icon style")],
+          content: [
+            icon_style_toggle(model, Stroke, "Stroke"),
+            icon_style_toggle(model, Soft, "Soft pilot"),
+          ],
+        ),
+        toggle_group.toggle_group(
+          props: toggle_group.props(),
+          attrs: [attribute.aria_label("Icon preview size")],
+          content: [
+            icon_size_toggle(model, 16),
+            icon_size_toggle(model, 20),
+            icon_size_toggle(model, 24),
+          ],
+        ),
+        toggle.toggle(
+          props: toggle.props(),
+          attrs: [event.on_click(IconsAnimatedToggled)],
+          pressed: model.icons_animated,
+          content: [text("Animate")],
+        ),
+      ]),
       ..list.map(groups, fn(group) {
         let category = case group {
-          [#(#(category, _, _), _), ..] -> category
+          [#(category, _, _, _), ..] -> category
           [] -> ""
         }
         html.div([attribute.class("icon-group")], [
@@ -3563,6 +3644,28 @@ fn icons_section(model: Model) -> Element(Msg) {
         ])
       })
     ],
+  )
+}
+
+fn icon_size_toggle(model: Model, size: Int) -> Element(Msg) {
+  toggle_group.toggle(
+    props: toggle_group.ToggleProps(size: toggle_group.Sm),
+    attrs: [event.on_click(IconSizeSet(size))],
+    pressed: model.icon_size == size,
+    content: [text(int.to_string(size) <> " px")],
+  )
+}
+
+fn icon_style_toggle(
+  model: Model,
+  style: IconStyle,
+  label: String,
+) -> Element(Msg) {
+  toggle_group.toggle(
+    props: toggle_group.ToggleProps(size: toggle_group.Sm),
+    attrs: [event.on_click(IconStyleSet(style))],
+    pressed: model.icon_style == style,
+    content: [text(label)],
   )
 }
 

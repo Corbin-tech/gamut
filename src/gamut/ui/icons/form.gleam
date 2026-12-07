@@ -74,12 +74,14 @@ pub fn eye_off(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `eye` — Almond eye with a pupil — show.
+///
+/// Motion: `pulse`. Opt in with `icon.animated()`.
 pub fn eye(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
+  icon.motion("pulse", "", attrs, [
     icon.glyph(
       "M3 12c1.7-3.9 5-6.5 9-6.5s7.3 2.6 9 6.5c-1.7 3.9-5 6.5-9 6.5s-7.3-2.6-9-6.5z",
     ),
-    icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
+    icon.part("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0", [icon.moving()]),
   ])
 }
 

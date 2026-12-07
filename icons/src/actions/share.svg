@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-motion="draw">
   <!-- desc: One node branching to two — share. -->
   <path d="M15 5.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/>
   <path d="M4 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/>
   <path d="M15 18.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/>
-  <path d="M8.65 13.27l6.7 3.96"/>
-  <path d="M15.35 6.77l-6.7 3.96"/>
+  <path data-part="move" d="M8.65 13.27l6.7 3.96"/>
+  <path data-part="move" d="M15.35 6.77l-6.7 3.96"/>
 </svg>

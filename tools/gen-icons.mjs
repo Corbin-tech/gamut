@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // gamut icon codegen: icons/src/<category>/<name>.svg → src/gamut/ui/icons/<category>.gleam
 //
+// Two styles share this generator: the stroke set in icons/src and the soft
+// set in icons/soft → src/gamut/ui/icons/soft/<category>.gleam.
+//
 // Validates every source against the gamut icon grammar (DESIGN.md):
 //   - root: viewBox="0 0 24 24", fill="none", stroke="currentColor",
 //     stroke-width="2", round caps + joins
@@ -12,6 +15,10 @@
 //   - optical size: the longest side of the drawn box is 16–18px (12px for
 //     the compact marks) and the box is centered within 1.5px
 //   - kebab-case file names
+//   - motion: a root data-motion, moving paths marked data-part="move";
+//     every frame of the motion stays inside the 24px canvas
+//   - soft style: a keyline per icon, whole-pixel straight strokes, 4px
+//     corners, a role per path, parts that touch or keep 1.5px
 //
 // Emits one typed Gleam function per icon. Unused icons are tree-shaken at
 // the function level by any ES-module bundler.
@@ -20,7 +27,7 @@
 // --stats prints each icon's drawn box, --verbose lists safe-zone warnings)
 
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -113,7 +120,7 @@ function parseNumbers(text, isArc) {
   return nums;
 }
 
-const onHalfGrid = (n) => Math.abs(n * 2 - Math.round(n * 2)) < 1e-6;
+const onGrid = (n, step) => Math.abs(n / step - Math.round(n / step)) < 1e-6;
 
 // Walks path data, tracking the cursor so relative commands validate as
 // absolute points. Checks three things:
@@ -122,13 +129,15 @@ const onHalfGrid = (n) => Math.abs(n * 2 - Math.round(n * 2)) < 1e-6;
 //     the 0.5px grid, so its edges land on whole or half pixels at 24px;
 //   - the drawn curve (flattened, control points excluded) is added to
 //     `box`, the icon's stroke-centerline bounding box.
-function checkPath(name, d, box) {
+function checkPath(name, d, box, shape = { lines: [], arcs: [] }, step = 0.5) {
   let cx = 0, cy = 0, sx = 0, sy = 0;
   let px = 0, py = 0; // last control point, for S and T
   let family = ""; // "c" or "q" when the previous segment was that curve
   const grow = (x, y) => {
     box.minX = Math.min(box.minX, x); box.maxX = Math.max(box.maxX, x);
     box.minY = Math.min(box.minY, y); box.maxY = Math.max(box.maxY, y);
+    if (shape.lines.length === 0) shape.lines.push([]);
+    shape.lines[shape.lines.length - 1].push([x, y]);
   };
   const visit = (x, y) => {
     if (x < 0 || x > 24 || y < 0 || y > 24) {
@@ -140,11 +149,11 @@ function checkPath(name, d, box) {
   };
   const line = (x, y) => {
     const r = (n) => Math.round(n * 1000) / 1000;
-    if (Math.abs(x - cx) < 1e-6 && Math.abs(y - cy) > 0.05 && !onHalfGrid(x)) {
-      errors.push(`${name}: vertical segment at x=${r(x)} is off the 0.5px grid`);
+    if (Math.abs(x - cx) < 1e-6 && Math.abs(y - cy) > 0.05 && !onGrid(x, step)) {
+      errors.push(`${name}: vertical segment at x=${r(x)} is off the ${step}px grid`);
     }
-    if (Math.abs(y - cy) < 1e-6 && Math.abs(x - cx) > 0.05 && !onHalfGrid(y)) {
-      errors.push(`${name}: horizontal segment at y=${r(y)} is off the 0.5px grid`);
+    if (Math.abs(y - cy) < 1e-6 && Math.abs(x - cx) > 0.05 && !onGrid(y, step)) {
+      errors.push(`${name}: horizontal segment at y=${r(y)} is off the ${step}px grid`);
     }
     cx = x; cy = y; px = x; py = y; family = ""; visit(x, y); grow(x, y);
   };
@@ -190,7 +199,7 @@ function checkPath(name, d, box) {
     if (c === "m") {
       for (let j = 0; j + 1 < nums.length; j += 2) {
         const x = X(nums[j]), y = Y(nums[j + 1]);
-        if (j === 0) { cx = x; cy = y; sx = x; sy = y; px = x; py = y; family = ""; visit(x, y); grow(x, y); }
+        if (j === 0) { cx = x; cy = y; sx = x; sy = y; px = x; py = y; family = ""; shape.lines.push([]); visit(x, y); grow(x, y); }
         else line(x, y);
       }
     } else if (c === "l") {
@@ -204,6 +213,7 @@ function checkPath(name, d, box) {
         const x = X(nums[j + 5]), y = Y(nums[j + 6]);
         // A zero radius draws a straight line (SVG 1.1 F.6.2).
         if (nums[j] === 0 || nums[j + 1] === 0) { line(x, y); continue; }
+        shape.arcs.push({ rx: Math.abs(nums[j]), ry: Math.abs(nums[j + 1]), dx: Math.abs(x - cx), dy: Math.abs(y - cy) });
         for (const [ax, ay] of arcPoints(cx, cy, nums[j], nums[j + 1], nums[j + 2], nums[j + 3], nums[j + 4], x, y)) grow(ax, ay);
         cx = x; cy = y; px = x; py = y; family = ""; visit(x, y); grow(x, y);
       }
@@ -257,76 +267,311 @@ function checkOpticalSize(label, name, box) {
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const fnName = (kebab) => kebab.replace(/-/g, "_");
 
-const categories = readdirSync(SRC, { withFileTypes: true })
-  .filter((d) => d.isDirectory())
-  .map((d) => d.name)
-  .sort();
+// ——— motion ————————————————————————————————————————————————————————————
+// One motion per icon, declared on the root as data-motion. The moving
+// paths carry data-part="move", with an optional data-pivot="x y" (the
+// point they turn or scale around, default 12 12) and, for nudge, a
+// data-vector="dx dy". Amplitudes come from icon-motion.css so the CSS
+// and this check cannot drift.
+const MOTIONS = ["lift", "swing", "rotate", "draw", "bounce", "nudge", "pulse"];
+const MOTION_CSS = readFileSync(
+  fileURLToPath(new URL("../priv/static/components/icon-motion.css", import.meta.url)),
+  "utf8",
+);
+const amplitude = (name) => {
+  const m = MOTION_CSS.match(new RegExp(`--gamut-icon-${name}:\\s*(-?[\\d.]+)`));
+  if (!m) { errors.push(`icon-motion.css: --gamut-icon-${name} is missing`); return 0; }
+  return parseFloat(m[1]);
+};
+const AMPLITUDE = { lift: amplitude("lift"), bounce: amplitude("bounce"), swing: amplitude("swing"), pulse: amplitude("pulse") };
+// The rotate motion eases with an overshoot; check a little past the turn.
+const ROTATE_OVERSHOOT = 1.15;
 
-let iconCount = 0;
-const catalog = [];
-for (const category of categories) {
-  const fns = [];
-  const files = readdirSync(join(SRC, category)).filter((f) => f.endsWith(".svg")).sort();
+const pair = (text) => {
+  const n = (text ?? "").trim().split(/[\s,]+/).map(Number);
+  return n.length === 2 && n.every(Number.isFinite) ? n : null;
+};
 
-  for (const file of files) {
-    const name = file.replace(/\.svg$/, "");
-    if (!KEBAB.test(name)) errors.push(`${category}/${name}: name is not kebab-case`);
-    const source = readFileSync(join(SRC, category, file), "utf8");
-
-    const root = source.match(/<svg([^>]*)>/);
-    if (!root) { errors.push(`${category}/${name}: no <svg> root`); continue; }
-    const rootAttrs = parseAttrs(root[1]);
-    for (const [k, v] of Object.entries(ROOT_ATTRS)) {
-      if (rootAttrs[k] !== v) errors.push(`${category}/${name}: root ${k} must be "${v}"`);
+// Every transform a motion reaches, as functions of a point.
+function motionFrames(motion, pivot, vector, turn) {
+  const [px, py] = pivot;
+  const rot = (deg) => ([x, y]) => {
+    const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+    return [px + (x - px) * c - (y - py) * s, py + (x - px) * s + (y - py) * c];
+  };
+  const shift = (dx, dy) => ([x, y]) => [x + dx, y + dy];
+  switch (motion) {
+    case "lift": return [shift(0, -AMPLITUDE.lift)];
+    case "bounce": return [shift(0, -AMPLITUDE.bounce)];
+    case "nudge": return [shift(vector[0], vector[1])];
+    case "swing": return [rot(AMPLITUDE.swing), rot(-AMPLITUDE.swing)];
+    case "pulse": return [([x, y]) => [px + (x - px) * AMPLITUDE.pulse, py + (y - py) * AMPLITUDE.pulse]];
+    case "rotate": {
+      const frames = [];
+      for (let n = 1; n <= 24; n++) frames.push(rot((turn * ROTATE_OVERSHOOT * n) / 24));
+      return frames;
     }
+    default: return [];
+  }
+}
 
-    const descMatch = source.match(/<!--\s*desc:\s*(.+?)\s*-->/);
-    const desc = descMatch ? descMatch[1] : name;
-
-    const paths = [];
-    const box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
-    for (const m of source.matchAll(/<path([^>]*?)\/?>/g)) {
-      const attrs = parseAttrs(m[1]);
-      const keys = Object.keys(attrs);
-      if (keys.length !== 1 || keys[0] !== "d") {
-        errors.push(`${category}/${name}: <path> must carry only a d attribute`);
-        continue;
+function checkMotionCanvas(label, motion, parts, turn) {
+  for (const part of parts.filter((p) => p.move)) {
+    for (const frame of motionFrames(motion, part.pivot, part.vector, turn)) {
+      for (const point of part.shape.lines.flat()) {
+        const [x, y] = frame(point);
+        // The stroke adds 1px around the centerline.
+        if (x < 1 - 1e-6 || x > 23 + 1e-6 || y < 1 - 1e-6 || y > 23 + 1e-6) {
+          errors.push(`${label}: the ${motion} motion leaves the canvas at (${x.toFixed(1)}, ${y.toFixed(1)})`);
+          return;
+        }
       }
-      checkPath(`${category}/${name}`, attrs.d, box);
-      paths.push(attrs.d);
-    }
-    if (paths.length === 0) errors.push(`${category}/${name}: no path data`);
-    else checkOpticalSize(`${category}/${name}`, name, box);
-
-    iconCount++;
-    catalog.push([category, name, fnName(name)]);
-    const call = paths.length === 1
-      ? `  icon.icon(attrs, [icon.glyph("${paths[0]}")])`
-      : `  icon.icon(\n    attrs,\n    [\n${paths.map((p) => `      icon.glyph("${p}"),`).join("\n")}\n    ],\n  )`;
-    fns.push(
-      `/// \`${name}\` — ${desc}\npub fn ${fnName(name)}(attrs: List(Attribute(msg))) -> Element(msg) {\n${call}\n}\n`,
-    );
-    for (const alias of ALIASES[name] ?? []) {
-      if (!KEBAB.test(alias)) errors.push(`${category}/${name}: alias '${alias}' is not kebab-case`);
-      iconCount++;
-      fns.push(
-        `/// Alias of \`${name}\`.\npub fn ${fnName(alias)}(attrs: List(Attribute(msg))) -> Element(msg) {\n  ${fnName(name)}(attrs)\n}\n`,
-      );
     }
   }
+}
 
-  const module = `//// Generated by tools/gen-icons.mjs from icons/src/${category} — do not edit by hand.
-//// gamut icon grammar: 24px grid, 2px round stroke, currentColor (see DESIGN.md).
+// ——— the soft style ——————————————————————————————————————————————————————
+// Keylines on the stroke centerline (the ink is 2px larger): [width, height].
+const KEYLINES = { circle: [18, 18], square: [16, 16], landscape: [18, 14], portrait: [14, 18] };
+const KEYLINE_TOLERANCE = 0.5, SPACING = 3.5, TOUCH = 0.1;
+
+function checkKeyline(label, keyline, box) {
+  const w = box.maxX - box.minX, h = box.maxY - box.minY, f = (n) => n.toFixed(1);
+  const dx = (box.minX + box.maxX) / 2 - 12, dy = (box.minY + box.maxY) / 2 - 12;
+  if (STATS) console.log(`  ${label.padEnd(34)} ${f(w).padStart(5)} x ${f(h).padStart(5)}  offset ${f(dx)}, ${f(dy)}  ${keyline}`);
+  const off = (a, b) => Math.abs(a - b) > KEYLINE_TOLERANCE + 1e-6;
+  if (keyline in KEYLINES) {
+    const [kw, kh] = KEYLINES[keyline];
+    if (off(w, kw) || off(h, kh)) errors.push(`${label}: drawn ${f(w)}×${f(h)}px, the ${keyline} keyline is ${kw}×${kh}px`);
+  } else if (keyline === "live") {
+    if (off(Math.max(w, h), 18)) errors.push(`${label}: longest side is ${f(Math.max(w, h))}px, the live keyline is 18px`);
+  } else if (keyline === "mark") {
+    const longest = Math.max(w, h);
+    if (longest < 12 - 1e-6 || longest > 16 + 1e-6) errors.push(`${label}: longest side is ${f(longest)}px, a mark is 12–16px`);
+  } else {
+    errors.push(`${label}: root data-keyline must be circle, square, landscape, portrait, live or mark`);
+  }
+  if (Math.abs(dx) > CENTER_TOLERANCE + 0.05 || Math.abs(dy) > CENTER_TOLERANCE + 0.05) {
+    errors.push(`${label}: drawn ${f(dx)}, ${f(dy)}px off center, limit is ${CENTER_TOLERANCE}px`);
+  }
+}
+
+// A quarter-turn corner (an arc whose end is one radius across and one
+// radius down) must be 4px on an element 8px or larger, 2px below that.
+function checkCorners(label, part) {
+  const b = part.box;
+  const big = b.maxX - b.minX + 2 >= 8 && b.maxY - b.minY + 2 >= 8;
+  const min = big ? 4 : 2;
+  for (const arc of part.shape.arcs) {
+    const quarter = Math.abs(arc.rx - arc.ry) < 1e-6 && Math.abs(arc.dx - arc.rx) < 1e-6 && Math.abs(arc.dy - arc.rx) < 1e-6;
+    if (quarter && arc.rx < min - 1e-6) {
+      errors.push(`${label}: a ${arc.rx}px corner on ${big ? "an element 8px or larger" : "a small element"}, the minimum is ${min}px`);
+      return;
+    }
+  }
+}
+
+function segmentDistance(a, b, c, d) {
+  const sub = (p, q) => [p[0] - q[0], p[1] - q[1]], dot = (p, q) => p[0] * q[0] + p[1] * q[1];
+  const pointToSegment = (p, q, r) => {
+    const qr = sub(r, q), len = dot(qr, qr);
+    const t = len === 0 ? 0 : Math.max(0, Math.min(1, dot(sub(p, q), qr) / len));
+    return Math.hypot(p[0] - (q[0] + qr[0] * t), p[1] - (q[1] + qr[1] * t));
+  };
+  const cross = (p, q) => p[0] * q[1] - p[1] * q[0];
+  const side = (p, q, r) => Math.sign(cross(sub(q, p), sub(r, p)));
+  if (side(a, b, c) !== side(a, b, d) && side(c, d, a) !== side(c, d, b)) return 0;
+  return Math.min(pointToSegment(a, c, d), pointToSegment(b, c, d), pointToSegment(c, a, b), pointToSegment(d, a, b));
+}
+
+// Separate parts touch or are at least 1.5px apart (3.5px between
+// centerlines at stroke 2): no near-touches.
+function checkSpacing(label, parts) {
+  const segments = (part) => part.shape.lines.flatMap((line) => line.slice(1).map((p, i) => [line[i], p]));
+  for (let i = 0; i < parts.length; i++) {
+    for (let j = i + 1; j < parts.length; j++) {
+      let min = Infinity;
+      for (const [a, b] of segments(parts[i])) for (const [c, d] of segments(parts[j])) min = Math.min(min, segmentDistance(a, b, c, d));
+      if (min > TOUCH && min < SPACING - 0.02) {
+        errors.push(`${label}: paths ${i + 1} and ${j + 1} are ${(min - 2).toFixed(1)}px apart; parts touch or keep 1.5px`);
+      }
+    }
+  }
+}
+
+const PATH_ATTRS = { stroke: ["d", "data-part", "data-pivot", "data-vector", "data-tone"], soft: ["d", "data-part", "data-pivot", "data-vector", "data-tone", "data-role"] };
+
+const STYLES = [
+  { style: "stroke", src: SRC, out: OUT, module: "gamut/ui/icons", from: "icons/src", grammar: "24px grid, 2px round stroke, currentColor" },
+  {
+    style: "soft",
+    src: fileURLToPath(new URL("../icons/soft", import.meta.url)),
+    out: join(OUT, "soft/"),
+    module: "gamut/ui/icons/soft",
+    from: "icons/soft",
+    grammar: "soft style: keylines, 4px corners, whole-pixel strokes",
+  },
+];
+
+let iconCount = 0;
+const outputs = [];
+for (const { style, src, out, module: modulePath, from, grammar } of STYLES) {
+  const soft = style === "soft";
+  const categories = existsSync(src)
+    ? readdirSync(src, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()
+    : [];
+  const catalog = [];
+  let styleCount = 0;
+  for (const category of categories) {
+    const fns = [];
+    const files = readdirSync(join(src, category)).filter((f) => f.endsWith(".svg")).sort();
+
+    for (const file of files) {
+      const name = file.replace(/\.svg$/, "");
+      const label = `${soft ? "soft/" : ""}${category}/${name}`;
+      if (!KEBAB.test(name)) errors.push(`${label}: name is not kebab-case`);
+      // The soft style is the same set: a soft icon must exist in the stroke set.
+      if (soft && !existsSync(join(SRC, category, file))) errors.push(`${label}: no stroke icon of that name in ${category}`);
+      const source = readFileSync(join(src, category, file), "utf8");
+
+      const root = source.match(/<svg([^>]*)>/);
+      if (!root) { errors.push(`${label}: no <svg> root`); continue; }
+      const rootAttrs = parseAttrs(root[1]);
+      for (const [k, v] of Object.entries(ROOT_ATTRS)) {
+        if (rootAttrs[k] !== v) errors.push(`${label}: root ${k} must be "${v}"`);
+      }
+      const motion = rootAttrs["data-motion"] ?? "";
+      if (motion && !MOTIONS.includes(motion)) errors.push(`${label}: unknown data-motion "${motion}"`);
+      const turn = rootAttrs["data-turn"] ? Number(rootAttrs["data-turn"]) : 0;
+      if (motion === "rotate" && !(turn > 0 && turn <= 360)) errors.push(`${label}: rotate needs data-turn, the symmetry period in degrees`);
+      if (motion !== "rotate" && rootAttrs["data-turn"]) errors.push(`${label}: data-turn only applies to the rotate motion`);
+
+      const descMatch = source.match(/<!--\s*desc:\s*(.+?)\s*-->/);
+      const desc = descMatch ? descMatch[1] : name;
+
+      const parts = [];
+      const box = { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity };
+      for (const m of source.matchAll(/<path([^>]*?)\/?>/g)) {
+        const attrs = parseAttrs(m[1]);
+        const extra = Object.keys(attrs).filter((k) => !PATH_ATTRS[style].includes(k));
+        if (!attrs.d || extra.length > 0) {
+          errors.push(`${label}: <path> takes ${PATH_ATTRS[style].join(", ")}${extra.length ? `; found ${extra.join(", ")}` : ""}`);
+          continue;
+        }
+        const part = {
+          d: attrs.d,
+          move: attrs["data-part"] === "move",
+          pivot: pair(attrs["data-pivot"]) ?? [12, 12],
+          vector: pair(attrs["data-vector"]) ?? [0, 0],
+          light: attrs["data-tone"] === "light",
+          role: attrs["data-role"] ?? "",
+          shape: { lines: [], arcs: [] },
+          box: { minX: Infinity, maxX: -Infinity, minY: Infinity, maxY: -Infinity },
+        };
+        if (attrs["data-part"] && !part.move) errors.push(`${label}: data-part must be "move"`);
+        if (attrs["data-tone"] && !part.light) errors.push(`${label}: data-tone must be "light"`);
+        if (attrs["data-pivot"] && !pair(attrs["data-pivot"])) errors.push(`${label}: data-pivot must be "x y"`);
+        if (attrs["data-vector"] && !pair(attrs["data-vector"])) errors.push(`${label}: data-vector must be "dx dy"`);
+        if ((attrs["data-pivot"] || attrs["data-vector"]) && !part.move) errors.push(`${label}: data-pivot and data-vector need data-part="move"`);
+        if (attrs["data-vector"] && motion !== "nudge") errors.push(`${label}: data-vector only applies to the nudge motion`);
+        if (part.move && motion === "nudge" && !attrs["data-vector"]) errors.push(`${label}: a nudge part needs data-vector`);
+        if (soft && !["primary", "secondary", "detail"].includes(part.role)) errors.push(`${label}: <path> needs data-role primary, secondary or detail`);
+        checkPath(label, attrs.d, part.box, part.shape, soft ? 1 : 0.5);
+        for (const k of ["minX", "minY"]) box[k] = Math.min(box[k], part.box[k]);
+        for (const k of ["maxX", "maxY"]) box[k] = Math.max(box[k], part.box[k]);
+        parts.push(part);
+      }
+      if (parts.length === 0) { errors.push(`${label}: no path data`); continue; }
+
+      if (soft) {
+        checkKeyline(label, rootAttrs["data-keyline"] ?? "", box);
+        for (const part of parts) checkCorners(label, part);
+        checkSpacing(label, parts);
+        if (!parts.some((p) => p.role === "primary")) errors.push(`${label}: no primary part`);
+        if (parts.filter((p) => p.role === "detail").length > 3) errors.push(`${label}: more than three detail paths`);
+      } else {
+        checkOpticalSize(label, name, box);
+      }
+      if (motion && !parts.some((p) => p.move)) errors.push(`${label}: data-motion="${motion}" but no path has data-part="move"`);
+      if (!motion && parts.some((p) => p.move)) errors.push(`${label}: data-part="move" without a root data-motion`);
+      if (motion) checkMotionCanvas(label, motion, parts, turn);
+
+      iconCount++;
+      styleCount++;
+      catalog.push([category, name, fnName(name)]);
+      const plain = !motion && !parts.some((p) => p.light);
+      const glyph = (p) => {
+        const a = [];
+        if (p.move) {
+          a.push("icon.moving()");
+          if (p.pivot[0] !== 12 || p.pivot[1] !== 12) a.push(`icon.pivot("${p.pivot[0]}px ${p.pivot[1]}px")`);
+          if (motion === "nudge") a.push(`icon.vector("${p.vector[0]}", "${p.vector[1]}")`);
+          if (motion === "draw") a.push("icon.drawn()");
+        }
+        if (p.light) a.push("icon.light()");
+        return a.length === 0 ? `icon.glyph("${p.d}")` : `icon.part("${p.d}", [${a.join(", ")}])`;
+      };
+      const glyphs = `[\n${parts.map((p) => `      ${glyph(p)},`).join("\n")}\n    ]`;
+      const call = plain
+        ? parts.length === 1
+          ? `  icon.icon(attrs, [icon.glyph("${parts[0].d}")])`
+          : `  icon.icon(\n    attrs,\n    ${glyphs},\n  )`
+        : `  icon.motion(\n    "${motion}",\n    "${turn || ""}",\n    attrs,\n    ${glyphs},\n  )`;
+      const motionDoc = motion ? `\n///\n/// Motion: \`${motion}\`. Opt in with \`icon.animated()\`.` : "";
+      fns.push(
+        `/// \`${name}\` — ${desc}${motionDoc}\npub fn ${fnName(name)}(attrs: List(Attribute(msg))) -> Element(msg) {\n${call}\n}\n`,
+      );
+      for (const alias of ALIASES[name] ?? []) {
+        if (!KEBAB.test(alias)) errors.push(`${label}: alias '${alias}' is not kebab-case`);
+        iconCount++;
+        fns.push(
+          `/// Alias of \`${name}\`.\npub fn ${fnName(alias)}(attrs: List(Attribute(msg))) -> Element(msg) {\n  ${fnName(name)}(attrs)\n}\n`,
+        );
+      }
+    }
+
+    outputs.push([
+      join(out, `${category}.gleam`),
+      `//// Generated by tools/gen-icons.mjs from ${from}/${category} — do not edit by hand.
+//// gamut icon grammar: ${grammar} (see DESIGN.md).
 
 import gamut/ui/icons/icon
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 
-${fns.join("\n")}`;
-  if (!CHECK_ONLY) {
-    writeFileSync(join(OUT, `${category}.gleam`), module);
+${fns.join("\n")}`,
+    ]);
+    console.log(`${soft ? "soft/" : ""}${category}: ${files.length} icons ${CHECK_ONLY ? "validated" : `→ ${category}.gleam`}`);
   }
-  console.log(`${category}: ${files.length} icons ${CHECK_ONLY ? "validated" : `→ ${category}.gleam`}`);
+
+  if (categories.length > 0) {
+    const imports = categories.map((c) => `import ${modulePath}/${c}`).join("\n");
+    const entries = catalog.map(([cat, name, fn]) => `    Icon("${name}", ${cat}.${fn}),`).join("\n");
+    outputs.push([
+      join(out, "catalog.gleam"),
+      `//// Icon catalog — every generated ${soft ? "soft-style " : ""}icon in one list.
+//// For docs, showcase apps, and tooling. Importing it pulls every icon
+//// into your bundle: do not use it in production code.
+
+${imports}
+import lustre/attribute.{type Attribute}
+import lustre/element.{type Element}
+
+/// A named icon render function.
+pub type Icon(msg) {
+  Icon(name: String, render: fn(List(Attribute(msg))) -> Element(msg))
+}
+
+/// All generated ${soft ? "soft-style " : ""}icons, sorted by category then name.
+pub fn all() -> List(Icon(msg)) {
+  [
+${entries}
+  ]
+}
+`,
+    ]);
+  }
+  console.log(`${style}: ${styleCount} masters`);
 }
 
 if (errors.length > 0) {
@@ -336,35 +581,8 @@ if (errors.length > 0) {
 }
 
 if (!CHECK_ONLY) {
-  const imports = categories.map((c) => `import gamut/ui/icons/${c}`).join("\n");
-  const entries = catalog
-    .map(([cat, name, fn]) => `    Icon("${name}", ${cat}.${fn}),`)
-    .join("\n");
-  writeFileSync(
-    join(OUT, "catalog.gleam"),
-    `//// Icon catalog — every generated icon in one list.
-//// For docs, showcase apps, and tooling. Importing it pulls every icon
-//// into your bundle: do not use it in production code.
-
-import lustre/attribute.{type Attribute}
-import lustre/element.{type Element}
-${imports}
-
-/// A named icon render function.
-pub type Icon(msg) {
-  Icon(name: String, render: fn(List(Attribute(msg))) -> Element(msg))
-}
-
-/// All generated icons, sorted by category then name.
-pub fn all() -> List(Icon(msg)) {
-  [
-${entries}
-  ]
-}
-`,
-  );
-  console.log("wrote src/gamut/ui/icons/catalog.gleam");
-
+  mkdirSync(join(OUT, "soft"), { recursive: true });
+  for (const [path, text] of outputs) writeFileSync(path, text);
   // Emit gleam-formatted output so `gleam format --check` and the CI sync
   // check agree.
   execFileSync("gleam", ["format", OUT], { stdio: "inherit" });

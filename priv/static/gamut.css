@@ -16,6 +16,7 @@
 
 /* Component styles — one file per component, all in the components layer. */
 @import url("./components/icon.css") layer(gamut.components);
+@import url("./components/icon-motion.css") layer(gamut.components);
 @import url("./components/button.css") layer(gamut.components);
 @import url("./components/input.css") layer(gamut.components);
 @import url("./components/textarea.css") layer(gamut.components);
@@ -189,6 +190,7 @@
     --gamut-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
     --gamut-motion-easing-in: cubic-bezier(0.4, 0, 1, 1);
     --gamut-motion-easing-out: cubic-bezier(0, 0, 0.2, 1);
+    --gamut-motion-easing-overshoot: cubic-bezier(0.34, 1.4, 0.64, 1);
   }
 
   /* Reduced motion: collapse every duration token; the whole system follows. */

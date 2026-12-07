@@ -684,6 +684,14 @@ h3.demo-label,
   border-color: var(--gamut-border-control);
 }
 
+.icon-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--gamut-space-2xs) var(--gamut-space-s);
+  margin-block: var(--gamut-space-xs) var(--gamut-space-s);
+}
+
 .icon-cell svg {
   font-size: 1.5rem;
 }

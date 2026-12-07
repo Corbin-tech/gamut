@@ -16,12 +16,14 @@ pub fn inbox(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `mail` — Envelope with a V flap — email.
+///
+/// Motion: `draw`. Opt in with `icon.animated()`.
 pub fn mail(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
+  icon.motion("draw", "", attrs, [
     icon.glyph(
       "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
     ),
-    icon.glyph("M3 7l9 6 9-6"),
+    icon.part("M3 7l9 6 9-6", [icon.moving(), icon.drawn()]),
   ])
 }
 
@@ -54,9 +56,14 @@ pub fn rss(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `send` — Paper plane pointing up-right — send.
+///
+/// Motion: `nudge`. Opt in with `icon.animated()`.
 pub fn send(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph("M21 3L3 9.6L14.4 21Z"),
-    icon.glyph("M21 3L8.7 15.3"),
+  icon.motion("nudge", "", attrs, [
+    icon.part("M21 3L3 9.6L14.4 21Z", [
+      icon.moving(),
+      icon.vector("1.5", "-1.5"),
+    ]),
+    icon.part("M21 3L8.7 15.3", [icon.moving(), icon.vector("1.5", "-1.5")]),
   ])
 }

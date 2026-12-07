@@ -35,6 +35,7 @@ An animation earns its place only if it passes all three:
 | `--gamut-motion-easing-standard` | `cubic-bezier(0.2, 0, 0, 1)` | The default everywhere. |
 | `--gamut-motion-easing-in` | `cubic-bezier(0.4, 0, 1, 1)` | Exits. |
 | `--gamut-motion-easing-out` | `cubic-bezier(0, 0, 0.2, 1)` | Entrances. |
+| `--gamut-motion-easing-overshoot` | `cubic-bezier(0.34, 1.4, 0.64, 1)` | Opt-in icon motion only: a turn that settles. |
 
 Per-frame work is restricted to `transform` and `opacity`; a CI gate fails
 anything else animated per-frame.

@@ -39,7 +39,7 @@ Where gamut is headed. Dates are not promised; order is.
 - [x] Replace the remaining font/CSS glyph affordances with the icon set in select, table, pagination, and breadcrumb.
 - [x] Command palette affordances: leading search icon, a clearer overflow boundary, and a keyboard-hint footer.
 - [x] Alert and toast composition: tone icons, action/dismissal slots, and duplicate collapsing.
-- [ ] Field polish: validation timing, a complete state matrix, and consistent label/help sizing.
+- [x] Field polish: validation timing, a complete state matrix, and consistent label/help sizing.
 
 ## v0.5 "Accessibility hardening"
 

@@ -114,6 +114,7 @@
 /* Convenience label wrapper from radio.labeled/1. */
 .gamut-radio-label {
   font-size: var(--gamut-text-sm);
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: var(--gamut-space-2xs);

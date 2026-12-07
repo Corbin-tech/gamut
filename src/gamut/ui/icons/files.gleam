@@ -12,7 +12,7 @@ pub fn clipboard(attrs: List(Attribute(msg))) -> Element(msg) {
       "M15 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2",
     ),
     icon.glyph(
-      "M10 2.5h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+      "M10 3h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z",
     ),
     icon.glyph("M10 12h4"),
   ])
@@ -21,7 +21,7 @@ pub fn clipboard(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `cloud` — Cumulus with a flat base — cloud storage.
 pub fn cloud(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M16.6 18.5H9a6.25 6.25 0 1 1 6-8.1h1.6a4.05 4.05 0 1 1 0 8.1z"),
+    icon.glyph("M16.5 18.5H9a6.25 6.25 0 1 1 6-8h1.5a4 4 0 1 1 0 8z"),
   ])
 }
 
@@ -37,35 +37,49 @@ pub fn code(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `database` — Stacked cylinder — data store.
 pub fn database(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M4 5.5a8 3 0 1 0 16 0a8 3 0 1 0-16 0"),
-    icon.glyph("M4 5.5v13a8 3 0 0 0 16 0v-13"),
-    icon.glyph("M4 12a8 3 0 0 0 16 0"),
+    icon.glyph("M5 6a7 3 0 1 0 14 0a7 3 0 1 0-14 0"),
+    icon.glyph("M5 6v12a7 3 0 0 0 14 0V6"),
+    icon.glyph("M5 12a7 3 0 0 0 14 0"),
   ])
 }
 
-/// `file-text` — Page with text lines — document.
+/// `file-text` — Page with two text lines — document.
 pub fn file_text(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M15 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6"),
-    icon.glyph("M15 2v4h4z"),
-    icon.glyph("M9 10h6M9 14h6M9 18h6"),
+    icon.glyph("M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"),
+    icon.glyph("M14 3v5h5z"),
+    icon.glyph("M9 13h6M9 17h6"),
   ])
 }
 
 /// `file` — Page with a folded top-right corner — file.
 pub fn file(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M15 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6"),
-    icon.glyph("M15 2v4h4z"),
+    icon.glyph("M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"),
+    icon.glyph("M14 3v5h5z"),
   ])
 }
 
 /// `folder` — Folder with a bent top tab.
+///
+/// Motion: `bounce`. Opt in with `icon.animated()`.
 pub fn folder(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.motion("bounce", "", attrs, [
+    icon.part(
+      "M5 4h4.5a1 1 0 0 1 1 1v1.5h8.5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+      [icon.moving()],
+    ),
+  ])
+}
+
+/// `save` — Floppy disk with a shutter and a label — save.
+pub fn save(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph(
-      "M5 4h4.5a1 1 0 0 1 1 1v1.5h8.5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+      "M5.5 3.5h10l5 5v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z",
     ),
+    icon.glyph("M7.5 20.5V14h9v6.5"),
+    icon.glyph("M8 3.5V8h6"),
   ])
 }
 

@@ -1,9 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <!-- desc: Three tracks with staggered knobs — adjust levels. -->
-  <path d="M4 6h16"/>
-  <path d="M6 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
-  <path d="M4 12h16"/>
-  <path d="M14 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
-  <path d="M4 18h16"/>
-  <path d="M6 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0"/>
+  <!-- desc: Two tracks with offset knobs — adjust levels. -->
+  <path d="M3 8h3.5M11.5 8H21"/>
+  <path d="M6.5 8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/>
+  <path d="M3 16h9.5M17.5 16H21"/>
+  <path d="M12.5 16a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"/>
 </svg>

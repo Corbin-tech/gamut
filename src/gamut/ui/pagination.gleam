@@ -3,9 +3,10 @@
 //// The APG has no pagination pattern. This follows its landmark guidance
 //// (<https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/>): a
 //// `nav` landmark with its own label, a list of links, and
-//// `aria-current="page"` on the current page. The previous and next links
-//// at the ends are not links at all, so they are not announced as
-//// actionable.
+//// `aria-current="page"` on the current page. Disabled previous and next
+//// edges render as `role="link"` with `aria-disabled="true"` (no `href`),
+//// so assistive technology exposes them as unavailable links rather than
+//// actionable anchors or dimmed text.
 ////
 //// Pages are links built by `href`, so they work with full page loads and
 //// with client-side routing alike. [`items`](#items) computes the window
@@ -24,6 +25,7 @@
 //// The labels are props, so they can be translated.
 
 import gamut/internal/attrs
+import gamut/ui/icons/actions
 import gleam/int
 import gleam/list
 import lustre/attribute.{type Attribute}
@@ -136,7 +138,9 @@ pub fn pagination(
         Gap ->
           html.li([attribute.aria_hidden(True)], [
             html.span([attribute.class("gamut-pagination__gap")], [
-              html.text("…"),
+              actions.more_horizontal([
+                attribute.class("gamut-pagination__gap-icon"),
+              ]),
             ]),
           ])
         Page(page) -> {

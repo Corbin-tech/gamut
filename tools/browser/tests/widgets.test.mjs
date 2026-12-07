@@ -46,6 +46,58 @@ test("button: does not submit a form unless asked to", async () => {
   assert.deepEqual(types.filter((type) => type == null), []);
 });
 
+test("field: validation waits for blur and the error replaces help", async () => {
+  const page = await app.open();
+  const email = page.locator("#email");
+  await email.scrollIntoViewIfNeeded();
+  await email.fill("ada");
+  await settle(page);
+  assert.equal(await page.locator("#email-error").count(), 0);
+  assert.equal(await page.locator("#email-help").count(), 1);
+  await page.locator("#notes").click();
+  await settle(page);
+  assert.equal(await page.locator("#email-error").count(), 1);
+  assert.equal(await page.locator("#email-help").count(), 0);
+  assert.equal(await email.getAttribute("aria-describedby"), "email-error");
+  await email.fill("ada@example.com");
+  await settle(page);
+  assert.equal(await page.locator("#email-error").count(), 0);
+  assert.equal(await page.locator("#email-help").count(), 1);
+  assert.equal(await email.getAttribute("aria-describedby"), "email-help");
+});
+
+test("input and textarea pages: sizes and states are demonstrated", async () => {
+  const page = await app.open("#/components/input");
+  for (const id of ["input-sm", "input-md", "input-lg", "input-disabled", "input-readonly", "input-invalid"]) {
+    assert.equal(await page.locator(`#${id}`).count(), 1, id);
+  }
+  assert.equal(await page.locator("#input-disabled").isDisabled(), true);
+  assert.equal(await page.locator("#input-readonly").evaluate((el) => el.readOnly), true);
+  assert.equal(await page.locator("#input-invalid").getAttribute("aria-invalid"), "true");
+  await page.evaluate(() => (location.hash = "#/components/textarea"));
+  await settle(page);
+  for (const id of ["textarea-sm", "textarea-md", "textarea-lg", "textarea-disabled", "textarea-readonly", "textarea-invalid"]) {
+    assert.equal(await page.locator(`#${id}`).count(), 1, id);
+  }
+  assert.equal(await page.locator("#textarea-disabled").isDisabled(), true);
+  assert.equal(await page.locator("#textarea-readonly").evaluate((el) => el.readOnly), true);
+  assert.equal(await page.locator("#textarea-invalid").getAttribute("aria-invalid"), "true");
+});
+
+test("alert: the standard dismiss slot removes and restores the demo notice", async () => {
+  const page = await app.open();
+  const dismiss = page.getByRole("button", { name: "Dismiss contrast warning" });
+  await dismiss.scrollIntoViewIfNeeded();
+  await dismiss.click();
+  await settle(page);
+  assert.equal(await page.getByRole("button", { name: "Dismiss contrast warning" }).count(), 0);
+  const restore = page.getByRole("button", { name: "Show it again" });
+  assert.equal(await restore.count(), 1);
+  await restore.click();
+  await settle(page);
+  assert.equal(await page.getByRole("button", { name: "Dismiss contrast warning" }).count(), 1);
+});
+
 test("theme: the choice is applied and survives a reload", async () => {
   const page = await app.open();
   await page.getByRole("button", { name: "Dark", exact: true }).first().click();
@@ -71,6 +123,23 @@ test("copy failure is reported instead of shown as success", async () => {
   assert.match(text, /Copy failed/);
 });
 
+test("overview: every id is unique", async () => {
+  const page = await app.open();
+  const duplicates = await page.evaluate(() => {
+    const counts = new Map();
+    for (const el of document.querySelectorAll("[id]")) counts.set(el.id, (counts.get(el.id) ?? 0) + 1);
+    return [...counts].filter(([, count]) => count > 1).map(([id]) => id);
+  });
+  assert.deepEqual(duplicates, []);
+});
+
+test("guides: the recipes guide is linked from the showcase", async () => {
+  const page = await app.open("#/guides");
+  const link = page.getByRole("link", { name: /Recipes/ }).first();
+  assert.match(await link.getAttribute("href"), /pages\/recipes\.md$/);
+  assert.match(await link.textContent(), /copy-paste-ready wiring/);
+});
+
 test("initial load: the skip link is the first tab stop", async () => {
   const page = await app.open("#/guides");
   await press(page, "Tab");
@@ -90,4 +159,31 @@ test("component pages: every page renders without an error", async () => {
   }
   assert.deepEqual(page.errors, []);
   assert.notEqual(await focused(page), null);
+});
+
+test("component pages: vertical tabs, pagination, radio variants, and soft icon imports", async () => {
+  // Vertical tabs stay inside side-tab-* rather than jumping to deploy-tab-*.
+  const tabsPage = await app.open("#/components/tabs");
+  await tabsPage.locator("#side-tab-0").focus();
+  await press(tabsPage, "ArrowDown");
+  assert.equal(await tabsPage.evaluate(() => document.activeElement?.id), "side-tab-1");
+  // Pagination stays on the pagination component page.
+  const pagPage = await app.open("#/components/pagination");
+  await pagPage.getByRole("link", { name: "Page 2", exact: true }).click();
+  await settle(pagPage);
+  assert.match(await pagPage.evaluate(() => location.hash), /^#\/components\/pagination\/page-2$/);
+  assert.match(await pagPage.locator("main").textContent(), /Showing page 2 of 24\./);
+  // Radio variants share one group name so checking Medium unchecks Small.
+  const radioPage = await app.open("#/components/radio");
+  const density = radioPage.locator('input[name="static-density"]');
+  assert.equal(await density.count(), 3);
+  await density.nth(1).click();
+  assert.equal(await density.nth(0).isChecked(), false);
+  assert.equal(await density.nth(1).isChecked(), true);
+  // Soft icon catalogue displays gamut/ui/icons/soft/<category>.
+  const overview = await app.open();
+  await overview.getByRole("button", { name: "Soft pilot", exact: true }).click();
+  await settle(overview);
+  const groupCode = await overview.locator(".icon-group-title code").first().textContent();
+  assert.match(groupCode, /^gamut\/ui\/icons\/soft\//);
 });

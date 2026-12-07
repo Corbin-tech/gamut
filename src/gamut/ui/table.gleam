@@ -36,6 +36,7 @@
 //// ```
 
 import gamut/internal/attrs
+import gamut/ui/icons/navigation
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
@@ -149,6 +150,16 @@ pub fn sort_header(
     Ascending -> [attribute.aria_sort("ascending")]
     Descending -> [attribute.aria_sort("descending")]
   }
+  let mark_attrs = [
+    attribute.class(
+      "gamut-table__sort-mark gamut-table__sort-mark--" <> sort_name(sort),
+    ),
+  ]
+  let mark = case sort {
+    Unsorted -> navigation.chevrons_up_down(mark_attrs)
+    Ascending -> navigation.chevron_up(mark_attrs)
+    Descending -> navigation.chevron_down(mark_attrs)
+  }
   html.th(
     attrs.merge(
       [
@@ -165,19 +176,7 @@ pub fn sort_header(
           attribute.class("gamut-table__sort"),
           event.on_click(on_sort),
         ],
-        [
-          element.fragment(content),
-          html.span(
-            [
-              attribute.class(
-                "gamut-table__sort-mark gamut-table__sort-mark--"
-                <> sort_name(sort),
-              ),
-              attribute.aria_hidden(True),
-            ],
-            [],
-          ),
-        ],
+        [element.fragment(content), mark],
       ),
     ],
   )

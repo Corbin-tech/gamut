@@ -90,6 +90,7 @@
    pointer target spanning control + text. */
 .gamut-checkbox-label {
   font-size: var(--gamut-text-sm);
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: var(--gamut-space-2xs);
@@ -97,16 +98,32 @@
 }
 
 @media (forced-colors: active) {
-  .gamut-checkbox__visual {
+  .gamut-checkbox__visual,
+  .gamut-checkbox__input:hover + .gamut-checkbox__visual {
     border-color: ButtonText;
   }
 
-  .gamut-checkbox__input:checked + .gamut-checkbox__visual {
+  .gamut-checkbox__input:checked + .gamut-checkbox__visual,
+  .gamut-checkbox__input:checked:hover + .gamut-checkbox__visual {
     background-color: Highlight;
     border-color: Highlight;
   }
 
   .gamut-checkbox__visual::after {
     border-color: HighlightText;
+  }
+
+  .gamut-checkbox__input:disabled + .gamut-checkbox__visual,
+  .gamut-checkbox__input:checked:disabled + .gamut-checkbox__visual {
+    opacity: 1;
+    border-color: GrayText;
+  }
+
+  .gamut-checkbox__input:checked:disabled + .gamut-checkbox__visual {
+    background-color: GrayText;
+  }
+
+  .gamut-checkbox__input:disabled + .gamut-checkbox__visual::after {
+    border-color: Canvas;
   }
 }

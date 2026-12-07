@@ -93,10 +93,11 @@ td[aria-selected="true"] > .gamut-calendar__day {
 }
 
 @media (forced-colors: active) {
-  td[aria-selected="true"] > .gamut-calendar__day {
+  td[aria-selected="true"] > .gamut-calendar__day,
+  td[aria-selected="true"] > .gamut-calendar__day:hover {
     background-color: Highlight;
     color: HighlightText;
-    forced-color-adjust: none;
+    border-color: Highlight;
   }
 
   .gamut-calendar__day[aria-current="date"] {

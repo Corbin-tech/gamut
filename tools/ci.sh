@@ -68,6 +68,17 @@ icon_modules_current() {
       return 1
     fi
   done
+  for module in src/gamut/ui/icons/soft/*.gleam; do
+    [ -e "$module" ] || continue
+    icon=$(basename "$module" .gleam)
+    case $icon in
+    catalog) continue ;;
+    esac
+    if [ ! -d "icons/soft/$icon" ]; then
+      echo "$module has no icons/soft/$icon: delete it"
+      return 1
+    fi
+  done
 }
 
 # The site that Pages deploys: the minified bundle, with every URL in
@@ -78,7 +89,7 @@ showcase_bundle() {
     echo "index.html has root-absolute URLs"
     return 1
   fi
-  [ -s examples/showcase/dist/showcase.js ] && [ -s examples/showcase/dist/gamut.css ]
+  [ -s examples/showcase/dist/showcase.js ] && [ -s examples/showcase/dist/gamut.min.css ]
 }
 
 # The version lives in three places. They must agree before a release.
@@ -99,7 +110,7 @@ restore_script_in_sync() {
 
 step "versions agree" versions_agree
 step "restore script in sync" restore_script_in_sync
-step "format" gleam format --check src test
+step "format" gleam format --check src test examples/showcase/src
 step "build erlang" gleam build
 step "build javascript" gleam build --target javascript
 step "test erlang" gleam test

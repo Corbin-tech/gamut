@@ -2,12 +2,53 @@
  * the select listbox styles; positioning comes from floating.css. */
 
 .gamut-combobox {
+  position: relative;
   display: flex;
   min-width: 12rem;
+}
+
+.gamut-combobox__input {
+  padding-inline-end: calc(var(--gamut-space-xs) * 2 + 1em);
+}
+
+.gamut-combobox__chevron {
+  position: absolute;
+  inset-inline-end: var(--gamut-space-xs);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--gamut-text-sm);
+  color: var(--gamut-text-muted);
+  pointer-events: none;
+}
+
+/* In an editable combobox the APG uses aria-selected for the active
+ * suggestion. Do not let that assistive-tech state paint as a committed
+ * value; the selected class below owns the committed visual state. */
+.gamut-combobox .gamut-select__option[aria-selected="true"] {
+  font-weight: inherit;
+  color: inherit;
+}
+
+.gamut-combobox .gamut-select__option--selected,
+.gamut-combobox .gamut-select__option--selected[aria-selected="true"] {
+  font-weight: 600;
+  color: var(--gamut-primary-text);
 }
 
 .gamut-combobox__empty {
   padding: var(--gamut-space-2xs) var(--gamut-space-xs);
   font-size: var(--gamut-text-sm);
   color: var(--gamut-text-muted);
+}
+
+@media (forced-colors: active) {
+  .gamut-combobox .gamut-select__option--active,
+  .gamut-combobox .gamut-select__option--active:hover,
+  .gamut-combobox .gamut-select__option--active[aria-selected="true"],
+  .gamut-combobox .gamut-select__option--active.gamut-select__option--selected,
+  .gamut-combobox .gamut-select__option--active.gamut-select__option--selected[aria-selected="true"] {
+    background-color: Highlight;
+    color: HighlightText;
+    outline-color: HighlightText;
+  }
 }

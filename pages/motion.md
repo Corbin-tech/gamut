@@ -35,9 +35,12 @@ An animation earns its place only if it passes all three:
 | `--gamut-motion-easing-standard` | `cubic-bezier(0.2, 0, 0, 1)` | The default everywhere. |
 | `--gamut-motion-easing-in` | `cubic-bezier(0.4, 0, 1, 1)` | Exits. |
 | `--gamut-motion-easing-out` | `cubic-bezier(0, 0, 0.2, 1)` | Entrances. |
+| `--gamut-motion-easing-overshoot` | `cubic-bezier(0.34, 1.4, 0.64, 1)` | Opt-in icon motion only: a turn that settles. |
 
-Per-frame work is restricted to `transform` and `opacity`; a CI gate fails
-anything else animated per-frame.
+Per-frame work in component defaults is restricted to `transform` and
+`opacity` (plus `stroke-dashoffset` for opt-in icon `draw` motion; see
+`DESIGN.md`). `tools/check-design.mjs` rejects literal transition durations
+and infinite animations without a reduced-motion stop.
 
 ## Reduced motion
 
@@ -56,10 +59,15 @@ One media query collapses every duration token to `0.01ms`:
 
 Because every transition reads the tokens, the whole system follows — no
 per-component media queries. Collapsing a *finite* animation to ~0ms is
-correct, but an *infinite* animation would strobe, so the three infinite
+correct, but an *infinite* animation would strobe, so the four infinite
 loops in the library (spinner rotation, skeleton pulse, the indeterminate
-progress bar) stop explicitly with `animation: none` under the same media
-query, leaving static visuals.
+progress bar, and the busy-button ring) stop explicitly with
+`animation: none` under the same media query, leaving static visuals.
+
+Opt-in icon motion uses the inverse gate: those keyframes are only assigned
+inside `@media (prefers-reduced-motion: no-preference)`, so they never
+start when reduced motion is requested. Browser regression coverage checks
+both sides of the contract.
 
 ## The JS tier: `gamut/motion`
 

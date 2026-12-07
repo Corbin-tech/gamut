@@ -36,9 +36,10 @@
 ////   wiring, not free-form content.
 //// - `label` and `help` render only when non-empty. `error` renders —
 ////   and marks the control invalid — only when `Some` *and* non-empty:
-////   `Some([])` is treated as "no error".
+////   `Some([])` is treated as "no error". While an error renders, it
+////   replaces the help text rather than competing with it.
 //// - Child ids derive from the single `id`: `{id}-help`, `{id}-error`.
-//// - Children render in the order label, control, help, error.
+//// - Children render in the order label, control, help or error.
 //// - Errors are announced through `aria-invalid` plus the
 ////   `aria-describedby` reference, not `aria-errormessage` or
 ////   `role="alert"`: screen-reader support for those is unreliable while
@@ -108,10 +109,12 @@ pub fn field(
     _ -> False
   }
 
+  let show_help = has_help && !has_error
+
   let describedby =
     list.filter(
       [
-        case has_help {
+        case show_help {
           True -> help_id
           False -> ""
         },
@@ -156,7 +159,7 @@ pub fn field(
     ]
   }
 
-  let help_el = case has_help {
+  let help_el = case show_help {
     True -> [
       html.p(
         attrs.merge(

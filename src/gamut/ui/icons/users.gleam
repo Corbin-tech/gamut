@@ -10,7 +10,7 @@ pub fn user_check(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph("M5.5 7.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0"),
     icon.glyph("M3 20a6.5 6.5 0 0 1 12 0"),
-    icon.glyph("M16.5 6.5l2 2L22.5 4.5"),
+    icon.glyph("M16 7.5l1.75 1.75L21 6"),
   ])
 }
 
@@ -19,24 +19,26 @@ pub fn user_plus(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph("M5.5 7.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0"),
     icon.glyph("M3 20a6.5 6.5 0 0 1 12 0"),
-    icon.glyph("M18.5 6.5v6M15.5 9.5h6"),
+    icon.glyph("M18 6.5v6M15 9.5h6"),
   ])
 }
 
 /// `user` — Head and shoulders bust — person.
+///
+/// Motion: `bounce`. Opt in with `icon.animated()`.
 pub fn user(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph("M8 7.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0"),
+  icon.motion("bounce", "", attrs, [
+    icon.part("M8 7.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0", [icon.moving()]),
     icon.glyph("M4.5 20A8.5 8.5 0 0 1 19.5 20"),
   ])
 }
 
-/// `users` — Two overlapping busts — group.
+/// `users` — One bust in front of another — group.
 pub fn users(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M5.5 8.5a3 3 0 1 1 2.1-5.1"),
-    icon.glyph("M2.5 20.5a6.7 6.7 0 0 1 4-4.3"),
-    icon.glyph("M11 8.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0"),
-    icon.glyph("M8.5 20a6.5 6.5 0 0 1 12 0"),
+    icon.glyph("M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0"),
+    icon.glyph("M3 20a6 6 0 0 1 12 0"),
+    icon.glyph("M15.5 4.6a3.5 3.5 0 0 1 0 6.8"),
+    icon.glyph("M17.5 14.3a6 6 0 0 1 3.5 5.7"),
   ])
 }

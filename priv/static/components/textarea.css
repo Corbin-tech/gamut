@@ -24,6 +24,11 @@
   border-color: var(--gamut-border-control-hover);
 }
 
+.gamut-textarea:read-only:where(:not(:disabled)) {
+  background-color: var(--gamut-bg-subtle);
+  border-color: var(--gamut-border);
+}
+
 .gamut-textarea[aria-invalid="true"] {
   border-color: var(--gamut-danger);
 }

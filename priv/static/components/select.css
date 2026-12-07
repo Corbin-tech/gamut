@@ -28,6 +28,7 @@
   border-color: var(--gamut-danger);
 }
 
+.gamut-select:disabled,
 .gamut-select[aria-disabled="true"] {
   opacity: var(--gamut-opacity-disabled);
   pointer-events: none;
@@ -47,14 +48,7 @@
   color: var(--gamut-text-muted);
 }
 
-/* A chevron drawn with borders: no icon dependency, follows currentColor. */
 .gamut-select__chevron {
-  width: 0.5em;
-  height: 0.5em;
-  margin-top: -0.25em;
-  border-right: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  rotate: 45deg;
   color: var(--gamut-text-muted);
 }
 
@@ -69,6 +63,7 @@
 .gamut-select__option {
   display: flex;
   align-items: center;
+  gap: var(--gamut-space-2xs);
   min-height: 2rem;
   padding-inline: var(--gamut-space-2xs);
   font-size: var(--gamut-text-sm);
@@ -93,16 +88,32 @@
   color: var(--gamut-primary-text);
 }
 
-.gamut-select__option[aria-selected="true"]::after {
-  content: "✓";
+.gamut-select__option-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gamut-select__check {
   margin-inline-start: auto;
-  padding-inline-start: var(--gamut-space-2xs);
+  color: currentColor;
 }
 
 @media (forced-colors: active) {
-  .gamut-select__option--active {
+  .gamut-select:disabled,
+  .gamut-select[aria-disabled="true"] {
+    opacity: 1;
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .gamut-select__option--active,
+  .gamut-select__option--active:hover,
+  .gamut-select__option--active[aria-selected="true"],
+  .gamut-select__option--active[aria-selected="true"]:hover {
     background-color: Highlight;
     color: HighlightText;
-    forced-color-adjust: none;
+    outline-color: HighlightText;
   }
 }

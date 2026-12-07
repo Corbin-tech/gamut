@@ -56,4 +56,12 @@ pub fn sort_header_sets_aria_sort_only_when_sorted_test() {
     "aria-sort=\"descending\"",
   ))
   should.be_true(string.contains(render(table.Ascending), "<button"))
+  should.be_true(string.contains(
+    render(table.Ascending),
+    "gamut-table__sort-mark--ascending",
+  ))
+  should.be_true(string.contains(
+    render(table.Unsorted),
+    "gamut-table__sort-mark--none",
+  ))
 }

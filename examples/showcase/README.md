@@ -18,9 +18,11 @@ gleam run -m lustre/dev start
 
 Then open <http://localhost:1234>.
 
-- `./dev.sh` copies the library's static tree (`gamut.css`,
-  `gamut-scales.css`, `fonts/`, `brands/`) plus this app's own `static/`
-  files into `assets/` — the directory lustre_dev_tools serves at `/`.
+- `./dev.sh` copies the library's static tree (`gamut.min.css`, `gamut.css`,
+  `gamut-scales.css`, `fonts/`, `brands/`, `components/`) plus this app's
+  own `static/` files into `assets/` — the directory lustre_dev_tools serves
+  at `/`. The showcase links `gamut.min.css` directly and fetches individual
+  `components/*.css` files for each component page's token table.
 - `gleam build` (or `gleam check`) verifies the app compiles.
 - `./build.sh` writes a static site to `dist/` with relative URLs, so it
   works under any base path. `.github/workflows/pages.yml` runs it and
@@ -69,15 +71,13 @@ examples/showcase/
         └── route.ffi.mjs     hash routing, page focus, token lookup
 ```
 
-Sections, in page order: tokens (color scales in both modes, radius,
-elevation, fluid type and space scales) · typography · buttons · form
-controls · data display · feedback · disclosures (tabs, accordion,
-collapsibles, tooltip) · dialogs (dialog, alert dialog, sheet) · overlays
-(popover, dropdown menu, select, toast, slider, toggle, label, table,
-pagination) · power patterns (combobox, command palette, date picker,
-hover card, navigation menu, context menu, resizable panels, scroll area,
-sidebar) · icons
-(the library's `gamut/ui/icons/catalog`, all 105 glyphs).
+Sections, in page order: start (overview, install, quick start) · tokens
+(color scales in both modes, semantic tokens, radius, elevation, fluid type
+and space scales, live customizer) · actions · forms · data display ·
+feedback · overlays · navigation · layout · icons (the library's
+`gamut/ui/icons/catalog` and `gamut/ui/icons/soft/catalog`, with a
+Stroke/Soft pilot switch, a 16/20/24 px preview-size switch, and an Animate
+toggle).
 
 ## Theming
 

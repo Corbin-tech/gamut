@@ -5,6 +5,15 @@ import gamut/ui/icons/icon
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 
+/// `alert-circle` — Circle with an exclamation — alert.
+pub fn alert_circle(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
+    icon.glyph("M12 7.5v5"),
+    icon.glyph("M12 16.2h.01"),
+  ])
+}
+
 /// `alert-triangle` — Rounded triangle with an exclamation — warning.
 pub fn alert_triangle(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
@@ -23,12 +32,15 @@ pub fn ban(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `bell` — Bell with a clapper — notifications.
+///
+/// Motion: `swing`. Opt in with `icon.animated()`.
 pub fn bell(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph(
-      "M18 8.5A6 6 0 0 0 6 8.5c0 6-2.3 7.5-2.3 7.5h16.6c0 0-2.3-1.5-2.3-7.5",
-    ),
-    icon.glyph("M10 19.5a2 2 0 0 0 4 0"),
+  icon.motion("swing", "", attrs, [
+    icon.part("M18 9A6 6 0 0 0 6 9c0 5.5-2.3 7-2.3 7h16.6c0 0-2.3-1.5-2.3-7", [
+      icon.moving(),
+      icon.pivot("12px 3px"),
+    ]),
+    icon.part("M10 19a2 2 0 0 0 4 0", [icon.moving(), icon.pivot("12px 3px")]),
   ])
 }
 
@@ -49,10 +61,13 @@ pub fn flag(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `heart` — Heart outline.
+///
+/// Motion: `pulse`. Opt in with `icon.animated()`.
 pub fn heart(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph(
+  icon.motion("pulse", "", attrs, [
+    icon.part(
       "M12 20.5C7 16.8 3.5 13.6 3.5 9.6C3.5 6.8 5.7 4.5 8.4 4.5C10 4.5 11.3 5.3 12 6.5C12.7 5.3 14 4.5 15.6 4.5C18.3 4.5 20.5 6.8 20.5 9.6C20.5 13.6 17 16.8 12 20.5Z",
+      [icon.moving()],
     ),
   ])
 }
@@ -75,12 +90,11 @@ pub fn info_circle(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `lightbulb` — Lightbulb with a filament — an idea.
+/// `lightbulb` — Lightbulb over a base line — an idea.
 pub fn lightbulb(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M9.5 15.5V13.5L7 10A5 5 0 0 1 17 10L14.5 13.5V15.5"),
-    icon.glyph("M10.5 9.5l1.5 1.5 1.5-1.5"),
-    icon.glyph("M9.5 18.5h5M10.5 21h3"),
+    icon.glyph("M9.5 17v-2.55a6 6 0 1 1 5 0V17z"),
+    icon.glyph("M10 20.5h4"),
   ])
 }
 
@@ -89,19 +103,45 @@ pub fn loader(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M12 3A9 9 0 1 1 3 12")])
 }
 
-/// `sparkles` — Two four-point sparkles — magic.
+/// Alias of `loader`.
+pub fn spinner(attrs: List(Attribute(msg))) -> Element(msg) {
+  loader(attrs)
+}
+
+/// `minus-circle` — Circle with a minus — remove.
+pub fn minus_circle(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
+    icon.glyph("M8 12h8"),
+  ])
+}
+
+/// `plus-circle` — Circle with a plus — add.
+pub fn plus_circle(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
+    icon.glyph("M12 8v8M8 12h8"),
+  ])
+}
+
+/// `sparkles` — A four-point sparkle with a small plus — magic.
 pub fn sparkles(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M9 3L10.5 7.5L15 9L10.5 10.5L9 15L7.5 10.5L3 9L7.5 7.5Z"),
-    icon.glyph("M17 13L18 16L21 17L18 18L17 21L16 18L13 17L16 16Z"),
+    icon.glyph(
+      "M10 4l1.8 4.7L16.5 10.5l-4.7 1.8L10 17l-1.8-4.7L3.5 10.5l4.7-1.8z",
+    ),
+    icon.glyph("M18 15v5M15.5 17.5h5"),
   ])
 }
 
 /// `star` — Five-point star.
+///
+/// Motion: `pulse`. Opt in with `icon.animated()`.
 pub fn star(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph(
+  icon.motion("pulse", "", attrs, [
+    icon.part(
       "M12 4L14.35 9.76L20.56 10.22L15.8 14.24L17.29 20.28L12 17L6.71 20.28L8.2 14.24L3.44 10.22L9.65 9.76Z",
+      [icon.moving()],
     ),
   ])
 }

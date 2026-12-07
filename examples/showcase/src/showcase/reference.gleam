@@ -252,7 +252,14 @@ pub fn all() -> List(Entry) {
       code: "alert.alert(
   props: alert.Props(tone: tone.Danger),
   attrs: [attribute.role(\"alert\")],
-  content: [status.x_circle([]), html.text(\"The deploy failed.\")],
+  content: [
+    status.x_circle([]),
+    alert.body(title: [html.text(\"Deploy failed\")], content: [
+      html.text(\"Three tokens resolved to empty strings.\"),
+      alert.actions(attrs: [], content: [retry_button]),
+    ]),
+    alert.dismiss(attrs: [], label: \"Dismiss deploy failure\", on_press: Dismissed),
+  ],
 )",
     ),
     Entry(
@@ -570,6 +577,7 @@ toast.region(props: toast.region_props(), attrs: [], content: [
   open: model.city_open,
   active: model.city_active,
   query: model.query,
+  selected: model.selected_city,
   options: list.filter(cities, string.contains(_, model.query)),
   on_action: CityAction,
 )",
@@ -653,7 +661,7 @@ command_palette.command_palette(
       group: "overlays",
       summary: "A CSS-only preview of a link's destination, on hover or focus, after a delay.",
       pattern: NoPattern(
-        "Tooltip timing and WCAG 1.4.13; the card is a preview, hidden from assistive technology.",
+        "Tooltip timing and WCAG 1.4.13; exposed while visible and dismissible with Escape.",
       ),
       css: "hover-card",
       code: "hover_card.hover_card(
@@ -882,6 +890,8 @@ pub fn options(slug: String) -> List(#(String, String, String)) {
         "Neutral",
       ),
       #("alert.body(title:, content:)", "a title in the tone color", "—"),
+      #("alert.actions(attrs:, content:)", "action-row slot", "—"),
+      #("alert.dismiss(attrs:, label:, on_press:)", "named close button", "—"),
     ]
     "toast" -> [
       #(
@@ -890,9 +900,10 @@ pub fn options(slug: String) -> List(#(String, String, String)) {
         "Neutral",
       ),
       #("dismiss_label", "String", "\"Dismiss\""),
+      #("tone icon", "decorative status icon", "automatic"),
     ]
     "progress" -> [
-      #("mode", "Determinate(value, max) · Indeterminate", "Determinate"),
+      #("mode", "Determinate · Indeterminate", "Determinate"),
       #("size", "Sm · Md", "Md"),
     ]
     "skeleton" -> [#("shape", "Line · Circle · Rect", "Line")]
@@ -910,6 +921,7 @@ pub fn options(slug: String) -> List(#(String, String, String)) {
     "tooltip" -> [
       #("id", "String", "\"\""),
       #("placement", "Top · Bottom", "Top"),
+      #("dismissed", "Bool", "False"),
     ]
     "dialog" -> dialog
     "alert_dialog" -> [
@@ -924,8 +936,12 @@ pub fn options(slug: String) -> List(#(String, String, String)) {
       placement,
       #("dropdown_menu.danger_item", "a destructive entry", "—"),
     ]
-    "hover_card" -> [placement]
-    "combobox" -> [placement, #("empty_label", "String", "\"No matches\"")]
+    "hover_card" -> [placement, #("dismissed", "Bool", "False")]
+    "combobox" -> [
+      placement,
+      #("empty_label", "String", "\"No matches\""),
+      #("placeholder", "String", "\"Search…\""),
+    ]
     "navigation_menu" -> [#("label", "String", "\"Main\""), placement]
     "context_menu" -> [#("label", "String", "\"\"")]
     "command_palette" -> [
@@ -933,6 +949,7 @@ pub fn options(slug: String) -> List(#(String, String, String)) {
       #("label", "String", "\"Command palette\""),
       #("placeholder", "String", "\"Type a command or search…\""),
       #("empty_label", "String", "\"No results\""),
+      #("keyboard_hints", "List(#(String, String))", "↑↓ / Enter / Esc"),
     ]
     "date_picker" -> [
       #("week_start", "Monday · Sunday", "Monday"),
@@ -947,7 +964,7 @@ pub fn options(slug: String) -> List(#(String, String, String)) {
         "English",
       ),
       #("placeholder", "String", "English"),
-      #("format", "fn(Date) -> String", "ISO 8601"),
+      #("format", "fn(Date) -> String", "\"7 December 2026\""),
       placement,
     ]
     "pagination" -> [

@@ -3,11 +3,13 @@
 // moves DOM focus.
 
 export function focusById(id) {
+  if (typeof document === "undefined") return
   const el = document.getElementById(id)
   if (el != null) el.focus()
 }
 
 export function revealById(id) {
+  if (typeof document === "undefined") return
   const el = document.getElementById(id)
   if (el != null) el.scrollIntoView({ block: "nearest" })
 }

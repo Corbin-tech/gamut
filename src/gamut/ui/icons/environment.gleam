@@ -17,10 +17,19 @@ pub fn globe(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `map-pin` — Teardrop pin with a hole.
 pub fn map_pin(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
+    icon.glyph("M12 21c-2.3-2.1-7-6-7-11a7 7 0 0 1 14 0c0 5-4.7 8.9-7 11z"),
+    icon.glyph("M9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+  ])
+}
+
+/// `monitor` — Screen on a stand — system theme.
+pub fn monitor(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
     icon.glyph(
-      "M12 21.3c-2.3-2.1-7-6.3-7-11.5a7 7 0 0 1 14 0c0 5.2-4.7 9.4-7 11.5z",
+      "M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
     ),
-    icon.glyph("M9.5 9.8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+    icon.glyph("M12 17v3.5"),
+    icon.glyph("M8 20.5h8"),
   ])
 }
 
@@ -34,7 +43,7 @@ pub fn sun(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph("M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0"),
     icon.glyph(
-      "M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8",
+      "M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M18.4 5.6l-1.5 1.5M7.1 16.9l-1.5 1.5",
     ),
   ])
 }

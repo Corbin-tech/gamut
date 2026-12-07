@@ -39,7 +39,7 @@
 ////     )
 ////     dropdown_menu.Close -> #(
 ////       Model(..model, menu_open: False),
-////       dropdown_menu.return_focus("file-menu"),
+////       floating.return_focus("file-menu"),
 ////     )
 ////     dropdown_menu.CloseAndLeave -> #(
 ////       Model(..model, menu_open: False),
@@ -50,7 +50,7 @@
 //// // view
 //// dropdown_menu.dropdown_menu(
 ////   props: dropdown_menu.props(),
-////   attrs: [dropdown_menu.on_key(model.menu_open, model.menu_active, ["Rename", "Duplicate", "Archive"], MenuKeyed)],
+////   attrs: [dropdown_menu.on_key(model.menu_open, model.menu_active, ["Rename", "Delete"], MenuKeyed)],
 ////   id: "file-menu",
 ////   open: model.menu_open,
 ////   trigger: fn(attrs) {
@@ -59,12 +59,12 @@
 ////   items: [
 ////     dropdown_menu.item(attrs: [event.on_click(Renamed)], content: [html.text("Rename")]),
 ////     dropdown_menu.separator(),
-////     dropdown_menu.item(attrs: [event.on_click(Deleted)], content: [html.text("Delete")]),
+////     dropdown_menu.danger_item(attrs: [event.on_click(Deleted)], content: [html.text("Delete")]),
 ////   ],
 //// )
 //// ```
 ////
-//// Separators are not items: `count` and the indexes count items only.
+//// Separators are not items: `labels` and the indexes count items only.
 
 import gamut/internal/attrs
 import gamut/internal/focus
@@ -264,6 +264,10 @@ pub fn on_key(
       Error(Nil) if open ->
         typeahead.on_key(key:, modified:, labels:, active:)
         |> result.map(MoveTo)
+      Ok(_) as keyed -> {
+        typeahead.reset()
+        keyed
+      }
       keyed -> keyed
     }
     case keyed {

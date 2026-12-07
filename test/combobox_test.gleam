@@ -12,6 +12,7 @@ fn render(open, active, query, options) {
     open: open,
     active: active,
     query: query,
+    selected: None,
     options: options,
     on_action: fn(a) { a },
   )
@@ -25,6 +26,7 @@ pub fn input_is_a_list_autocomplete_combobox_test() {
   should.be_true(string.contains(rendered, "aria-autocomplete=\"list\""))
   should.be_true(string.contains(rendered, "aria-expanded=\"false\""))
   should.be_true(string.contains(rendered, "autocomplete=\"off\""))
+  should.be_true(string.contains(rendered, "placeholder=\"Search…\""))
   should.be_false(string.contains(rendered, "role=\"listbox\""))
 }
 
@@ -71,15 +73,60 @@ pub fn keys_follow_the_list_autocomplete_contract_test() {
 pub fn combobox_no_matches_keys_test() {
   combobox.action(key: "Escape", open: True, active: None, count: 0)
   |> should.equal(Ok(Close))
+  combobox.action(key: "ArrowDown", open: False, active: None, count: 0)
+  |> should.equal(Ok(Open(None)))
+  combobox.action(key: "ArrowUp", open: False, active: None, count: 0)
+  |> should.equal(Ok(Open(None)))
   combobox.action(key: "ArrowDown", open: True, active: None, count: 0)
   |> should.equal(Error(Nil))
   combobox.action(key: "Enter", open: True, active: Some(0), count: 0)
   |> should.equal(Error(Nil))
 }
 
-pub fn listbox_is_not_a_tab_stop_test() {
+pub fn listbox_is_labelled_and_not_a_tab_stop_test() {
   let rendered = render(True, None, "a", ["Amsterdam", "Athens"])
 
   should.be_true(string.contains(rendered, "role=\"listbox\""))
+  should.be_true(string.contains(rendered, "aria-labelledby=\"city-label\""))
   should.be_true(string.contains(rendered, "tabindex=\"-1\""))
+}
+
+pub fn stale_active_index_with_no_matches_emits_no_activedescendant_test() {
+  let rendered = render(True, Some(0), "zzz", [])
+
+  should.be_false(string.contains(rendered, "aria-activedescendant"))
+  should.be_true(string.contains(rendered, "role=\"status\""))
+}
+
+pub fn out_of_range_active_index_emits_no_activedescendant_test() {
+  let rendered = render(True, Some(5), "a", ["Amsterdam"])
+
+  should.be_false(string.contains(rendered, "aria-activedescendant"))
+}
+
+pub fn active_highlight_is_not_a_committed_selection_test() {
+  let rendered = render(True, Some(1), "ber", ["Berlin", "Bern"])
+
+  should.be_true(string.contains(rendered, "gamut-select__option--active"))
+  should.be_true(string.contains(rendered, "aria-selected=\"true\""))
+  should.be_false(string.contains(rendered, "gamut-select__option--selected"))
+}
+
+pub fn committed_selection_gets_the_selected_mark_test() {
+  let rendered =
+    combobox.combobox(
+      props: combobox.props(),
+      attrs: [],
+      id: "city",
+      open: True,
+      active: None,
+      query: "Berlin",
+      selected: Some("Berlin"),
+      options: ["Berlin", "Bern"],
+      on_action: fn(a) { a },
+    )
+    |> element.to_string
+
+  should.be_true(string.contains(rendered, "gamut-select__option--selected"))
+  should.be_true(string.contains(rendered, "gamut-select__check"))
 }

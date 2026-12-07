@@ -19,14 +19,14 @@
 
 .gamut-field__error {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--gamut-space-3xs);
   font-size: var(--gamut-text-xs);
   font-weight: 500;
   color: var(--gamut-danger-text);
 }
 
-/* While the error shows, it replaces the help line: one message at a time. */
-.gamut-field:has(.gamut-field__error) .gamut-field__help {
-  display: none;
+.gamut-field__error > .gamut-icon {
+  flex: none;
+  margin-block-start: 0.2em;
 }

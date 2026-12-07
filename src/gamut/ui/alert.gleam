@@ -14,9 +14,10 @@
 //// Tone is never the only signal: pair the callout with an icon from
 //// `gamut/ui/icons` (e.g. `status.check_circle`, `status.info_circle`,
 //// `status.alert_triangle`, `status.x_circle`) and word the message so its
-//// meaning stands alone — the colors only reinforce it. Icons inherit the
-//// alert's text color via `currentColor`, so they pick up the tone for free;
-//// this module deliberately bakes none in.
+//// meaning stands alone — the colors only reinforce it. Direct child icons
+//// and the title from [`body`](#body) take the tone accent
+//// (`--gamut-alert-accent`) while the body text stays in `--gamut-text`;
+//// this module deliberately bakes no icon in.
 ////
 //// ```gleam
 //// alert.alert(
@@ -24,7 +25,15 @@
 ////   attrs: [],
 ////   content: [
 ////     status.check_circle([]),
-////     html.text("Saved. A receipt is on its way."),
+////     alert.body(
+////       title: [html.text("Saved")],
+////       content: [html.text("A receipt is on its way.")],
+////     ),
+////     alert.dismiss(
+////       attrs: [],
+////       label: "Dismiss receipt message",
+////       on_press: ReceiptDismissed,
+////     ),
 ////   ],
 //// )
 //// ```
@@ -32,15 +41,18 @@
 //// Tokens consumed (scoped as `--gamut-alert-*` inside the component class):
 //// Neutral maps to `--gamut-bg-subtle`, `--gamut-text`,
 //// `--gamut-border-subtle`; every other tone maps to its semantic group —
-//// background `--gamut-{tone}-subtle`, text `--gamut-{tone}-text`, border
-//// `--gamut-{tone}` — plus `--gamut-space-m` padding, `--gamut-space-2xs`
-//// gap, and `--gamut-radius-md`.
+//// background `--gamut-{tone}-subtle`, accent `--gamut-{tone}-text` (used by
+//// the direct-child icon and title), border `--gamut-{tone}`, dismiss hover
+//// `--gamut-{tone}-subtle-hover` — while body text uses `--gamut-text`, plus
+//// `--gamut-space-m` padding, `--gamut-space-2xs` gap, and `--gamut-radius-md`.
 
 import gamut/internal/attrs
+import gamut/ui/icons/navigation
 import gamut/ui/tone.{type Tone}
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
+import lustre/event
 
 /// Typed, defaulted configuration for an alert.
 pub type Props {
@@ -66,6 +78,40 @@ pub fn body(
     html.div([attribute.class("gamut-alert__title")], title),
     html.div([], content),
   ])
+}
+
+/// A row of actions inside an alert body. Put the buttons or links the
+/// message needs in `content`.
+pub fn actions(
+  attrs attrs: List(Attribute(msg)),
+  content content: List(Element(msg)),
+) -> Element(msg) {
+  html.div(
+    attrs.merge([attribute.class("gamut-alert__actions")], attrs),
+    content,
+  )
+}
+
+/// A standardized dismiss button for an alert. The alert remains static
+/// markup: your update decides whether the message is removed or only marked
+/// as read.
+pub fn dismiss(
+  attrs attrs: List(Attribute(msg)),
+  label label: String,
+  on_press on_press: msg,
+) -> Element(msg) {
+  html.button(
+    attrs.merge(
+      [
+        attribute.type_("button"),
+        attribute.class("gamut-alert__dismiss"),
+        attribute.aria_label(label),
+        event.on_click(on_press),
+      ],
+      attrs,
+    ),
+    [navigation.x([])],
+  )
 }
 
 /// Render a static alert callout.

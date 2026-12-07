@@ -33,7 +33,7 @@ name = "color-scheme"
 content = "light dark"
 
 [[tools.lustre.html.scripts]]
-content = 'try{var d=document.documentElement,t=localStorage.getItem("gamut-theme"),b=localStorage.getItem("gamut-brand");if(t)d.dataset.theme=t;if(b)d.dataset.brand=b}catch(e){}'
+content = 'try{var d=document.documentElement,t=localStorage.getItem("gamut-theme"),b=localStorage.getItem("gamut-brand");if(t){d.dataset.theme=t;d.style.colorScheme=t}if(b)d.dataset.brand=b}catch(e){}'
 
 [[tools.lustre.html.links]]
 rel = "preload"
@@ -48,7 +48,7 @@ href = "/logo.svg"
 type = "image/svg+xml"
 
 [[tools.lustre.html.stylesheets]]
-href = "/gamut.css"
+href = "/gamut.min.css"
 
 [[tools.lustre.html.stylesheets]]
 href = "/brands/tidewater.css"

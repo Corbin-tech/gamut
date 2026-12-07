@@ -23,6 +23,11 @@
   border-color: var(--gamut-border-control-hover);
 }
 
+.gamut-input:read-only:where(:not(:disabled)) {
+  background-color: var(--gamut-bg-subtle);
+  border-color: var(--gamut-border);
+}
+
 .gamut-input[aria-invalid="true"] {
   border-color: var(--gamut-danger);
 }

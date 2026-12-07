@@ -1,4 +1,5 @@
 import gamut/ui/breadcrumb
+import gleam/list
 import gleam/string
 import gleeunit/should
 import lustre/attribute
@@ -11,7 +12,7 @@ pub fn breadcrumb_renders_labelled_landmark_and_list_test() {
       breadcrumb.breadcrumb(props: breadcrumb.props(), attrs: [], items: [
         breadcrumb.CrumbLink([html.text("Home")], "/"),
         breadcrumb.CrumbLink([html.text("Projects")], "/projects"),
-        breadcrumb.CrumbCurrent([html.text("ui-components")]),
+        breadcrumb.CrumbCurrent([html.text("gamut")]),
       ]),
     )
 
@@ -21,14 +22,17 @@ pub fn breadcrumb_renders_labelled_landmark_and_list_test() {
   should.be_true(string.contains(rendered, "<ol"))
   should.be_true(string.contains(rendered, ">Home</a>"))
   should.be_true(string.contains(rendered, "href=\"/projects\""))
-  should.be_true(string.contains(rendered, ">ui-components</span>"))
+  should.be_true(string.contains(rendered, ">gamut</span>"))
+  string.split(rendered, "gamut-breadcrumb-separator")
+  |> list.length
+  |> should.equal(3)
 }
 
 pub fn breadcrumb_current_page_is_marked_and_not_a_link_test() {
   let rendered =
     element.to_string(
       breadcrumb.breadcrumb(props: breadcrumb.props(), attrs: [], items: [
-        breadcrumb.CrumbCurrent([html.text("ui-components")]),
+        breadcrumb.CrumbCurrent([html.text("gamut")]),
       ]),
     )
 

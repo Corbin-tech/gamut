@@ -71,10 +71,10 @@ test("dialog: locking the scroll does not shift the page", async () => {
   const page = await app.open();
   const edge = () => page.evaluate(() => document.querySelector("#app").getBoundingClientRect().right);
   const before = await edge();
-  assert.ok(
-    await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth > 0),
-    "the page has no classic scrollbar to lose",
-  );
+  const scrollbar = await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth);
+  if (process.platform !== "darwin") {
+    assert.ok(scrollbar > 0, "the page has no classic scrollbar to lose");
+  }
   await openDialog(page);
   assert.equal(await edge(), before, "content moved when the scroll locked");
   await press(page, "Escape");
@@ -95,9 +95,24 @@ test("alert dialog and sheet: Escape returns focus to the invoker", async () => 
   }
 });
 
+test("command palette: Escape returns focus to the invoking control", async () => {
+  const page = await app.open();
+  await trigger(page, "Open the palette").focus();
+  await press(page, "Enter");
+  await page.waitForSelector("#palette");
+  assert.ok(await inside(page, "palette"));
+  await press(page, "Escape");
+  assert.equal(await exists(page, "#palette"), false);
+  assert.equal(await focused(page), "button Open the palette");
+});
+
 test("command palette: arrows move the active command, no results collapses", async () => {
   const page = await app.open();
-  await press(page, "Control+k");
+  await trigger(page, "Open the palette").focus();
+  await press(page, "Enter");
+  await page.waitForSelector("#palette");
+  assert.equal(await page.locator("#palette .gamut-command-palette__search-icon").count(), 1);
+  assert.equal(await page.locator("#palette .gamut-command-palette__footer").count(), 1);
   const input = "#palette input";
   assert.equal(await attr(page, input, "aria-expanded"), "true");
   const first = await attr(page, input, "aria-activedescendant");
@@ -107,8 +122,36 @@ test("command palette: arrows move the active command, no results collapses", as
   await settle(page);
   assert.equal(await attr(page, input, "aria-expanded"), "false");
   assert.equal(await attr(page, input, "aria-activedescendant"), null);
-  await press(page, "Escape");
+  await page.locator(input).fill("Dark");
+  await settle(page);
+  await press(page, "Enter");
   assert.equal(await exists(page, "#palette"), false);
+  assert.equal(await focused(page), "button Open the palette");
+});
+
+test("dialog: hidden/disabled targets are skipped, numeric IDs work, and unmounted modals unlock scroll", async () => {
+  const page = await app.open();
+  const result = await page.evaluate(async () => {
+    const ffi = await import("/ffi/dialog.ffi.mjs");
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div id="42-modal">
+         <input type="hidden" id="m-hidden" />
+         <fieldset disabled><button id="m-fieldset-dis">disabled</button></fieldset>
+         <button id="m-first">first</button>
+         <button id="m-last">last</button>
+         <button id="m-vis-hidden" style="visibility:hidden">invisible</button>
+       </div>`,
+    );
+    ffi.lockScroll();
+    ffi.trapFocus("#42-modal");
+    const firstFocused = document.activeElement?.id;
+    // Remove modal without calling releaseFocus: pruning should unlock scroll.
+    document.getElementById("42-modal").remove();
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    return { firstFocused, overflowAfterUnmount: document.body.style.overflow };
+  });
+  assert.deepEqual(result, { firstFocused: "m-first", overflowAfterUnmount: "" });
 });
 
 test("dialog: releasing a modal below the top one keeps focus and the invoker", async () => {

@@ -81,6 +81,35 @@ function parseOklch(str) {
   return m ? { L: +m[1], C: +m[2], H: +m[3] } : null;
 }
 
+function linearRgbToOklch([r, g, b]) {
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
+  const a = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+  const b2 = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+  const C = Math.hypot(a, b2);
+  const H = C < 1e-6 ? 0 : ((Math.atan2(b2, a) * 180) / Math.PI + 360) % 360;
+  return { L, C, H };
+}
+
+function mixOklch(c1, c2, p1) {
+  const p2 = 1 - p1;
+  const L = c1.L * p1 + c2.L * p2;
+  const C = c1.C * p1 + c2.C * p2;
+  // Achromatic colors have powerless hue (CSS Color 4 §12.2).
+  let H;
+  if (c1.C < 1e-6) H = c2.H;
+  else if (c2.C < 1e-6) H = c1.H;
+  else {
+    let diff = c2.H - c1.H;
+    if (diff > 180) diff -= 360;
+    else if (diff < -180) diff += 360;
+    H = (c1.H + diff * p2 + 360) % 360;
+  }
+  return { L, C, H };
+}
+
 function oklchToLinearRgb({ L, C, H }) {
   const rad = (H * Math.PI) / 180;
   const a = C * Math.cos(rad);
@@ -153,22 +182,38 @@ function parseSemantic(file) {
   return { root, dark };
 }
 
-function resolveColor(name, sem, prim, seen = new Set()) {
+function resolveOklchValue(raw, sem, prim, seen) {
+  const v = raw.trim();
+  if (v === "black") return { L: 0, C: 0, H: 0 };
+  if (v === "white") return { L: 1, C: 0, H: 0 };
+  const varRef = v.match(/^var\((--[a-zA-Z0-9-]+)\)$/);
+  if (varRef) return resolveOklch(varRef[1], sem, prim, new Set(seen));
+  if (v.startsWith("#")) return linearRgbToOklch(hexToLinearRgb(v));
+  const ok = parseOklch(v);
+  if (ok) return ok;
+  const mix = v.match(
+    /^color-mix\(\s*in\s+oklch\s*,\s*([^,]+?)\s+([\d.]+)%\s*,\s*(.+?)\s*\)$/,
+  );
+  if (mix) {
+    const a = resolveOklchValue(mix[1], sem, prim, seen);
+    const b = resolveOklchValue(mix[3], sem, prim, seen);
+    if (a && b) return mixOklch(a, b, parseFloat(mix[2]) / 100);
+  }
+  return null;
+}
+
+function resolveOklch(name, sem, prim, seen = new Set()) {
   if (seen.has(name)) return null;
   seen.add(name);
   const value = sem[name] ?? prim[name];
   if (value === undefined) return null;
-  // Primitives are pre-parsed oklch objects; semantics are value strings.
-  if (typeof value === "object" && value !== null && "L" in value) {
-    return oklchToLinearRgb(value);
-  }
-  const v = value.trim();
-  const varRef = v.match(/^var\((--[a-zA-Z0-9-]+)\)$/);
-  if (varRef) return resolveColor(varRef[1], sem, prim, seen);
-  if (v.startsWith("#")) return hexToLinearRgb(v);
-  const ok = parseOklch(v);
-  if (ok) return oklchToLinearRgb(ok);
-  return null; // color-mix(), keywords — excluded from gated pairs
+  if (typeof value === "object" && value !== null && "L" in value) return value;
+  return resolveOklchValue(value, sem, prim, seen);
+}
+
+function resolveColor(name, sem, prim, seen = new Set()) {
+  const ok = resolveOklch(name, sem, prim, seen);
+  return ok ? oklchToLinearRgb(ok) : null;
 }
 
 // ---------------------------------------------------------------- gate 1
@@ -199,11 +244,17 @@ function contrastGate() {
   const textPairs = [
     ["text", "bg-app"], ["text", "surface"],
     ["text-muted", "bg-app"], ["text-muted", "surface"],
-    ["primary-fg", "primary"], ["primary-fg", "primary-hover"],
-    ["primary-text", "primary-subtle"],
+    ["primary-fg", "primary"], ["primary-fg", "primary-hover"], ["primary-fg", "primary-active"],
+    ["primary-text", "primary-subtle"], ["primary-text", "surface"],
+    ["danger-fg", "danger-active"],
   ];
   for (const tone of ["success", "warning", "danger", "info"]) {
-    textPairs.push([`${tone}-fg`, tone], [`${tone}-fg`, `${tone}-hover`], [`${tone}-text`, `${tone}-subtle`]);
+    textPairs.push(
+      [`${tone}-fg`, tone],
+      [`${tone}-fg`, `${tone}-hover`],
+      [`${tone}-text`, `${tone}-subtle`],
+      [`${tone}-text`, "surface"],
+    );
   }
   // The alert message sits in the text color on each tone's tint.
   for (const tone of ["primary", "success", "warning", "danger", "info"]) {
@@ -214,7 +265,8 @@ function contrastGate() {
   const uiPairs = [
     ["ring-color", "bg-app"], ["ring-color", "surface"],
     ["border-control", "bg-app"], ["border-control", "bg-subtle"],
-    ["border-control", "surface"],
+    ["border-control", "bg-element"], ["border-control", "surface"],
+    ["border-control-hover", "bg-app"], ["border-control-hover", "surface"],
   ];
 
   let checked = 0;
@@ -277,16 +329,23 @@ function grammarGate() {
   const dir = join(ROOT, "priv/static/components");
   const files = readdirSync(dir).filter((f) => f.endsWith(".css"));
 
-  const defined = new Set();
-  const gamutCss = readFileSync(join(ROOT, "priv/static/gamut.css"), "utf8");
+  // Runtime custom properties set inline by Gleam components rather than in CSS.
+  const defined = new Set([
+    "--gamut-icon-turn",
+    "--gamut-icon-dx",
+    "--gamut-icon-dy",
+    "--gamut-context-menu-x",
+    "--gamut-context-menu-y",
+  ]);
+  const gamutCss = stripComments(readFileSync(join(ROOT, "priv/static/gamut.css"), "utf8"));
   for (const m of gamutCss.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)) defined.add(m[1]);
-  const scalesCss = readFileSync(join(ROOT, "priv/static/gamut-scales.css"), "utf8");
+  const scalesCss = stripComments(readFileSync(join(ROOT, "priv/static/gamut-scales.css"), "utf8"));
   for (const m of scalesCss.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)) defined.add(m[1]);
 
   let checked = 0;
   for (const file of files) {
     const path = join(dir, file);
-    const css = readFileSync(path, "utf8");
+    const css = stripComments(readFileSync(path, "utf8"));
     for (const m of css.matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)) defined.add(m[1]);
     const hasReducedMotionStop =
       css.includes("prefers-reduced-motion") &&
@@ -305,7 +364,9 @@ function grammarGate() {
       if (/^box-shadow:/.test(t) && !t.includes("var(")) {
         fail("grammar", `${file}: ad-hoc shadow — ${t}`);
       }
-      if (/transition[^:]*:/.test(t) && /\d+(\.\d+)?m?s\b/.test(t)) {
+      // Allow literal `0s` / `0ms` (zero delay / instant visibility snap),
+      // while rejecting any non-zero literal transition duration.
+      if (/transition[^:]*:/.test(t) && /\b(?!0m?s\b)\d+(\.\d+)?m?s\b/.test(t)) {
         fail("grammar", `${file}: literal transition duration — ${t}`);
       }
       if (/^animation:/.test(t) && /\d+(\.\d+)?s\b/.test(t) && !hasReducedMotionStop) {
@@ -314,7 +375,7 @@ function grammarGate() {
       if (/font-size:/.test(t) && /vw/.test(t) && !/clamp\(/.test(t)) {
         fail("grammar", `${file}: vw-only font-size — ${t}`);
       }
-      for (const v of t.matchAll(/var\((--[a-zA-Z0-9-]+)\)/g)) {
+      for (const v of t.matchAll(/var\(\s*(--[a-zA-Z0-9-]+)\s*[,)]/g)) {
         if (!defined.has(v[1])) fail("grammar", `${file}: unknown token ${v[1]} — ${t}`);
       }
     }

@@ -43,7 +43,7 @@ pub fn pagination_marks_the_current_page_and_disables_the_ends_test() {
       props: pagination.props(),
       attrs: [],
       current: 1,
-      total: 3,
+      total: 20,
       href: fn(page) { "?page=" <> int.to_string(page) },
     )
     |> element.to_string
@@ -53,8 +53,10 @@ pub fn pagination_marks_the_current_page_and_disables_the_ends_test() {
   should.be_true(string.contains(rendered, "aria-current=\"page\""))
   should.be_true(string.contains(rendered, "aria-label=\"Page 2\""))
   should.be_true(string.contains(rendered, "href=\"?page=2\" rel=\"next\""))
-  // On page 1, Previous is plain text, not a link.
+  // On page 1, Previous is a disabled link (`role="link"`, `aria-disabled="true"`).
   should.be_true(string.contains(rendered, "gamut-pagination__link--disabled"))
+  should.be_true(string.contains(rendered, "role=\"link\""))
+  should.be_true(string.contains(rendered, "gamut-pagination__gap-icon"))
   should.be_true(string.contains(rendered, "aria-disabled=\"true\""))
   should.be_false(string.contains(rendered, "rel=\"prev\""))
 }

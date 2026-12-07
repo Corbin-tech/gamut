@@ -6,39 +6,74 @@ import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 
 /// `bookmark` — Ribbon with a notched tail — save for later.
+///
+/// Motion: `bounce`. Opt in with `icon.animated()`.
 pub fn bookmark(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph("M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5"),
+  icon.motion("bounce", "", attrs, [
+    icon.part("M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5", [
+      icon.moving(),
+    ]),
   ])
 }
 
 /// `check` — Single tick stroke — completion.
+///
+/// Motion: `draw`. Opt in with `icon.animated()`.
 pub fn check(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [icon.glyph("M4.5 12.5l5 5L19.5 7")])
+  icon.motion("draw", "", attrs, [
+    icon.part("M4.5 12.5l5 5L19.5 7", [icon.moving(), icon.drawn()]),
+  ])
 }
 
-/// `cog` — Gear wheel with radial teeth — settings.
+/// `cog` — Toothed gear with a hub — settings.
+///
+/// Motion: `rotate`. Opt in with `icon.animated()`.
 pub fn cog(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.motion("rotate", "45", attrs, [
+    icon.part(
+      "M10.25 5.74L10.7 3L13.3 3L13.75 5.74A6.5 6.5 0 0 1 15.19 6.34L17.44 4.72L19.28 6.56L17.66 8.81A6.5 6.5 0 0 1 18.26 10.25L21 10.7L21 13.3L18.26 13.75A6.5 6.5 0 0 1 17.66 15.19L19.28 17.44L17.44 19.28L15.19 17.66A6.5 6.5 0 0 1 13.75 18.26L13.3 21L10.7 21L10.25 18.26A6.5 6.5 0 0 1 8.81 17.66L6.56 19.28L4.72 17.44L6.34 15.19A6.5 6.5 0 0 1 5.74 13.75L3 13.3L3 10.7L5.74 10.25A6.5 6.5 0 0 1 6.34 8.81L4.72 6.56L6.56 4.72L8.81 6.34A6.5 6.5 0 0 1 10.25 5.74z",
+      [icon.moving()],
+    ),
+    icon.part("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0", [icon.moving()]),
+  ])
+}
+
+/// Alias of `cog`.
+pub fn settings(attrs: List(Attribute(msg))) -> Element(msg) {
+  cog(attrs)
+}
+
+/// `command` — Looped square — the command key.
+pub fn command(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
     icon.glyph(
-      "M19 12h2.5M17 17l1.7 1.7M12 19v2.5M7 17l-1.7 1.7M5 12h-2.5M7 7l-1.7-1.7M12 5v-2.5M17 7l1.7-1.7",
+      "M15 6.5v11a2.5 2.5 0 1 0 2.5-2.5h-11A2.5 2.5 0 1 0 9 17.5v-11A2.5 2.5 0 1 0 6.5 9h11A2.5 2.5 0 1 0 15 6.5",
     ),
   ])
 }
 
 /// `copy` — Two offset pages — duplicate.
+///
+/// Motion: `nudge`. Opt in with `icon.animated()`.
 pub fn copy(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph("M8.5 8.5h12v12h-12z"),
-    icon.glyph("M3.5 15.5V3.5h12"),
+  icon.motion("nudge", "", attrs, [
+    icon.part(
+      "M10.5 8.5h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z",
+      [icon.moving(), icon.vector("1", "1")],
+    ),
+    icon.glyph("M3.5 15.5v-10a2 2 0 0 1 2-2h10"),
   ])
 }
 
 /// `download` — Tray with a downward arrow.
+///
+/// Motion: `nudge`. Opt in with `icon.animated()`.
 pub fn download(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph("M12 3.5v11.5M6.5 9.5l5.5 5.5 5.5-5.5"),
+  icon.motion("nudge", "", attrs, [
+    icon.part("M12 3.5v11.5M6.5 9.5l5.5 5.5 5.5-5.5", [
+      icon.moving(),
+      icon.vector("0", "2"),
+    ]),
     icon.glyph("M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"),
   ])
 }
@@ -52,11 +87,24 @@ pub fn filter(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `link` — Two interlocked chain links — hyperlink.
+/// `grip-vertical` — Two columns of dots — drag handle.
+pub fn grip_vertical(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph(
+      "M7.75 5a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0M7.75 12a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0M7.75 19a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0",
+    ),
+    icon.glyph(
+      "M13.75 5a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0M13.75 12a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0M13.75 19a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0",
+    ),
+  ])
+}
+
+/// `link` — Two chain links joined by a bar — hyperlink.
 pub fn link(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M12 7a3 3 0 0 1 0 6H6a3 3 0 0 1 0-6H12"),
-    icon.glyph("M18 11a3 3 0 0 1 0 6H12a3 3 0 0 1 0-6H18"),
+    icon.glyph("M9 17H8A5 5 0 0 1 8 7h1"),
+    icon.glyph("M15 7h1a5 5 0 0 1 0 10h-1"),
+    icon.glyph("M8.5 12h7"),
   ])
 }
 
@@ -68,24 +116,44 @@ pub fn minus(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `more-horizontal` — Three dots in a row — more actions.
 pub fn more_horizontal(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M5 12h.01"),
-    icon.glyph("M12 12h.01"),
-    icon.glyph("M19 12h.01"),
+    icon.glyph("M3.75 12a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0"),
+    icon.glyph("M10.75 12a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0"),
+    icon.glyph("M17.75 12a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0"),
   ])
 }
 
-/// `paperclip` — Nested wire loops — attach a file.
+/// Alias of `more-horizontal`.
+pub fn more(attrs: List(Attribute(msg))) -> Element(msg) {
+  more_horizontal(attrs)
+}
+
+/// `more-vertical` — Three dots in a column — more actions.
+pub fn more_vertical(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M10.75 5a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0"),
+    icon.glyph("M10.75 12a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0"),
+    icon.glyph("M10.75 19a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0-2.5 0"),
+  ])
+}
+
+/// `paperclip` — Wire bent into three nested runs — attach a file.
 pub fn paperclip(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M6 7v8a6 6 0 0 0 12 0V7"),
-    icon.glyph("M10 7v5.5a2 2 0 0 0 4 0V7"),
+    icon.glyph("M10 8.5v7a2 2 0 0 0 4 0V7a4 4 0 0 0-8 0v8a6 6 0 0 0 12 0V8.5"),
   ])
 }
 
-/// `pencil` — Diagonal pencil with an exposed tip — edit.
+/// `pencil` — Diagonal pencil with a ferrule and a sharpened tip — edit.
+///
+/// Motion: `nudge`. Opt in with `icon.animated()`.
 pub fn pencil(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph("M4 20l1.1-4.1L16.9 4.1a2.14 2.14 0 0 1 3 3L8.1 15.9 4 20z"),
+  icon.motion("nudge", "", attrs, [
+    icon.part("M3.5 20.5l1-4.5L16.1 4.4a2.47 2.47 0 0 1 3.5 3.5L8 19.5z", [
+      icon.moving(),
+      icon.vector("-1", "1"),
+    ]),
+    icon.part("M4.5 16L8 19.5", [icon.moving(), icon.vector("-1", "1")]),
+    icon.part("M14 6.5l3.5 3.5", [icon.moving(), icon.vector("-1", "1")]),
   ])
 }
 
@@ -95,39 +163,53 @@ pub fn edit(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `plus` — Cross of two strokes — create.
+///
+/// Motion: `rotate`. Opt in with `icon.animated()`.
 pub fn plus(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [icon.glyph("M12 5v14M5 12h14")])
-}
-
-/// `share` — Three nodes linked in a triangle — share.
-pub fn share(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph("M9.5 5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
-    icon.glyph("M2 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
-    icon.glyph("M17 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
-    icon.glyph("M8.75 10.63L7.75 12.37"),
-    icon.glyph("M15.25 10.63L16.25 12.37"),
-    icon.glyph("M11 18h2"),
+  icon.motion("rotate", "90", attrs, [
+    icon.part("M12 5v14M5 12h14", [icon.moving()]),
   ])
 }
 
-/// `sliders` — Three tracks with staggered knobs — adjust levels.
+/// `redo` — Arrow curling back to the right — redo.
+pub fn redo(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M20 9H9.5a5.5 5.5 0 0 0 0 11H14"),
+    icon.glyph("M16 5l4 4-4 4"),
+  ])
+}
+
+/// `share` — One node branching to two — share.
+///
+/// Motion: `draw`. Opt in with `icon.animated()`.
+pub fn share(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.motion("draw", "", attrs, [
+    icon.glyph("M15 5.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+    icon.glyph("M4 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+    icon.glyph("M15 18.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+    icon.part("M8.65 13.27l6.7 3.96", [icon.moving(), icon.drawn()]),
+    icon.part("M15.35 6.77l-6.7 3.96", [icon.moving(), icon.drawn()]),
+  ])
+}
+
+/// `sliders` — Two tracks with offset knobs — adjust levels.
 pub fn sliders(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M4 6h16"),
-    icon.glyph("M6 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
-    icon.glyph("M4 12h16"),
-    icon.glyph("M14 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
-    icon.glyph("M4 18h16"),
-    icon.glyph("M6 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
+    icon.glyph("M3 8h3.5M11.5 8H21"),
+    icon.glyph("M6.5 8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+    icon.glyph("M3 16h9.5M17.5 16H21"),
+    icon.glyph("M12.5 16a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
   ])
 }
 
 /// `trash` — Lidded bin with vertical ribs — delete.
+///
+/// Motion: `lift`. Opt in with `icon.animated()`.
 pub fn trash(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph(
+  icon.motion("lift", "", attrs, [
+    icon.part(
       "M4 6.5h16M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5v1.5",
+      [icon.moving()],
     ),
     icon.glyph(
       "M6.5 6.5l.7 12.1A2 2 0 0 0 9.2 20.5h5.6a2 2 0 0 0 2-1.9l.7-12.1",
@@ -136,10 +218,28 @@ pub fn trash(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `upload` — Tray with an upward arrow.
-pub fn upload(attrs: List(Attribute(msg))) -> Element(msg) {
+/// Alias of `trash`.
+pub fn delete(attrs: List(Attribute(msg))) -> Element(msg) {
+  trash(attrs)
+}
+
+/// `undo` — Arrow curling back to the left — undo.
+pub fn undo(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M12 15V3.5M6.5 9l5.5-5.5L17.5 9"),
+    icon.glyph("M4 9h10.5a5.5 5.5 0 0 1 0 11H10"),
+    icon.glyph("M8 5L4 9l4 4"),
+  ])
+}
+
+/// `upload` — Tray with an upward arrow.
+///
+/// Motion: `nudge`. Opt in with `icon.animated()`.
+pub fn upload(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.motion("nudge", "", attrs, [
+    icon.part("M12 15V3.5M6.5 9l5.5-5.5L17.5 9", [
+      icon.moving(),
+      icon.vector("0", "-2"),
+    ]),
     icon.glyph("M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"),
   ])
 }

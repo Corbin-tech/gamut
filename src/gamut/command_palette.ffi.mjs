@@ -4,14 +4,20 @@
 const shortcuts = new Map()
 
 export function listenShortcut(key, callback) {
-  const previous = shortcuts.get(key)
+  if (typeof document === "undefined") return
+  const target = key.toLowerCase()
+  const previous = shortcuts.get(target)
   if (previous != null) document.removeEventListener("keydown", previous)
   const onKeyDown = (event) => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === key) {
+    if (
+      (event.metaKey || event.ctrlKey) &&
+      !event.altKey &&
+      event.key.toLowerCase() === target
+    ) {
       event.preventDefault()
       callback()
     }
   }
-  shortcuts.set(key, onKeyDown)
+  shortcuts.set(target, onKeyDown)
   document.addEventListener("keydown", onKeyDown)
 }

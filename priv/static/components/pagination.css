@@ -55,12 +55,16 @@
   color: var(--gamut-text-muted);
 }
 
+.gamut-pagination__gap-icon {
+  display: block;
+}
+
 @media (forced-colors: active) {
-  .gamut-pagination__link[aria-current="page"] {
+  .gamut-pagination__link[aria-current="page"],
+  .gamut-pagination__link[aria-current="page"]:hover {
     background-color: Highlight;
     border-color: Highlight;
     color: HighlightText;
-    forced-color-adjust: none;
   }
 
   .gamut-pagination__link--disabled {

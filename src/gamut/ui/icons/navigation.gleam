@@ -20,6 +20,11 @@ pub fn arrow_right(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M4 12h16M13 6l7 6-7 6")])
 }
 
+/// `arrow-up-right` — Diagonal arrow pointing up and right.
+pub fn arrow_up_right(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [icon.glyph("M6 18L18 6M8 6h10v10")])
+}
+
 /// `arrow-up` — Upward arrow with an open V-head.
 pub fn arrow_up(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M12 20V4M6 11l6-7 6 7")])
@@ -43,6 +48,30 @@ pub fn chevron_right(attrs: List(Attribute(msg))) -> Element(msg) {
 /// `chevron-up` — Upward-facing angled bracket.
 pub fn chevron_up(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [icon.glyph("M6 15l6-6 6 6")])
+}
+
+/// `chevrons-left` — Two left-facing brackets — jump to the first.
+pub fn chevrons_left(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M11.5 6l-6 6 6 6"),
+    icon.glyph("M18.5 6l-6 6 6 6"),
+  ])
+}
+
+/// `chevrons-right` — Two right-facing brackets — jump to the last.
+pub fn chevrons_right(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M5.5 6l6 6-6 6"),
+    icon.glyph("M12.5 6l6 6-6 6"),
+  ])
+}
+
+/// `chevrons-up-down` — Opposed up and down brackets — open a list of choices.
+pub fn chevrons_up_down(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M7.5 9L12 4.5 16.5 9"),
+    icon.glyph("M7.5 15l4.5 4.5 4.5-4.5"),
+  ])
 }
 
 /// `external-link` — Arrow escaping a broken box — opens somewhere else.
@@ -94,25 +123,46 @@ pub fn panel_left(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `refresh-cw` — Two arrows chasing around one circle — synchronize.
-pub fn refresh_cw(attrs: List(Attribute(msg))) -> Element(msg) {
+/// `panel-right` — Screen split by a right-hand panel.
+pub fn panel_right(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M3.5 12A8.5 8.5 0 0 1 18 6M15 6L18 6 18 3"),
-    icon.glyph("M20.5 12A8.5 8.5 0 0 1 6 18M9 18L6 18 6 21"),
+    icon.glyph(
+      "M4.5 4H19.5A1.5 1.5 0 0 1 21 5.5v13A1.5 1.5 0 0 1 19.5 20H4.5A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4",
+    ),
+    icon.glyph("M15 4v16"),
+  ])
+}
+
+/// `refresh-cw` — Two arrows chasing around one circle — synchronize.
+///
+/// Motion: `rotate`. Opt in with `icon.animated()`.
+pub fn refresh_cw(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.motion("rotate", "180", attrs, [
+    icon.part("M3.5 12A8.5 8.5 0 0 1 18 6M15 6L18 6 18 3", [icon.moving()]),
+    icon.part("M20.5 12A8.5 8.5 0 0 1 6 18M9 18L6 18 6 21", [icon.moving()]),
   ])
 }
 
 /// `search` — Circle lens with a diagonal handle.
+///
+/// Motion: `nudge`. Opt in with `icon.animated()`.
 pub fn search(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph("M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0"),
-    icon.glyph("M16.6 16.6L21 21"),
+  icon.motion("nudge", "", attrs, [
+    icon.part("M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0", [
+      icon.moving(),
+      icon.vector("-1", "-1"),
+    ]),
+    icon.part("M16.6 16.6L21 21", [icon.moving(), icon.vector("-1", "-1")]),
   ])
 }
 
 /// `x` — Two crossing strokes — the universal close affordance.
+///
+/// Motion: `rotate`. Opt in with `icon.animated()`.
 pub fn x(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [icon.glyph("M6 6l12 12M18 6L6 18")])
+  icon.motion("rotate", "90", attrs, [
+    icon.part("M6 6l12 12M18 6L6 18", [icon.moving()]),
+  ])
 }
 
 /// Alias of `x`.

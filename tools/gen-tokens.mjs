@@ -33,11 +33,18 @@ function declarations(css) {
 }
 
 // The text between the brace at `open` and the brace that closes it.
+// Skips quoted strings so `{` or `}` inside a string never upsets depth.
 function block(css, open) {
   let depth = 0;
   for (let i = open; i < css.length; i++) {
-    if (css[i] === "{") depth++;
-    else if (css[i] === "}" && --depth === 0) return css.slice(open + 1, i);
+    const c = css[i];
+    if (c === '"' || c === "'") {
+      i++;
+      while (i < css.length && css[i] !== c) i += css[i] === "\\" ? 2 : 1;
+      continue;
+    }
+    if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) return css.slice(open + 1, i);
   }
   throw new Error("unbalanced braces in priv/static/gamut.css");
 }
@@ -60,17 +67,28 @@ function withoutAtRules(css) {
 // layer, wherever in the layer they sit. The values inside @media blocks
 // (dark scheme, reduced motion) are overrides, not defaults.
 const gamutCss = stripComments(readFileSync(join(ROOT, "priv/static/gamut.css"), "utf8"));
-const LAYER = "@layer gamut.tokens {";
-const layerAt = gamutCss.indexOf(LAYER);
-if (layerAt === -1) throw new Error(`no "${LAYER}" block in priv/static/gamut.css`);
-const semantic = declarations(withoutAtRules(block(gamutCss, layerAt + LAYER.length - 1)));
+const layerMatch = gamutCss.match(/@layer\s+gamut\.tokens\s*\{/);
+if (!layerMatch) throw new Error('no "@layer gamut.tokens {" block in priv/static/gamut.css');
+const layerOpen = layerMatch.index + layerMatch[0].length - 1;
+const semantic = declarations(withoutAtRules(block(gamutCss, layerOpen)));
 if (semantic.size === 0) throw new Error("the gamut.tokens layer declares no tokens");
 
 const componentDir = join(ROOT, "priv/static/components");
+const seen = new Set(semantic.keys());
 const components = readdirSync(componentDir)
   .filter((f) => f.endsWith(".css"))
   .sort()
-  .map((f) => ({ file: f, tokens: declarations(readFileSync(join(componentDir, f), "utf8")) }))
+  .map((f) => {
+    const raw = declarations(readFileSync(join(componentDir, f), "utf8"));
+    const own = new Map();
+    for (const [k, v] of raw) {
+      if (!seen.has(k)) {
+        seen.add(k);
+        own.set(k, v);
+      }
+    }
+    return { file: f, tokens: own };
+  })
   .filter((c) => c.tokens.size > 0);
 
 const all = new Map(semantic);

@@ -20,6 +20,15 @@
     visibility 0s linear var(--gamut-motion-duration-quick);
 }
 
+/* Bridge the offset gap between trigger and card so the pointer can move
+   onto the card without dropping :hover (WCAG 1.4.13). */
+.gamut-hover-card::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--gamut-floating-offset) * -1);
+  z-index: -1;
+}
+
 /* Show after a beat; hide at once. The card is inside the anchor, so the
    pointer can move onto it and it stays (WCAG 1.4.13). */
 .gamut-hover-card-anchor:hover > .gamut-hover-card,
@@ -33,7 +42,7 @@
 .gamut-hover-card-anchor[data-dismissed] > .gamut-hover-card {
   visibility: hidden;
   opacity: 0;
-  transition-delay: var(--gamut-motion-duration-instant);
+  transition-delay: 0s;
 }
 
 @media (prefers-reduced-motion: reduce) {

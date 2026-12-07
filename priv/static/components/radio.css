@@ -114,6 +114,7 @@
 /* Convenience label wrapper from radio.labeled/1. */
 .gamut-radio-label {
   font-size: var(--gamut-text-sm);
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: var(--gamut-space-2xs);
@@ -122,15 +123,28 @@
 
 /* Forced colors repaint backgrounds, so the dot is named in system colors. */
 @media (forced-colors: active) {
-  .gamut-radio__visual {
+  .gamut-radio__visual,
+  .gamut-radio__input:hover + .gamut-radio__visual {
     border-color: ButtonText;
   }
 
-  .gamut-radio__visual::after {
+  .gamut-radio__visual::after,
+  .gamut-radio__input:checked:hover + .gamut-radio__visual::after {
     background-color: Highlight;
   }
 
-  .gamut-radio__input:checked + .gamut-radio__visual {
+  .gamut-radio__input:checked + .gamut-radio__visual,
+  .gamut-radio__input:checked:hover + .gamut-radio__visual {
     border-color: Highlight;
+  }
+
+  .gamut-radio__input:disabled + .gamut-radio__visual,
+  .gamut-radio__input:checked:disabled + .gamut-radio__visual {
+    opacity: 1;
+    border-color: GrayText;
+  }
+
+  .gamut-radio__input:disabled + .gamut-radio__visual::after {
+    background-color: GrayText;
   }
 }

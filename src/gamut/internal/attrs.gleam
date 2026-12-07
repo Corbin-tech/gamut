@@ -6,7 +6,7 @@
 
 import gleam/list
 import gleam/string
-import lustre/vdom/vattr.{type Attribute, Attribute}
+import lustre/vdom/vattr.{type Attribute, Attribute, Property}
 
 /// Merge library default attributes with user-supplied ones.
 ///
@@ -63,4 +63,40 @@ fn class_value(attrs: List(Attribute(msg))) -> String {
   })
   |> string.join(" ")
   |> string.trim
+}
+
+/// Split attributes into `#(control_attrs, wrapper_attrs)` for composite
+/// widgets whose outer element wraps an inner interactive control (such as
+/// `date_picker` inside a `field`).
+pub fn split_control(
+  attrs: List(Attribute(msg)),
+) -> #(List(Attribute(msg)), List(Attribute(msg))) {
+  list.partition(attrs, is_control_attr)
+}
+
+/// Whether `attrs` contains an attribute or property with `target` name.
+pub fn has(attrs: List(Attribute(msg)), target: String) -> Bool {
+  list.any(attrs, fn(attr) {
+    case attr {
+      Attribute(name: name, ..) | Property(name: name, ..) -> name == target
+      _ -> False
+    }
+  })
+}
+
+fn is_control_attr(attr: Attribute(msg)) -> Bool {
+  case attr {
+    Attribute(name: name, ..) | Property(name: name, ..) ->
+      case name {
+        "disabled"
+        | "required"
+        | "aria-describedby"
+        | "aria-invalid"
+        | "aria-required"
+        | "aria-label"
+        | "aria-labelledby" -> True
+        _ -> False
+      }
+    _ -> False
+  }
 }

@@ -25,10 +25,20 @@ test("combobox: type, arrow, Enter chooses; Escape closes then clears", async ()
   await press(page, "ArrowDown");
   const active = await attr(page, "#city", "aria-activedescendant");
   assert.equal(await attr(page, "#" + active, "aria-selected"), "true");
+  assert.equal(await page.locator(`#${active}.gamut-select__option--selected`).count(), 0);
   await press(page, "Enter");
   assert.equal(await attr(page, "#city", "aria-expanded"), "false");
-  assert.notEqual(await city.inputValue(), "li");
+  const chosen = await city.inputValue();
+  assert.notEqual(chosen, "li");
   assert.equal(await focusedId(page), "city");
+  // Reopening marks only the committed value with the selected check mark.
+  await press(page, "ArrowDown");
+  assert.equal(await page.locator("#city-listbox .gamut-select__option--selected .gamut-select__check").count(), 1);
+  // Empty result after Escape + ArrowDown must never emit a dangling aria-activedescendant.
+  await city.fill("zzz");
+  await settle(page);
+  await press(page, "Escape", "ArrowDown");
+  assert.equal(await attr(page, "#city", "aria-activedescendant"), null);
   await page.keyboard.type("x");
   await press(page, "Escape");
   assert.equal(await attr(page, "#city", "aria-expanded"), "false");
@@ -75,8 +85,7 @@ test("select: typing a letter moves to the option that starts with it", async ()
   await press(page, "Enter", "a");
   assert.equal(await attr(page, "#plan", "aria-activedescendant"), "plan-option-2");
   await press(page, "Escape");
-  // Closed: a letter opens the list on the match.
-  await page.waitForTimeout(600);
+  // Closed: Escape cleared the typeahead buffer, so typing immediately matches "s".
   await press(page, "s");
   assert.equal(await attr(page, "#plan", "aria-expanded"), "true");
   assert.equal(await attr(page, "#plan", "aria-activedescendant"), "plan-option-1");

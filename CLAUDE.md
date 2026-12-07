@@ -1,7 +1,7 @@
 # gamut — agent notes
 
 Gleam design system for Lustre. Read DESIGN.md for the token contract and
-CONTRIBUTING.md for the component rules. ROADMAP.md is the plan.
+CONTRIBUTING.md for the component rules.
 
 - Check everything with `tools/ci.sh`. It is the same script CI runs and it
   prints one line per check. Do not run the steps one at a time unless one
@@ -11,7 +11,7 @@ CONTRIBUTING.md for the component rules. ROADMAP.md is the plan.
   - `priv/static/gamut-scales.css` and `src/gamut/internal/scales.gleam` ←
     `tools/gen-scales.mjs` (curves in `tools/scale-core.mjs`)
   - `src/gamut/ui/icons/*.gleam` ← `tools/gen-icons.mjs`
-    (masters in `icons/src/`)
+    (masters in `icons/src/`, soft style in `icons/soft/`)
   - `examples/showcase/src/showcase/icon_index.gleam` ←
     `tools/gen-icon-index.mjs` (reads the icon catalog; run it after
     `gen-icons.mjs`)

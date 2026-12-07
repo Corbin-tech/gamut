@@ -34,6 +34,7 @@
 - `on_escape` and `return_focus` moved from `popover` and `dropdown_menu` to `floating`, where every overlay can use them. (Unreleased v0.2 API.)
 
 ### Fixed
+- Showcase: a failed copy reports a danger toast instead of claiming success, and the first page load leaves the skip link as the first tab stop.
 - Dialogs: `Escape` closes after a press on the overlay; locking the page scroll no longer shifts the layout by the scrollbar's width.
 - Toasts: an auto-dismiss timer waits while the pointer is over the region or focus is inside it; dismissing from the keyboard no longer drops focus to the page.
 - `resizable`: a drag ends when the button is released outside the window.

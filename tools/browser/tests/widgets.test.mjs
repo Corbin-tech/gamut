@@ -56,6 +56,27 @@ test("theme: the choice is applied and survives a reload", async () => {
   assert.equal(await attr(page, "html", "data-theme"), "dark");
 });
 
+
+test("copy failure is reported instead of shown as success", async () => {
+  const page = await app.open();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error("denied")) },
+    });
+  });
+  await page.locator(".code-copy").first().click();
+  await page.waitForSelector(".gamut-toast--danger");
+  const text = await page.locator(".gamut-toast--danger").first().textContent();
+  assert.match(text, /Copy failed/);
+});
+
+test("initial load: the skip link is the first tab stop", async () => {
+  const page = await app.open("#/guides");
+  await press(page, "Tab");
+  assert.equal(await focused(page), "a Skip to content");
+});
+
 test("component pages: every page renders without an error", async () => {
   const page = await app.open("#/components");
   const links = await page.evaluate(() =>

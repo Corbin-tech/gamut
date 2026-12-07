@@ -200,6 +200,7 @@ pub type Msg {
   RadiusChanged(String)
   CustomReset
   CodeCopied(String)
+  CopyFinished(Bool)
   TokensRead(defined: String, read: String)
   SetMode(Option(theme.Mode))
   ControlsToggled
@@ -353,7 +354,7 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       effect.from(fn(dispatch) {
         on_hash_change(fn(hash) { dispatch(RouteChanged(hash)) })
       }),
-      route_effect(route),
+      route_effect(route, False),
       command_palette.shortcut("k", PaletteAction(command_palette.Open)),
     ]),
   )
@@ -372,11 +373,15 @@ fn parse_route(hash: String) -> Route {
   }
 }
 
-/// After a route renders: a page moves focus to its heading and reads its
-/// tokens; the overview scrolls to its anchor, if any.
-fn route_effect(route: Route) -> Effect(Msg) {
+/// After a route renders: a client-side page move focuses its heading and
+/// reads its tokens; the overview scrolls to its anchor, if any. The first
+/// load does not move focus, so the skip link stays the first tab stop.
+fn route_effect(route: Route, focus_page: Bool) -> Effect(Msg) {
   let title = effect.from(fn(_) { set_title(route_title(route)) })
-  let page = effect.before_paint(fn(_, _) { focus_page_heading() })
+  let page = case focus_page {
+    True -> effect.before_paint(fn(_, _) { focus_page_heading() })
+    False -> effect.none()
+  }
   case route {
     // Before paint: the new view never shows a frame at the old scroll
     // position, which read as a flash.
@@ -472,7 +477,7 @@ fn reveal_current() -> Nil
 fn set_hash(hash: String) -> Nil
 
 @external(javascript, "./showcase/route.ffi.mjs", "copyText")
-fn copy_text(text: String) -> Nil
+fn copy_text(text: String, callback: fn(Bool) -> Nil) -> Nil
 
 @external(javascript, "./showcase/route.ffi.mjs", "observeSections")
 fn observe_sections(callback: fn(String) -> Nil) -> Nil
@@ -488,7 +493,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       // there and the scroll spy is running. Doing either again flashes.
       let fx = case model.route, route {
         Overview(_), Overview(_) -> effect.none()
-        _, _ -> route_effect(route)
+        _, _ -> route_effect(route, True)
       }
       #(
         Model(
@@ -531,8 +536,20 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     CodeCopied(code) -> #(
       model,
       effect.from(fn(dispatch) {
-        copy_text(code)
-        dispatch(ToastShown(tone.Success, "Copied to the clipboard."))
+        copy_text(code, fn(copied) { dispatch(CopyFinished(copied)) })
+      }),
+    )
+    CopyFinished(copied) -> #(
+      model,
+      effect.from(fn(dispatch) {
+        case copied {
+          True -> dispatch(ToastShown(tone.Success, "Copied to the clipboard."))
+          False ->
+            dispatch(ToastShown(
+              tone.Danger,
+              "Copy failed. Select and copy the text manually.",
+            ))
+        }
       }),
     )
     TokensRead(defined, read) -> #(

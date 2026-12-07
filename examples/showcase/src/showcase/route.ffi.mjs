@@ -104,8 +104,15 @@ export function setHash(hash) {
   window.location.hash = hash
 }
 
-export function copyText(text) {
-  navigator.clipboard?.writeText(text).catch(() => {})
+export function copyText(text, callback) {
+  if (!navigator.clipboard?.writeText) {
+    callback(false)
+    return
+  }
+  navigator.clipboard.writeText(text).then(
+    () => callback(true),
+    () => callback(false),
+  )
 }
 
 // The skip link: put focus on the page's <main>, which scrolls it into

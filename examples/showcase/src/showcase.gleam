@@ -404,6 +404,12 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
   case msg {
     RouteChanged(hash) -> {
       let route = parse_route(hash)
+      // An anchor inside the overview: the browser has already jumped
+      // there and the scroll spy is running. Doing either again flashes.
+      let fx = case model.route, route {
+        Overview(_), Overview(_) -> effect.none()
+        _, _ -> route_effect(route)
+      }
       #(
         Model(
           ..model,
@@ -411,7 +417,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
           page_tokens: TokensLoading,
           page: page_from_hash(hash),
         ),
-        route_effect(route),
+        fx,
       )
     }
     SectionSeen(id) -> #(Model(..model, active_section: id), effect.none())
@@ -935,7 +941,7 @@ fn route_key(route: Route) -> String {
 }
 
 fn overview(model: Model) -> Element(Msg) {
-  html.main([attribute.class("showcase-main page-enter")], [
+  html.main([attribute.class("showcase-main")], [
     tokens_section(model),
     typography_section(),
     buttons_section(),

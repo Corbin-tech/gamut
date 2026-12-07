@@ -193,6 +193,8 @@
 /* Anchored sections clear the sticky header. */
 html {
   scroll-padding-top: 7.5rem;
+  /* No elastic overscroll: the sticky header and the page stay put. */
+  overscroll-behavior-y: none;
 }
 
 /* A new page arrives with a short rise: under 200ms, opacity and

@@ -52,26 +52,44 @@ export function today() {
 // Scroll spy for the overview nav: report the section that crosses the
 // upper middle of the viewport. One observer at a time.
 let sectionObserver = null
+let lastSection = ""
 
 export function observeSections(callback) {
   sectionObserver?.disconnect()
+  lastSection = ""
+  const sections = [...document.querySelectorAll("section.showcase-section[id]")]
   sectionObserver = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue
-        const id = entry.target.id
-        callback(id)
-        // Keep the current link visible in the nav strip on small screens.
-        document
-          .querySelector(`.showcase-nav a[href="#${id}"]`)
-          ?.scrollIntoView({ block: "nearest", inline: "nearest" })
+    () => {
+      // The current section is the last one whose top has passed 35% of
+      // the viewport. Measured, not taken from the entries: a jump can
+      // skip sections without a crossing being reported for them.
+      let id = sections[0]?.id ?? ""
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= innerHeight * 0.35) id = section.id
       }
+      // Report changes only: every report re-renders the page.
+      if (id === lastSection) return
+      lastSection = id
+      callback(id)
+      revealNavLink(id)
     },
-    { rootMargin: "-30% 0px -60% 0px" },
+    { rootMargin: "-35% 0px -64% 0px" },
   )
-  for (const section of document.querySelectorAll("section.showcase-section[id]")) {
-    sectionObserver.observe(section)
-  }
+  for (const section of sections) sectionObserver.observe(section)
+}
+
+// Keep the current link visible in the nav strip by scrolling the strip
+// sideways only. scrollIntoView would also scroll the page, which fights
+// the visitor's own scrolling.
+function revealNavLink(id) {
+  const strip = document.querySelector(".showcase-nav")
+  const link = strip?.querySelector(`a[href="#${id}"]`)
+  if (link == null) return
+  const left = link.offsetLeft - strip.offsetLeft
+  const right = left + link.offsetWidth
+  if (left < strip.scrollLeft) strip.scrollTo({ left: left - 16 })
+  else if (right > strip.scrollLeft + strip.clientWidth)
+    strip.scrollTo({ left: right - strip.clientWidth + 16 })
 }
 
 export function setHash(hash) {

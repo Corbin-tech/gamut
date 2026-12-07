@@ -4,6 +4,7 @@
 //// stylesheet at runtime, so the token list cannot go out of date.
 
 import gleam/list
+import gleam/string
 
 /// The accessibility basis of a component.
 pub type Pattern {
@@ -35,8 +36,8 @@ pub fn all() -> List(Entry) {
   [
     Entry(
       slug: "button",
-      group: "buttons",
-      summary: "Four variants × three sizes, typed so that an invalid pair does not compile.",
+      group: "actions",
+      summary: "Five variants × three sizes, typed so that an invalid pair does not compile.",
       pattern: Native("<button>"),
       css: "button",
       code: "button.button(
@@ -89,7 +90,7 @@ pub fn all() -> List(Entry) {
     ),
     Entry(
       slug: "kbd",
-      group: "forms",
+      group: "data",
       summary: "A keyboard key, for shortcut hints in running text.",
       pattern: Native("<kbd>"),
       css: "kbd",
@@ -210,7 +211,7 @@ pub fn all() -> List(Entry) {
     ),
     Entry(
       slug: "separator",
-      group: "data",
+      group: "layout",
       summary: "A horizontal <hr> or a vertical role=\"separator\" divider.",
       pattern: Native("<hr>"),
       css: "separator",
@@ -221,7 +222,7 @@ pub fn all() -> List(Entry) {
     ),
     Entry(
       slug: "skeleton",
-      group: "data",
+      group: "feedback",
       summary: "A loading placeholder. It is hidden from assistive technology.",
       pattern: NoPattern(
         "Announce loading from a parent role=\"status\" region.",
@@ -234,7 +235,7 @@ pub fn all() -> List(Entry) {
     ),
     Entry(
       slug: "spinner",
-      group: "data",
+      group: "feedback",
       summary: "An activity indicator that stops under reduced motion.",
       pattern: NoPattern(
         "Announce activity from a parent role=\"status\" region.",
@@ -256,7 +257,7 @@ pub fn all() -> List(Entry) {
     ),
     Entry(
       slug: "breadcrumb",
-      group: "feedback",
+      group: "navigation",
       summary: "A trail of links in a nav landmark, with the current page marked.",
       pattern: Apg("Breadcrumb", apg <> "breadcrumb/"),
       css: "breadcrumb",
@@ -284,7 +285,7 @@ pub fn all() -> List(Entry) {
     ),
     Entry(
       slug: "tabs",
-      group: "disclosures",
+      group: "navigation",
       summary: "A tab list with roving tabindex. Focus follows the selection.",
       pattern: Apg("Tabs", apg <> "tabs/"),
       css: "tabs",
@@ -301,7 +302,7 @@ pub fn all() -> List(Entry) {
     ),
     Entry(
       slug: "accordion",
-      group: "disclosures",
+      group: "layout",
       summary: "Stacked disclosure headers in headings. The open set lives in your model.",
       pattern: Apg("Accordion", apg <> "accordion/"),
       css: "accordion",
@@ -318,7 +319,7 @@ pub fn all() -> List(Entry) {
     ),
     Entry(
       slug: "collapsible",
-      group: "disclosures",
+      group: "layout",
       summary: "One disclosure button and its content, with a height transition.",
       pattern: Apg("Disclosure", apg <> "disclosure/"),
       css: "collapsible",
@@ -333,7 +334,7 @@ pub fn all() -> List(Entry) {
     ),
     Entry(
       slug: "tooltip",
-      group: "disclosures",
+      group: "overlays",
       summary: "A CSS-only description that shows on hover and focus.",
       pattern: Apg("Tooltip", apg <> "tooltip/"),
       css: "tooltip",
@@ -346,7 +347,7 @@ pub fn all() -> List(Entry) {
     ),
     Entry(
       slug: "dialog",
-      group: "dialogs",
+      group: "overlays",
       summary: "A controlled modal dialog. The trap and release effects own focus.",
       pattern: Apg("Dialog (Modal)", apg <> "dialog-modal/"),
       css: "dialog",
@@ -361,7 +362,7 @@ dialog.dialog(
     ),
     Entry(
       slug: "alert_dialog",
-      group: "dialogs",
+      group: "overlays",
       summary: "A dialog that interrupts to confirm a destructive action.",
       pattern: Apg("Alert Dialog", apg <> "alertdialog/"),
       css: "dialog",
@@ -375,7 +376,7 @@ dialog.dialog(
     ),
     Entry(
       slug: "sheet",
-      group: "dialogs",
+      group: "overlays",
       summary: "A modal dialog anchored to one edge of the viewport.",
       pattern: Apg("Dialog (Modal)", apg <> "dialog-modal/"),
       css: "dialog",
@@ -443,7 +444,7 @@ popover.Props(..popover.props(), placement: floating.Placement(floating.Top, flo
     ),
     Entry(
       slug: "select",
-      group: "overlays",
+      group: "forms",
       summary: "A select-only combobox. Focus stays on the control; aria-activedescendant tracks the highlighted option.",
       pattern: Apg(
         "Select-Only Combobox",
@@ -463,7 +464,7 @@ popover.Props(..popover.props(), placement: floating.Placement(floating.Top, flo
     ),
     Entry(
       slug: "toast",
-      group: "overlays",
+      group: "feedback",
       summary: "Notifications in a polite live region. Errors are alerts and never time out.",
       pattern: Apg("Alert (live regions)", apg <> "alert/"),
       css: "toast",
@@ -480,7 +481,7 @@ toast.region(props: toast.region_props(), attrs: [], content: [
     ),
     Entry(
       slug: "slider",
-      group: "overlays",
+      group: "forms",
       summary: "A native range input, painted with accent-color.",
       pattern: Apg("Slider", apg <> "slider/"),
       css: "slider",
@@ -495,7 +496,7 @@ toast.region(props: toast.region_props(), attrs: [], content: [
     ),
     Entry(
       slug: "table",
-      group: "overlays",
+      group: "data",
       summary: "A data table with a caption, header scopes, sortable columns, and a keyboard-scrollable wrapper.",
       pattern: Apg("Table", apg <> "table/"),
       css: "table",
@@ -513,7 +514,7 @@ toast.region(props: toast.region_props(), attrs: [], content: [
     ),
     Entry(
       slug: "pagination",
-      group: "overlays",
+      group: "data",
       summary: "Page links in a labelled nav landmark, with the current page marked.",
       pattern: NoPattern(
         "A labelled nav landmark of links, aria-current on the current page.",
@@ -529,7 +530,7 @@ toast.region(props: toast.region_props(), attrs: [], content: [
     ),
     Entry(
       slug: "toggle",
-      group: "overlays",
+      group: "forms",
       summary: "One on/off button with aria-pressed, in outline or ghost style.",
       pattern: Apg("Button (toggle)", apg <> "button/"),
       css: "toggle-group",
@@ -542,7 +543,7 @@ toast.region(props: toast.region_props(), attrs: [], content: [
     ),
     Entry(
       slug: "label",
-      group: "overlays",
+      group: "forms",
       summary: "A native label with an optional required mark that assistive technology skips.",
       pattern: Native("<label>"),
       css: "label",
@@ -555,7 +556,7 @@ toast.region(props: toast.region_props(), attrs: [], content: [
     ),
     Entry(
       slug: "combobox",
-      group: "power",
+      group: "forms",
       summary: "A text input that suggests options as you type. You own the query and the filtering.",
       pattern: Apg(
         "Combobox (list autocomplete)",
@@ -575,7 +576,7 @@ toast.region(props: toast.region_props(), attrs: [], content: [
     ),
     Entry(
       slug: "command_palette",
-      group: "power",
+      group: "overlays",
       summary: "A modal search box of commands, opened with Meta+K or Ctrl+K.",
       pattern: Apg("Combobox in a modal Dialog", apg <> "combobox/"),
       css: "command-palette",
@@ -592,7 +593,7 @@ command_palette.command_palette(
     ),
     Entry(
       slug: "date_picker",
-      group: "power",
+      group: "forms",
       summary: "A calendar grid with one tab stop and the full keyboard contract; every string is a prop.",
       pattern: Apg(
         "Date Picker Dialog",
@@ -612,7 +613,7 @@ command_palette.command_palette(
     ),
     Entry(
       slug: "navigation_menu",
-      group: "power",
+      group: "navigation",
       summary: "Site navigation: page links and disclosure sections in a labelled nav landmark.",
       pattern: Apg(
         "Disclosure Navigation Menu",
@@ -633,7 +634,7 @@ command_palette.command_palette(
     ),
     Entry(
       slug: "context_menu",
-      group: "power",
+      group: "overlays",
       summary: "A menu for a region, from a right click, Shift+F10, or the Menu key.",
       pattern: Apg("Menu", apg <> "menubar/"),
       css: "menu",
@@ -649,7 +650,7 @@ command_palette.command_palette(
     ),
     Entry(
       slug: "hover_card",
-      group: "power",
+      group: "overlays",
       summary: "A CSS-only preview of a link's destination, on hover or focus, after a delay.",
       pattern: NoPattern(
         "Tooltip timing and WCAG 1.4.13; the card is a preview, hidden from assistive technology.",
@@ -665,7 +666,7 @@ command_palette.command_palette(
     ),
     Entry(
       slug: "scroll_area",
-      group: "power",
+      group: "layout",
       summary: "A named, focusable region with quiet native scrollbars.",
       pattern: NoPattern(
         "A focusable region, so keyboard users can scroll it (WCAG 2.1.1).",
@@ -679,7 +680,7 @@ command_palette.command_palette(
     ),
     Entry(
       slug: "resizable",
-      group: "power",
+      group: "layout",
       summary: "Two panels and a window-splitter handle: drag it, or move it with the arrow keys.",
       pattern: Apg("Window Splitter", apg <> "windowsplitter/"),
       css: "resizable",
@@ -696,7 +697,7 @@ resizable.resizable(
     ),
     Entry(
       slug: "sidebar",
-      group: "power",
+      group: "navigation",
       summary: "An app layout with a labelled aside that the user can hide; it stacks on narrow screens.",
       pattern: Apg("Disclosure (the toggle)", apg <> "disclosure/"),
       css: "sidebar",
@@ -798,6 +799,177 @@ pub fn keys(slug: String) -> List(#(String, String)) {
       #("Enter, Space", "Sort by the column"),
     ]
     "scroll_area" -> [#("Arrow keys, Page Up, Page Down", "Scroll the region")]
+    _ -> []
+  }
+}
+
+/// The overview sections that hold components, in page order: id, title.
+pub const groups = [
+  #("actions", "Actions"),
+  #("forms", "Forms"),
+  #("data", "Data display"),
+  #("feedback", "Feedback"),
+  #("overlays", "Overlays"),
+  #("navigation", "Navigation"),
+  #("layout", "Layout"),
+]
+
+/// A module name as a reader says it: `alert_dialog` is "Alert dialog".
+pub fn title(slug: String) -> String {
+  case string.split(slug, "_") {
+    [first, ..rest] -> string.join([string.capitalise(first), ..rest], " ")
+    [] -> slug
+  }
+}
+
+/// Every entry of a group, by name.
+pub fn in_group(group: String) -> List(Entry) {
+  all()
+  |> list.filter(fn(entry) { entry.group == group })
+  |> list.sort(fn(a, b) { string.compare(a.slug, b.slug) })
+}
+
+/// The typed options of a module: name, values, default. Everything else
+/// (events, ids, native attributes) goes through `attrs`.
+pub fn options(slug: String) -> List(#(String, String, String)) {
+  let size = #("size", "Sm · Md · Lg", "Md")
+  let placement = #(
+    "placement",
+    "floating.Placement(side, align)",
+    "Bottom, Start",
+  )
+  let dialog = [
+    #("id", "String", "\"\""),
+    #("show_close", "Bool", "True"),
+    #("close_label", "String", "\"Close\""),
+    #("on_close", "Option(msg)", "None"),
+  ]
+  case slug {
+    "button" -> [
+      #("variant", "Solid · Outline · Soft · Ghost · Danger", "Solid"),
+      size,
+      #("button.busy()", "attribute: a ring before the label", "—"),
+      #("button.icon_only(label:)", "attributes: a square, named button", "—"),
+    ]
+    "toggle" -> [#("variant", "Outline · Ghost", "Outline"), size]
+    "toggle_group" -> [
+      #("orientation", "Inline · Stacked", "Inline"),
+      #("ToggleProps.size", "Sm · Md · Lg", "Md"),
+    ]
+    "input" | "textarea" | "checkbox" | "switch" | "spinner" | "avatar" -> [
+      size,
+    ]
+    "radio" -> [size, #("group orientation", "Stacked · Inline", "Stacked")]
+    "select" -> [size, placement, #("placeholder", "String", "\"Select…\"")]
+    "field" -> [#("disabled", "Bool", "False")]
+    "label" -> [
+      #("required", "Bool", "False"),
+      #("disabled", "Bool", "False"),
+    ]
+    "badge" -> [
+      #("variant", "Solid · Subtle", "Solid"),
+      #(
+        "tone",
+        "Neutral · Primary · Success · Warning · Danger · Info",
+        "Neutral",
+      ),
+      #("size", "Sm · Md", "Md"),
+    ]
+    "alert" -> [
+      #(
+        "tone",
+        "Neutral · Primary · Success · Warning · Danger · Info",
+        "Neutral",
+      ),
+      #("alert.body(title:, content:)", "a title in the tone color", "—"),
+    ]
+    "toast" -> [
+      #(
+        "tone",
+        "Neutral · Primary · Success · Warning · Danger · Info",
+        "Neutral",
+      ),
+      #("dismiss_label", "String", "\"Dismiss\""),
+    ]
+    "progress" -> [
+      #("mode", "Determinate(value, max) · Indeterminate", "Determinate"),
+      #("size", "Sm · Md", "Md"),
+    ]
+    "skeleton" -> [#("shape", "Line · Circle · Rect", "Line")]
+    "table" -> [
+      #("density", "Compact · Comfortable", "Comfortable"),
+      #("striped", "Bool", "False"),
+    ]
+    "tabs" -> [#("orientation", "Horizontal · Vertical", "Horizontal")]
+    "separator" -> [#("orientation", "Horizontal · Vertical", "Horizontal")]
+    "accordion" -> [
+      #("separators", "Hairline · Gap", "Hairline"),
+      #("level", "H2 · H3 · H4 · H5 · H6", "H3"),
+    ]
+    "collapsible" -> [#("marker", "Chevron · Plus", "Chevron")]
+    "tooltip" -> [
+      #("id", "String", "\"\""),
+      #("placement", "Top · Bottom", "Top"),
+    ]
+    "dialog" -> dialog
+    "alert_dialog" -> [
+      #("id", "String", "\"\""),
+      #("show_close", "Bool", "False"),
+      #("close_label", "String", "\"Close\""),
+      #("on_close", "Option(msg)", "None"),
+    ]
+    "sheet" -> [#("side (argument)", "Left · Right · Bottom", "—"), ..dialog]
+    "popover" -> [placement, #("label", "String", "\"\"")]
+    "dropdown_menu" -> [
+      placement,
+      #("dropdown_menu.danger_item", "a destructive entry", "—"),
+    ]
+    "hover_card" -> [placement]
+    "combobox" -> [placement, #("empty_label", "String", "\"No matches\"")]
+    "navigation_menu" -> [#("label", "String", "\"Main\""), placement]
+    "context_menu" -> [#("label", "String", "\"\"")]
+    "command_palette" -> [
+      #("id", "String", "\"\""),
+      #("label", "String", "\"Command palette\""),
+      #("placeholder", "String", "\"Type a command or search…\""),
+      #("empty_label", "String", "\"No results\""),
+    ]
+    "date_picker" -> [
+      #("week_start", "Monday · Sunday", "Monday"),
+      #(
+        "month_names, weekday_names, weekday_abbreviations",
+        "List(String)",
+        "English",
+      ),
+      #(
+        "previous_month_label, next_month_label, dialog_label",
+        "String",
+        "English",
+      ),
+      #("placeholder", "String", "English"),
+      #("format", "fn(Date) -> String", "ISO 8601"),
+      placement,
+    ]
+    "pagination" -> [
+      #("siblings", "Int", "1"),
+      #("label, previous_label, next_label", "String", "English"),
+      #("page_label", "fn(Int) -> String", "\"Page N\""),
+    ]
+    "resizable" -> [
+      #("orientation", "Horizontal · Vertical", "Horizontal"),
+      #("min, max, step", "Int (percent)", "15, 85, 5"),
+      #("label", "String", "\"Resize\""),
+    ]
+    "scroll_area" -> [
+      #("orientation", "Vertical · Horizontal · Both", "Vertical"),
+      #("label", "String", "\"\""),
+    ]
+    "sidebar" -> [#("label", "String", "\"Sidebar\"")]
+    "breadcrumb" -> [#("label", "String", "\"Breadcrumb\"")]
+    "floating" -> [
+      #("side", "Top · Bottom · Left · Right", "Bottom"),
+      #("align", "Start · Center · End", "Start"),
+    ]
     _ -> []
   }
 }

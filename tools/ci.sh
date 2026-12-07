@@ -41,6 +41,7 @@ brand() {
 generated_in_sync() {
   generated_state >"$log.before" &&
     node tools/gen-scales.mjs && node tools/gen-icons.mjs &&
+    node tools/gen-icon-index.mjs &&
     node tools/gen-tokens.mjs && node tools/gen-bundle.mjs &&
     brand tidewater 195 && brand flare 350 &&
     generated_state >"$log.after" || return 1

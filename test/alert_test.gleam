@@ -50,3 +50,13 @@ pub fn alert_accepts_role_via_attrs_test() {
 
   should.be_true(string.contains(rendered, "role=\"alert\""))
 }
+
+pub fn alert_body_wraps_title_and_content_test() {
+  let rendered =
+    alert.body(title: [html.text("Saved")], content: [html.text("Done.")])
+    |> element.to_string
+
+  should.be_true(string.contains(rendered, "gamut-alert__body"))
+  should.be_true(string.contains(rendered, "gamut-alert__title"))
+  should.be_true(string.contains(rendered, "Saved"))
+}

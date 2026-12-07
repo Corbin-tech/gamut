@@ -25,7 +25,10 @@ step() {
 
 # A checksum of every file the generators can write.
 generated_state() {
-  find priv/static src/gamut -type f | LC_ALL=C sort | xargs cksum
+  {
+    find priv/static src/gamut -type f
+    echo examples/showcase/src/showcase/icon_index.gleam
+  } | LC_ALL=C sort | xargs cksum
 }
 
 # Write a brand file only once its generator has succeeded: a failed run

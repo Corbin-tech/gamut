@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Corbin-tech/ui-components/main/docs/logo.svg" alt="The gamut logo: a giraffe in a rainbow birthday hat" width="120"></p>
+<p align="center"><img src="docs/logo.svg" alt="The gamut logo: a giraffe in a rainbow birthday hat" width="120"></p>
 
 # gamut
 
@@ -10,9 +10,9 @@ The opinionated design system for [Lustre](https://lustre.build) — typed Gleam
 
 > **Status:** pre-1.0. Minor releases can break the API; see the [stability policy](https://hexdocs.pm/gamut/stability.html).
 
-![gamut showcase — light mode](https://raw.githubusercontent.com/Corbin-tech/ui-components/main/docs/showcase-light.png)
-![gamut showcase — dark mode](https://raw.githubusercontent.com/Corbin-tech/ui-components/main/docs/showcase-dark.png)
-![gamut showcase — button component detail](https://raw.githubusercontent.com/Corbin-tech/ui-components/main/docs/showcase-buttons.png)
+![gamut showcase — light mode](docs/showcase-light.png)
+![gamut showcase — dark mode](docs/showcase-dark.png)
+![gamut showcase — button component detail](docs/showcase-buttons.png)
 
 ## Why gamut
 

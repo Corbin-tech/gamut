@@ -74,20 +74,15 @@ Every component, token, and icon with live theme/brand toggles.
 ## Quality gates
 
 ```sh
-node tools/check-design.mjs
+tools/ci.sh                  # every CI check, one line each
+node tools/check-design.mjs  # only the design gates
 ```
 
-The CI-enforceable rules: a WCAG contrast matrix over every semantic pair across light, dark, and each brand preset; the `max ≤ 2.5 × min` zoom-safety rule for fluid tokens; and the component-CSS grammar (semantic tokens only, no gradients, token-only radius/shadow, motion-token durations). Runs on every push via `.github/workflows/ci.yml`.
+The design gates are the CI-enforceable rules: a WCAG contrast matrix over every semantic pair across light, dark, and each brand preset; the `max ≤ 2.5 × min` zoom-safety rule for fluid tokens; and the component-CSS grammar (semantic tokens only, no gradients, token-only radius/shadow, motion-token durations). Runs on every push via `.github/workflows/ci.yml`.
 
-## Milestones
+## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) for what comes next.
-
-| Milestone | Scope |
-|---|---|
-| **v0.1 Foundation** | Token contract, fluid scales, motion system, brand presets, 25 typed components (button → dialog) + 105 stroke icons |
-| **v0.2 Overlays** | Collision-aware positioning engine: popover, dropdown menu, select, toast, table, slider… |
-| **v0.3 Power patterns** | Combobox, command palette, carousel, tree view, resizable… |
+v0.1 "Foundation" is the token contract, fluid scales, motion system, brand presets, 25 typed components, and 105 stroke icons. See [ROADMAP.md](ROADMAP.md) for what comes next.
 
 ## Documentation
 

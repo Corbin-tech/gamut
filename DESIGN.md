@@ -59,7 +59,7 @@ CSS-first: transitions, `@starting-style`, and keyframes, all reading `--gamut-m
 - Pointer targets ≥ 24×24. No color-only state. Live regions exist in the DOM before announcements.
 - The default face is **Instrument Sans** — a self-hosted characterful variable grotesque (SIL OFL 1.1, license in `priv/static/fonts/OFL.txt`), subset to latin + latin-ext, loaded by `fonts.css` from the entry stylesheet.
 
-## Icon grammar (v0.1: ~100 stroke masters)
+## Icon grammar (v0.1: 105 stroke masters)
 
 - 24px grid, 1px safe zone, 2px stroke, round caps + joins, `fill="none"`, `stroke="currentColor"`.
 - Corner radii 2px (≥8px elements) / 1px (<8px) / 2.41px at 90° diagonal meets; ≥2px element spacing; pixel-grid aligned; kebab-case names.

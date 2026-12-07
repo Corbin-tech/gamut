@@ -67,3 +67,12 @@ pub fn keys_follow_the_list_autocomplete_contract_test() {
   combobox.action(key: "Escape", open: False, active: None, count: 3)
   |> should.equal(Ok(Clear))
 }
+
+pub fn combobox_no_matches_keys_test() {
+  combobox.action(key: "Escape", open: True, active: None, count: 0)
+  |> should.equal(Ok(Close))
+  combobox.action(key: "ArrowDown", open: True, active: None, count: 0)
+  |> should.equal(Error(Nil))
+  combobox.action(key: "Enter", open: True, active: Some(0), count: 0)
+  |> should.equal(Error(Nil))
+}

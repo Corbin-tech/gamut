@@ -57,6 +57,23 @@
   transition-delay: var(--gamut-tooltip-show-delay);
 }
 
+/* Bridge the gap between trigger and bubble so the pointer can cross it
+   without leaving the wrapper. */
+.gamut-tooltip:hover::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+}
+
+.gamut-tooltip--top:hover::after {
+  bottom: 100%;
+}
+
+.gamut-tooltip--bottom:hover::after {
+  top: 100%;
+}
+
 /* Reduced motion: the show delay is part of the motion budget — collapse it
    with the duration tokens so the bubble appears without the beat. */
 @media (prefers-reduced-motion: reduce) {

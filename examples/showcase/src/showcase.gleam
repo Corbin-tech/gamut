@@ -194,6 +194,7 @@ pub type Model {
     // icons
     icon_style: IconStyle,
     icons_animated: Bool,
+    icon_size: Int,
   )
 }
 
@@ -271,6 +272,7 @@ pub type Msg {
   SidebarToggled
   IconStyleSet(IconStyle)
   IconsAnimatedToggled
+  IconSizeSet(Int)
 }
 
 // ——— app ——————————————————————————————————————————————————————————————————
@@ -362,6 +364,7 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       sidebar_open: True,
       icon_style: Stroke,
       icons_animated: False,
+      icon_size: 24,
     ),
     effect.batch([
       mode_effect(mode),
@@ -811,6 +814,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       Model(..model, icons_animated: !model.icons_animated),
       effect.none(),
     )
+    IconSizeSet(size) -> #(Model(..model, icon_size: size), effect.none())
     ItalicToggled -> #(Model(..model, italic: !model.italic), effect.none())
 
     // The combobox recipe: you own the query and the filtering.
@@ -3540,6 +3544,10 @@ fn icons_section(model: Model) -> Element(Msg) {
     True -> [icon.animated()]
     False -> []
   }
+  let icon_attrs = [
+    attribute.style("font-size", int.to_string(model.icon_size) <> "px"),
+    ..motion_attrs
+  ]
   let cell = fn(
     entry: #(String, String, String, fn(List(Attribute(Msg))) -> Element(Msg)),
   ) {
@@ -3553,7 +3561,7 @@ fn icons_section(model: Model) -> Element(Msg) {
           event.on_click(CodeCopied(category <> "." <> function <> "([])")),
         ],
         [
-          render(motion_attrs),
+          render(icon_attrs),
           html.span([attribute.class("icon-name")], [text(name)]),
         ],
       ),
@@ -3571,7 +3579,7 @@ fn icons_section(model: Model) -> Element(Msg) {
     intro: int.to_string(total)
       <> " "
       <> style_name
-      <> " icons, drawn on one 24 px grid. An icon is a 1em square in the text color. Press one to copy its call; import its module from gamut/ui/icons/. Soft is a piloted second tone style; Animate opts in to the icons that carry a motion.",
+      <> " icons, drawn on one 24 px grid. An icon is a 1em square in the text color. Press one to copy its call; import its module from gamut/ui/icons/. Soft is a piloted second tone style; Animate opts in to the icons that carry a motion. Preview them at 16, 20 or 24 px.",
     content: [
       html.div([attribute.class("filter-row")], [
         label.label(
@@ -3606,6 +3614,15 @@ fn icons_section(model: Model) -> Element(Msg) {
             icon_style_toggle(model, Soft, "Soft pilot"),
           ],
         ),
+        toggle_group.toggle_group(
+          props: toggle_group.props(),
+          attrs: [attribute.aria_label("Icon preview size")],
+          content: [
+            icon_size_toggle(model, 16),
+            icon_size_toggle(model, 20),
+            icon_size_toggle(model, 24),
+          ],
+        ),
         toggle.toggle(
           props: toggle.props(),
           attrs: [event.on_click(IconsAnimatedToggled)],
@@ -3627,6 +3644,15 @@ fn icons_section(model: Model) -> Element(Msg) {
         ])
       })
     ],
+  )
+}
+
+fn icon_size_toggle(model: Model, size: Int) -> Element(Msg) {
+  toggle_group.toggle(
+    props: toggle_group.ToggleProps(size: toggle_group.Sm),
+    attrs: [event.on_click(IconSizeSet(size))],
+    pressed: model.icon_size == size,
+    content: [text(int.to_string(size) <> " px")],
   )
 }
 

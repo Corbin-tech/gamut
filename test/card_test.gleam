@@ -1,6 +1,6 @@
 import gamut/ui/card
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/attribute
 import lustre/element
 import lustre/element/html
@@ -29,15 +29,11 @@ pub fn card_renders_panel_and_sections_test() {
 pub fn card_sections_merge_user_attrs_test() {
   let rendered =
     element.to_string(
-      card.card(
-        attrs: [attribute.class("billing-panel")],
-        content: [
-          card.card_content(
-            attrs: [attribute.class("prose")],
-            content: [html.text("Body")],
-          ),
-        ],
-      ),
+      card.card(attrs: [attribute.class("billing-panel")], content: [
+        card.card_content(attrs: [attribute.class("prose")], content: [
+          html.text("Body"),
+        ]),
+      ]),
     )
 
   should.be_true(string.contains(rendered, "gamut-card billing-panel"))

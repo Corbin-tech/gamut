@@ -386,8 +386,8 @@ fn demo_block(label: String, content: List(Element(Msg))) -> Element(Msg) {
 }
 
 // A demo block whose first content is a heading: no label above it — a
-// kicker/eyebrow over a heading is banned outright (craft floor), so the
-// heading speaks for itself.
+// small label above a heading only competes with it, so the heading
+// speaks for itself.
 fn demo_block_unlabelled(content: List(Element(Msg))) -> Element(Msg) {
   html.div([attribute.class("demo-block")], content)
 }
@@ -863,7 +863,7 @@ fn demo_card() -> Element(Msg) {
   card.card(attrs: [attribute.class("demo-card")], content: [
     card.card_header(attrs: [], content: [
       html.h3([], [text("Usage this month")]),
-      html.p([attribute.class("card-kicker")], [text("4,182 of 5,000 renders")]),
+      html.p([attribute.class("card-figure")], [text("4,182 of 5,000 renders")]),
     ]),
     card.card_content(attrs: [], content: [
       html.p([], [

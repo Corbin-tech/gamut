@@ -1,12 +1,11 @@
 import gamut/ui/input
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/attribute
 import lustre/element
 
 pub fn input_renders_default_classes_test() {
-  let rendered =
-    element.to_string(input.input(props: input.props(), attrs: []))
+  let rendered = element.to_string(input.input(props: input.props(), attrs: []))
 
   should.be_true(string.contains(rendered, "gamut-input"))
   should.be_true(string.contains(rendered, "gamut-input--md"))
@@ -29,17 +28,14 @@ pub fn input_renders_size_classes_test() {
 pub fn input_passes_attrs_through_test() {
   let rendered =
     element.to_string(
-      input.input(
-        props: input.props(),
-        attrs: [
-          attribute.type_("email"),
-          attribute.placeholder("you@example.com"),
-          attribute.name("email"),
-          attribute.required(True),
-          attribute.disabled(True),
-          attribute.aria_invalid("true"),
-        ],
-      ),
+      input.input(props: input.props(), attrs: [
+        attribute.type_("email"),
+        attribute.placeholder("you@example.com"),
+        attribute.name("email"),
+        attribute.required(True),
+        attribute.disabled(True),
+        attribute.aria_invalid("true"),
+      ]),
     )
 
   should.be_true(string.contains(rendered, "type=\"email\""))

@@ -47,48 +47,36 @@ pub fn chevron_up(attrs: List(Attribute(msg))) -> Element(msg) {
 
 /// `external-link` — Arrow escaping a broken box — opens somewhere else.
 pub fn external_link(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M14 3h7v7"),
-      icon.glyph("M10 14L21 3"),
-      icon.glyph("M4 10v9a1 1 0 0 0 1 1h9"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M14 3h7v7"),
+    icon.glyph("M10 14L21 3"),
+    icon.glyph("M4 10v9a1 1 0 0 0 1 1h9"),
+  ])
 }
 
 /// `home` — Gable-roofed house with a door.
 pub fn home(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M4 11.5L12 4l8 7.5"),
-      icon.glyph("M5.5 10.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-9.5"),
-      icon.glyph("M10 21v-5.5h4V21"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M4 11.5L12 4l8 7.5"),
+    icon.glyph("M5.5 10.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-9.5"),
+    icon.glyph("M10 21v-5.5h4V21"),
+  ])
 }
 
 /// `log-in` — Open door with an arrow entering — sign in.
 pub fn log_in(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"),
-      icon.glyph("M4 12h12M12 8.5l4 3.5-4 3.5"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"),
+    icon.glyph("M4 12h12M12 8.5l4 3.5-4 3.5"),
+  ])
 }
 
 /// `log-out` — Open door with an arrow leaving — sign out.
 pub fn log_out(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"),
-      icon.glyph("M16 12H4M8 8.5L4 12l4 3.5"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"),
+    icon.glyph("M16 12H4M8 8.5L4 12l4 3.5"),
+  ])
 }
 
 /// `menu` — Three horizontal bars — hamburger menu.
@@ -98,35 +86,28 @@ pub fn menu(attrs: List(Attribute(msg))) -> Element(msg) {
 
 /// `panel-left` — Screen split by a side panel — sidebar toggle.
 pub fn panel_left(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M4.5 4H19.5A1.5 1.5 0 0 1 21 5.5v13A1.5 1.5 0 0 1 19.5 20H4.5A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4"),
-      icon.glyph("M9 4v16"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph(
+      "M4.5 4H19.5A1.5 1.5 0 0 1 21 5.5v13A1.5 1.5 0 0 1 19.5 20H4.5A1.5 1.5 0 0 1 3 18.5v-13A1.5 1.5 0 0 1 4.5 4",
+    ),
+    icon.glyph("M9 4v16"),
+  ])
 }
 
 /// `refresh-cw` — Two arrows chasing around one circle — synchronize.
 pub fn refresh_cw(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M3.5 12A8.5 8.5 0 0 1 18 6M15 6L18 6 18 3"),
-      icon.glyph("M20.5 12A8.5 8.5 0 0 1 6 18M9 18L6 18 6 21"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M3.5 12A8.5 8.5 0 0 1 18 6M15 6L18 6 18 3"),
+    icon.glyph("M20.5 12A8.5 8.5 0 0 1 6 18M9 18L6 18 6 21"),
+  ])
 }
 
 /// `search` — Circle lens with a diagonal handle.
 pub fn search(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0"),
-      icon.glyph("M16.6 16.6L21 21"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0"),
+    icon.glyph("M16.6 16.6L21 21"),
+  ])
 }
 
 /// `x` — Two crossing strokes — the universal close affordance.

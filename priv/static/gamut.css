@@ -177,7 +177,7 @@
     }
   }
 
-  /* Light: re-declared at any scope so wrapper-level theming works. */
+  /* Light: forced via data-theme="light" (set on <html>). */
   [data-theme="light"] {
     color-scheme: light;
     --gamut-surface: #fff;

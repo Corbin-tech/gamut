@@ -1,6 +1,6 @@
 import gamut/ui/kbd
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/attribute
 import lustre/element
 import lustre/element/html
@@ -15,10 +15,9 @@ pub fn kbd_renders_chip_test() {
 pub fn kbd_merges_user_attrs_test() {
   let rendered =
     element.to_string(
-      kbd.kbd(
-        [attribute.class("palette-key"), attribute.id("key-k")],
-        [html.text("K")],
-      ),
+      kbd.kbd([attribute.class("palette-key"), attribute.id("key-k")], [
+        html.text("K"),
+      ]),
     )
 
   // Library classes first, user classes after; other attrs pass through.

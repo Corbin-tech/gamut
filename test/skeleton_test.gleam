@@ -1,6 +1,6 @@
 import gamut/ui/skeleton
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/attribute
 import lustre/element
 
@@ -25,10 +25,7 @@ pub fn skeleton_renders_shape_classes_test() {
 
   let rect =
     element.to_string(
-      skeleton.skeleton(
-        props: skeleton.Props(shape: skeleton.Rect),
-        attrs: [],
-      ),
+      skeleton.skeleton(props: skeleton.Props(shape: skeleton.Rect), attrs: []),
     )
   should.be_true(string.contains(rect, "gamut-skeleton--rect"))
 }
@@ -36,10 +33,9 @@ pub fn skeleton_renders_shape_classes_test() {
 pub fn skeleton_merges_user_classes_test() {
   let rendered =
     element.to_string(
-      skeleton.skeleton(
-        props: skeleton.props(),
-        attrs: [attribute.class("title-line")],
-      ),
+      skeleton.skeleton(props: skeleton.props(), attrs: [
+        attribute.class("title-line"),
+      ]),
     )
 
   should.be_true(string.contains(rendered, "gamut-skeleton--line title-line"))

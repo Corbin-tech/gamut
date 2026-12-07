@@ -15,6 +15,7 @@
 //
 // Run: node tools/gen-icons.mjs (--check validates without writing)
 
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -190,5 +191,9 @@ ${entries}
 `,
   );
   console.log("wrote src/gamut/ui/icons/catalog.gleam");
+
+  // Emit gleam-formatted output so `gleam format --check` and the CI sync
+  // check agree.
+  execFileSync("gleam", ["format", OUT], { stdio: "inherit" });
 }
 console.log(`\n${iconCount} icons ${CHECK_ONLY ? "validated" : "→ functions generated"} (${warnings} safe-zone warnings).`);

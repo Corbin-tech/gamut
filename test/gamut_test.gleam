@@ -1,7 +1,7 @@
 import gamut/ui/button
+import gleam/string
 import gleeunit
 import gleeunit/should
-import gleam/string
 import lustre/element
 import lustre/element/html
 
@@ -12,11 +12,9 @@ pub fn main() -> Nil {
 pub fn button_renders_default_classes_test() {
   let rendered =
     element.to_string(
-      button.button(
-        props: button.props(),
-        attrs: [],
-        content: [html.text("Save")],
-      ),
+      button.button(props: button.props(), attrs: [], content: [
+        html.text("Save"),
+      ]),
     )
 
   should.be_true(string.contains(rendered, "gamut-button--solid"))

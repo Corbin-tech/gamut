@@ -57,10 +57,7 @@ pub fn card_header(
   attrs attrs: List(Attribute(msg)),
   content content: List(Element(msg)),
 ) -> Element(msg) {
-  html.div(
-    attrs.merge([attribute.class("gamut-card-header")], attrs),
-    content,
-  )
+  html.div(attrs.merge([attribute.class("gamut-card-header")], attrs), content)
 }
 
 /// Render the body section: padded, no rules.
@@ -68,10 +65,7 @@ pub fn card_content(
   attrs attrs: List(Attribute(msg)),
   content content: List(Element(msg)),
 ) -> Element(msg) {
-  html.div(
-    attrs.merge([attribute.class("gamut-card-content")], attrs),
-    content,
-  )
+  html.div(attrs.merge([attribute.class("gamut-card-content")], attrs), content)
 }
 
 /// Render the bottom section: padded, hairline rule above, laid out as a row.
@@ -82,8 +76,5 @@ pub fn card_footer(
   attrs attrs: List(Attribute(msg)),
   content content: List(Element(msg)),
 ) -> Element(msg) {
-  html.div(
-    attrs.merge([attribute.class("gamut-card-footer")], attrs),
-    content,
-  )
+  html.div(attrs.merge([attribute.class("gamut-card-footer")], attrs), content)
 }

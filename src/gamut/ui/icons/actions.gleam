@@ -7,7 +7,9 @@ import lustre/element.{type Element}
 
 /// `bookmark` — Ribbon with a notched tail — save for later.
 pub fn bookmark(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [icon.glyph("M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5")])
+  icon.icon(attrs, [
+    icon.glyph("M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5"),
+  ])
 }
 
 /// `check` — Single tick stroke — completion.
@@ -17,51 +19,45 @@ pub fn check(attrs: List(Attribute(msg))) -> Element(msg) {
 
 /// `cog` — Gear wheel with radial teeth — settings.
 pub fn cog(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
-      icon.glyph("M19 12h2.5M17 17l1.7 1.7M12 19v2.5M7 17l-1.7 1.7M5 12h-2.5M7 7l-1.7-1.7M12 5v-2.5M17 7l1.7-1.7"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
+    icon.glyph(
+      "M19 12h2.5M17 17l1.7 1.7M12 19v2.5M7 17l-1.7 1.7M5 12h-2.5M7 7l-1.7-1.7M12 5v-2.5M17 7l1.7-1.7",
+    ),
+  ])
 }
 
 /// `copy` — Two offset pages — duplicate.
 pub fn copy(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M8.5 8.5h12v12h-12z"),
-      icon.glyph("M3.5 15.5V3.5h12"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M8.5 8.5h12v12h-12z"),
+    icon.glyph("M3.5 15.5V3.5h12"),
+  ])
 }
 
 /// `download` — Tray with a downward arrow.
 pub fn download(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M12 3.5v11.5M6.5 9.5l5.5 5.5 5.5-5.5"),
-      icon.glyph("M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M12 3.5v11.5M6.5 9.5l5.5 5.5 5.5-5.5"),
+    icon.glyph("M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"),
+  ])
 }
 
 /// `filter` — Funnel narrowing to a spout — filter a list.
 pub fn filter(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [icon.glyph("M5 4H19A1 1 0 0 1 19.8 5.62L14 13.5V20M10 20V13.5L4.2 5.62A1 1 0 0 1 5 4")])
+  icon.icon(attrs, [
+    icon.glyph(
+      "M5 4H19A1 1 0 0 1 19.8 5.62L14 13.5V20M10 20V13.5L4.2 5.62A1 1 0 0 1 5 4",
+    ),
+  ])
 }
 
 /// `link` — Two interlocked chain links — hyperlink.
 pub fn link(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M12 7a3 3 0 0 1 0 6H6a3 3 0 0 1 0-6H12"),
-      icon.glyph("M18 11a3 3 0 0 1 0 6H12a3 3 0 0 1 0-6H18"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M12 7a3 3 0 0 1 0 6H6a3 3 0 0 1 0-6H12"),
+    icon.glyph("M18 11a3 3 0 0 1 0 6H12a3 3 0 0 1 0-6H18"),
+  ])
 }
 
 /// `minus` — Single horizontal stroke — remove or collapse.
@@ -71,30 +67,26 @@ pub fn minus(attrs: List(Attribute(msg))) -> Element(msg) {
 
 /// `more-horizontal` — Three dots in a row — more actions.
 pub fn more_horizontal(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M5 12h.01"),
-      icon.glyph("M12 12h.01"),
-      icon.glyph("M19 12h.01"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M5 12h.01"),
+    icon.glyph("M12 12h.01"),
+    icon.glyph("M19 12h.01"),
+  ])
 }
 
 /// `paperclip` — Nested wire loops — attach a file.
 pub fn paperclip(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M6 7v8a6 6 0 0 0 12 0V7"),
-      icon.glyph("M10 7v5.5a2 2 0 0 0 4 0V7"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M6 7v8a6 6 0 0 0 12 0V7"),
+    icon.glyph("M10 7v5.5a2 2 0 0 0 4 0V7"),
+  ])
 }
 
 /// `pencil` — Diagonal pencil with an exposed tip — edit.
 pub fn pencil(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [icon.glyph("M4 20l1.1-4.1L16.9 4.1a2.14 2.14 0 0 1 3 3L8.1 15.9 4 20z")])
+  icon.icon(attrs, [
+    icon.glyph("M4 20l1.1-4.1L16.9 4.1a2.14 2.14 0 0 1 3 3L8.1 15.9 4 20z"),
+  ])
 }
 
 /// Alias of `pencil`.
@@ -109,53 +101,45 @@ pub fn plus(attrs: List(Attribute(msg))) -> Element(msg) {
 
 /// `share` — Three nodes linked in a triangle — share.
 pub fn share(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M9.5 5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
-      icon.glyph("M2 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
-      icon.glyph("M17 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
-      icon.glyph("M8.75 10.63L7.75 12.37"),
-      icon.glyph("M15.25 10.63L16.25 12.37"),
-      icon.glyph("M11 18h2"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M9.5 5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+    icon.glyph("M2 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+    icon.glyph("M17 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+    icon.glyph("M8.75 10.63L7.75 12.37"),
+    icon.glyph("M15.25 10.63L16.25 12.37"),
+    icon.glyph("M11 18h2"),
+  ])
 }
 
 /// `sliders` — Three tracks with staggered knobs — adjust levels.
 pub fn sliders(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M4 6h16"),
-      icon.glyph("M6 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
-      icon.glyph("M4 12h16"),
-      icon.glyph("M14 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
-      icon.glyph("M4 18h16"),
-      icon.glyph("M6 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M4 6h16"),
+    icon.glyph("M6 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
+    icon.glyph("M4 12h16"),
+    icon.glyph("M14 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
+    icon.glyph("M4 18h16"),
+    icon.glyph("M6 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
+  ])
 }
 
 /// `trash` — Lidded bin with vertical ribs — delete.
 pub fn trash(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M4 6.5h16M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5v1.5"),
-      icon.glyph("M6.5 6.5l.7 12.1A2 2 0 0 0 9.2 20.5h5.6a2 2 0 0 0 2-1.9l.7-12.1"),
-      icon.glyph("M10 10.5v6.5M14 10.5v6.5"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph(
+      "M4 6.5h16M9.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5v1.5",
+    ),
+    icon.glyph(
+      "M6.5 6.5l.7 12.1A2 2 0 0 0 9.2 20.5h5.6a2 2 0 0 0 2-1.9l.7-12.1",
+    ),
+    icon.glyph("M10 10.5v6.5M14 10.5v6.5"),
+  ])
 }
 
 /// `upload` — Tray with an upward arrow.
 pub fn upload(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M12 15V3.5M6.5 9l5.5-5.5L17.5 9"),
-      icon.glyph("M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M12 15V3.5M6.5 9l5.5-5.5L17.5 9"),
+    icon.glyph("M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"),
+  ])
 }

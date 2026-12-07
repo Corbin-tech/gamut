@@ -353,7 +353,7 @@ section[id] {
   letter-spacing: -0.01em;
 }
 
-.card-kicker {
+.card-figure {
   font-size: var(--gamut-text-sm);
   color: var(--gamut-text-muted);
 }

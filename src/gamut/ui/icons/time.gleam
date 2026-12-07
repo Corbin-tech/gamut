@@ -7,24 +7,18 @@ import lustre/element.{type Element}
 
 /// `calendar` — Page with a header and date dots.
 pub fn calendar(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M3.5 5.5h17v15h-17z"),
-      icon.glyph("M3.5 9.5h17"),
-      icon.glyph("M8 3v3M16 3v3"),
-      icon.glyph("M8 14.5h.01M12 14.5h.01"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M3.5 5.5h17v15h-17z"),
+    icon.glyph("M3.5 9.5h17"),
+    icon.glyph("M8 3v3M16 3v3"),
+    icon.glyph("M8 14.5h.01M12 14.5h.01"),
+  ])
 }
 
 /// `clock` — Circle with hands.
 pub fn clock(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
-      icon.glyph("M12 7v5l3.5 2"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
+    icon.glyph("M12 7v5l3.5 2"),
+  ])
 }

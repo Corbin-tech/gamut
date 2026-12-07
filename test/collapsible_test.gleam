@@ -1,6 +1,6 @@
 import gamut/ui/collapsible
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/attribute
 import lustre/element
 import lustre/element/html
@@ -21,7 +21,10 @@ pub fn open_renders_disclosure_state_test() {
   // The open state drives the CSS animation via data-open.
   should.be_true(string.contains(rendered, "data-open=\"true\""))
   should.be_true(string.contains(rendered, "aria-expanded=\"true\""))
-  should.be_true(string.contains(rendered, "aria-controls=\"invoice-notes-panel\""))
+  should.be_true(string.contains(
+    rendered,
+    "aria-controls=\"invoice-notes-panel\"",
+  ))
   should.be_true(string.contains(rendered, "id=\"invoice-notes-button\""))
   should.be_true(string.contains(rendered, "id=\"invoice-notes-panel\""))
   // The animatable structure: grid wrapper + clipping inner.
@@ -84,7 +87,10 @@ pub fn plus_marker_renders_cross_test() {
 
   should.be_true(string.contains(rendered, "gamut-collapsible__marker--plus"))
   should.be_true(string.contains(rendered, "M12 5v14M5 12h14"))
-  should.be_false(string.contains(rendered, "gamut-collapsible__marker--chevron"))
+  should.be_false(string.contains(
+    rendered,
+    "gamut-collapsible__marker--chevron",
+  ))
 }
 
 pub fn attrs_land_on_the_disclosure_button_test() {

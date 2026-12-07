@@ -60,10 +60,10 @@ pub fn set_brand(brand: String) -> Effect(msg) {
   effect.from(fn(_) { ffi_set_brand(brand) })
 }
 
-@external(javascript, "./theme.ffi.mjs", "setTheme")
 @external(erlang, "gamut_theme_ffi", "set_theme")
+@external(javascript, "./theme.ffi.mjs", "setTheme")
 fn ffi_set_theme(value: String) -> Nil
 
-@external(javascript, "./theme.ffi.mjs", "setBrand")
 @external(erlang, "gamut_theme_ffi", "set_brand")
+@external(javascript, "./theme.ffi.mjs", "setBrand")
 fn ffi_set_brand(value: String) -> Nil

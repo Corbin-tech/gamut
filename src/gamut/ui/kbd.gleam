@@ -43,8 +43,5 @@ pub fn kbd(
   attrs attrs: List(Attribute(msg)),
   content content: List(Element(msg)),
 ) -> Element(msg) {
-  html.kbd(
-    attrs.merge([attribute.class("gamut-kbd")], attrs),
-    content,
-  )
+  html.kbd(attrs.merge([attribute.class("gamut-kbd")], attrs), content)
 }

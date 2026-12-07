@@ -7,37 +7,34 @@ import lustre/element.{type Element}
 
 /// `camera` — Camera body with a lens.
 pub fn camera(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M8.5 5.5L7 8H5a1.5 1.5 0 0 0-1.5 1.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-8.5A1.5 1.5 0 0 0 19 8h-2l-1.5-2.5z"),
-      icon.glyph("M8.5 13.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph(
+      "M8.5 5.5L7 8H5a1.5 1.5 0 0 0-1.5 1.5V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-8.5A1.5 1.5 0 0 0 19 8h-2l-1.5-2.5z",
+    ),
+    icon.glyph("M8.5 13.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0"),
+  ])
 }
 
 /// `image` — Frame with a mountain and sun.
 pub fn image(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M5.5 4h13a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2z"),
-      icon.glyph("M5 16.5l4.3-4.6a1 1 0 0 1 1.45 0l2.15 2.15 2.9-2.95a1 1 0 0 1 1.42 0l3.28 3.3"),
-      icon.glyph("M16 8.5h.01"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph(
+      "M5.5 4h13a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2z",
+    ),
+    icon.glyph(
+      "M5 16.5l4.3-4.6a1 1 0 0 1 1.45 0l2.15 2.15 2.9-2.95a1 1 0 0 1 1.42 0l3.28 3.3",
+    ),
+    icon.glyph("M16 8.5h.01"),
+  ])
 }
 
 /// `mic` — Microphone capsule in a cradle.
 pub fn mic(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M9 6A3 3 0 0 1 15 6V11A3 3 0 0 1 9 11Z"),
-      icon.glyph("M5 10V12A7 7 0 0 0 19 12V10"),
-      icon.glyph("M12 19V21M8.5 21h7"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M9 6A3 3 0 0 1 15 6V11A3 3 0 0 1 9 11Z"),
+    icon.glyph("M5 10V12A7 7 0 0 0 19 12V10"),
+    icon.glyph("M12 19V21M8.5 21h7"),
+  ])
 }
 
 /// `pause` — Two vertical bars — pause.
@@ -52,50 +49,44 @@ pub fn play(attrs: List(Attribute(msg))) -> Element(msg) {
 
 /// `shuffle` — Two crossing paths with arrowheads — shuffle.
 pub fn shuffle(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M5.5 18.5L18.5 5.5M15 5.5h3.5v3.5"),
-      icon.glyph("M5.5 5.5L18.5 18.5M15 18.5h3.5v-3.5"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M5.5 18.5L18.5 5.5M15 5.5h3.5v3.5"),
+    icon.glyph("M5.5 5.5L18.5 18.5M15 18.5h3.5v-3.5"),
+  ])
 }
 
 /// `stop` — Rounded square — stop.
 pub fn stop(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [icon.glyph("M7.5 5.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z")])
+  icon.icon(attrs, [
+    icon.glyph(
+      "M7.5 5.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z",
+    ),
+  ])
 }
 
 /// `video` — Video camera with a play mark.
 pub fn video(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M5 5.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z"),
-      icon.glyph("M8 9.5v5L12.5 12z"),
-      icon.glyph("M16 9.5L19.5 7.5v9L16 14.5"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph(
+      "M5 5.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z",
+    ),
+    icon.glyph("M8 9.5v5L12.5 12z"),
+    icon.glyph("M16 9.5L19.5 7.5v9L16 14.5"),
+  ])
 }
 
 /// `volume-x` — Speaker with a cross — muted.
 pub fn volume_x(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M11.5 6L7 9.5H3V14.5H7L11.5 18"),
-      icon.glyph("M15 9l5 5M20 9l-5 5"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M11.5 6L7 9.5H3V14.5H7L11.5 18"),
+    icon.glyph("M15 9l5 5M20 9l-5 5"),
+  ])
 }
 
 /// `volume` — Speaker with one sound wave.
 pub fn volume(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M11.5 6L7 9.5H3V14.5H7L11.5 18"),
-      icon.glyph("M14 8A5 5 0 0 1 14 16"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M11.5 6L7 9.5H3V14.5H7L11.5 18"),
+    icon.glyph("M14 8A5 5 0 0 1 14 16"),
+  ])
 }

@@ -176,7 +176,10 @@ pub fn tablist(
           "gamut-tabs__list " <> orientation_class(props.orientation),
         ),
         attribute.attribute("role", "tablist"),
-        attribute.attribute("aria-orientation", orientation_name(props.orientation)),
+        attribute.attribute(
+          "aria-orientation",
+          orientation_name(props.orientation),
+        ),
       ],
       attrs,
     ),

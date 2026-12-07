@@ -123,7 +123,7 @@ pub fn progress(
         attribute.aria_valuemin("0"),
         attribute.aria_valuemax(int.to_string(range)),
       ]
-      |> list.append(aria_valuenow),
+        |> list.append(aria_valuenow),
       attrs,
     ),
     [html.div(fill_attrs, [])],

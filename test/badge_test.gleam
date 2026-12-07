@@ -1,7 +1,7 @@
 import gamut/ui/badge
 import gamut/ui/tone
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/attribute
 import lustre/element
 import lustre/element/html
@@ -9,11 +9,7 @@ import lustre/element/html
 pub fn badge_renders_default_classes_test() {
   let rendered =
     element.to_string(
-      badge.badge(
-        props: badge.props(),
-        attrs: [],
-        content: [html.text("New")],
-      ),
+      badge.badge(props: badge.props(), attrs: [], content: [html.text("New")]),
     )
 
   should.be_true(string.contains(rendered, "gamut-badge--solid"))
@@ -24,15 +20,16 @@ pub fn badge_renders_default_classes_test() {
 
 pub fn badge_renders_variant_tone_and_size_classes_test() {
   let rendered =
-    element.to_string(
-      badge.badge(
-        // Record-update over props(): size stays the default.
-        props:
-          badge.Props(..badge.props(), variant: badge.Subtle, tone: tone.Success),
-        attrs: [],
-        content: [html.text("Deployed")],
+    element.to_string(badge.badge(
+      // Record-update over props(): size stays the default.
+      props: badge.Props(
+        ..badge.props(),
+        variant: badge.Subtle,
+        tone: tone.Success,
       ),
-    )
+      attrs: [],
+      content: [html.text("Deployed")],
+    ))
 
   should.be_true(string.contains(rendered, "gamut-badge--subtle"))
   should.be_true(string.contains(rendered, "gamut-badge--success"))

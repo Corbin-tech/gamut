@@ -1,6 +1,6 @@
 import gamut/ui/tooltip
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/element
 import lustre/element/html
 
@@ -19,9 +19,10 @@ pub fn tooltip_renders_wrapper_and_bubble_test() {
   should.be_true(string.contains(rendered, "gamut-tooltip--top"))
   should.be_true(string.contains(rendered, "gamut-tooltip__bubble"))
   should.be_true(string.contains(rendered, "role=\"tooltip\""))
-  should.be_true(
-    string.contains(rendered, "Copies the invoice number to your clipboard"),
-  )
+  should.be_true(string.contains(
+    rendered,
+    "Copies the invoice number to your clipboard",
+  ))
   // The user's trigger passes through inside the wrapper.
   should.be_true(string.contains(rendered, "<button"))
   should.be_true(string.contains(rendered, ">Copy</button>"))

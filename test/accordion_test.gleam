@@ -1,6 +1,6 @@
 import gamut/ui/accordion
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/attribute
 import lustre/element
 import lustre/element/html
@@ -45,7 +45,10 @@ pub fn item_open_renders_expanded_structure_test() {
   // Header button: id, aria-expanded, aria-controls, native-button type.
   should.be_true(string.contains(rendered, "id=\"faq-shipping-button\""))
   should.be_true(string.contains(rendered, "aria-expanded=\"true\""))
-  should.be_true(string.contains(rendered, "aria-controls=\"faq-shipping-panel\""))
+  should.be_true(string.contains(
+    rendered,
+    "aria-controls=\"faq-shipping-panel\"",
+  ))
   should.be_true(string.contains(rendered, "type=\"button\""))
   // APG: the header button is wrapped in a heading with an explicit level.
   should.be_true(string.contains(rendered, "<h3"))
@@ -54,7 +57,10 @@ pub fn item_open_renders_expanded_structure_test() {
   should.be_true(string.contains(rendered, "M6 9l6 6 6-6"))
   // Panel: region role, labelled by the button, present when open.
   should.be_true(string.contains(rendered, "role=\"region\""))
-  should.be_true(string.contains(rendered, "aria-labelledby=\"faq-shipping-button\""))
+  should.be_true(string.contains(
+    rendered,
+    "aria-labelledby=\"faq-shipping-button\"",
+  ))
   should.be_true(string.contains(rendered, "id=\"faq-shipping-panel\""))
   should.be_false(string.contains(rendered, " hidden"))
   should.be_true(string.contains(rendered, "Free over $60."))
@@ -110,5 +116,8 @@ pub fn item_attrs_land_on_the_header_button_test() {
   // The marker attribute must sit inside the button tag, not on the item.
   should.be_true(string.contains(rendered, "data-testid=\"shipping-toggle\""))
   let assert Ok(#(before_button, _)) = string.split_once(rendered, "<button")
-  should.be_false(string.contains(before_button, "data-testid=\"shipping-toggle\""))
+  should.be_false(string.contains(
+    before_button,
+    "data-testid=\"shipping-toggle\"",
+  ))
 }

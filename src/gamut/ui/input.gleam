@@ -90,10 +90,8 @@ pub fn input(
   props props: Props,
   attrs attrs: List(Attribute(msg)),
 ) -> Element(msg) {
-  html.input(
-    attrs.merge(
-      [attribute.class("gamut-input " <> size_class(props.size))],
-      attrs,
-    ),
-  )
+  html.input(attrs.merge(
+    [attribute.class("gamut-input " <> size_class(props.size))],
+    attrs,
+  ))
 }

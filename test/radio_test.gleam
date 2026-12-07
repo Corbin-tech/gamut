@@ -1,13 +1,17 @@
 import gamut/ui/radio
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/attribute
 import lustre/element
 import lustre/element/html
 
 pub fn radio_renders_native_checked_input_test() {
   let rendered =
-    element.to_string(radio.radio(props: radio.props(), attrs: [], checked: True))
+    element.to_string(radio.radio(
+      props: radio.props(),
+      attrs: [],
+      checked: True,
+    ))
 
   should.be_true(string.contains(rendered, "type=\"radio\""))
   should.be_true(string.contains(rendered, "gamut-radio--md"))
@@ -19,7 +23,11 @@ pub fn radio_renders_native_checked_input_test() {
 
 pub fn radio_unchecked_omits_checked_test() {
   let rendered =
-    element.to_string(radio.radio(props: radio.props(), attrs: [], checked: False))
+    element.to_string(radio.radio(
+      props: radio.props(),
+      attrs: [],
+      checked: False,
+    ))
 
   should.be_true(string.contains(rendered, "type=\"radio\""))
   should.be_false(string.contains(rendered, " checked"))
@@ -27,22 +35,22 @@ pub fn radio_unchecked_omits_checked_test() {
 
 pub fn radio_renders_size_class_test() {
   let rendered =
-    element.to_string(
-      radio.radio(props: radio.Props(size: radio.Sm), attrs: [], checked: False),
-    )
+    element.to_string(radio.radio(
+      props: radio.Props(size: radio.Sm),
+      attrs: [],
+      checked: False,
+    ))
 
   should.be_true(string.contains(rendered, "gamut-radio--sm"))
 }
 
 pub fn radio_attrs_land_on_the_input_test() {
   let rendered =
-    element.to_string(
-      radio.radio(
-        props: radio.props(),
-        attrs: [attribute.name("speed"), attribute.value("standard")],
-        checked: True,
-      ),
-    )
+    element.to_string(radio.radio(
+      props: radio.props(),
+      attrs: [attribute.name("speed"), attribute.value("standard")],
+      checked: True,
+    ))
 
   should.be_true(string.contains(rendered, "name=\"speed\""))
   should.be_true(string.contains(rendered, "value=\"standard\""))
@@ -84,12 +92,8 @@ pub fn group_renders_fieldset_with_legend_test() {
 
   should.be_true(string.contains(rendered, "<fieldset"))
   should.be_true(string.contains(rendered, "gamut-radio-group--stacked"))
-  should.be_true(
-    string.contains(rendered, "gamut-radio-group__legend"),
-  )
-  should.be_true(
-    string.contains(rendered, ">Shipping speed</legend>"),
-  )
+  should.be_true(string.contains(rendered, "gamut-radio-group__legend"))
+  should.be_true(string.contains(rendered, ">Shipping speed</legend>"))
 }
 
 pub fn group_inline_orientation_test() {

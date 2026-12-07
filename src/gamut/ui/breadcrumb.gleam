@@ -92,27 +92,21 @@ pub fn breadcrumb(
 fn crumb_item(crumb: Crumb(msg)) -> Element(msg) {
   case crumb {
     CrumbLink(label: label, href: href) ->
-      html.li(
-        [attribute.class("gamut-breadcrumb-item")],
-        [
-          html.a(
-            [attribute.class("gamut-breadcrumb-link"), attribute.href(href)],
-            label,
-          ),
-        ],
-      )
+      html.li([attribute.class("gamut-breadcrumb-item")], [
+        html.a(
+          [attribute.class("gamut-breadcrumb-link"), attribute.href(href)],
+          label,
+        ),
+      ])
     CrumbCurrent(label: label) ->
-      html.li(
-        [attribute.class("gamut-breadcrumb-item")],
-        [
-          html.span(
-            [
-              attribute.class("gamut-breadcrumb-current"),
-              attribute.aria_current("page"),
-            ],
-            label,
-          ),
-        ],
-      )
+      html.li([attribute.class("gamut-breadcrumb-item")], [
+        html.span(
+          [
+            attribute.class("gamut-breadcrumb-current"),
+            attribute.aria_current("page"),
+          ],
+          label,
+        ),
+      ])
   }
 }

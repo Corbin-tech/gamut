@@ -53,7 +53,8 @@ function parseAttrs(text) {
 
 // Flattens an SVG elliptical arc to points on the curve (SVG 1.1 F.6.5).
 function arcPoints(x1, y1, rx, ry, rot, large, sweep, x2, y2) {
-  if (rx === 0 || ry === 0) return [[x2, y2]];
+  // Identical endpoints draw nothing (SVG 1.1 F.6.2).
+  if (x1 === x2 && y1 === y2) return [];
   const phi = (rot * Math.PI) / 180, cos = Math.cos(phi), sin = Math.sin(phi);
   const dx = (x1 - x2) / 2, dy = (y1 - y2) / 2;
   const x1p = cos * dx + sin * dy, y1p = -sin * dx + cos * dy;
@@ -83,6 +84,24 @@ function arcPoints(x1, y1, rx, ry, rot, large, sweep, x2, y2) {
   return pts;
 }
 
+// Reads a command's numbers. In an arc, the two flags are single digits
+// and may run into the next number ("0 013 3" is flags 0, 1 then 3 3).
+function parseNumbers(text, isArc) {
+  const number = /\s*,?\s*(-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)/y;
+  const flag = /\s*,?\s*([01])/y;
+  const nums = [];
+  let at = 0;
+  for (;;) {
+    const re = isArc && (nums.length % 7 === 3 || nums.length % 7 === 4) ? flag : number;
+    re.lastIndex = at;
+    const m = re.exec(text);
+    if (!m) break;
+    nums.push(parseFloat(m[1]));
+    at = re.lastIndex;
+  }
+  return nums;
+}
+
 const onHalfGrid = (n) => Math.abs(n * 2 - Math.round(n * 2)) < 1e-6;
 
 // Walks path data, tracking the cursor so relative commands validate as
@@ -93,9 +112,9 @@ const onHalfGrid = (n) => Math.abs(n * 2 - Math.round(n * 2)) < 1e-6;
 //   - the drawn curve (flattened, control points excluded) is added to
 //     `box`, the icon's stroke-centerline bounding box.
 function checkPath(name, d, box) {
-  const tokens = d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/g) || [];
-  let cx = 0, cy = 0, sx = 0, sy = 0, i = 0, cmd = "";
+  let cx = 0, cy = 0, sx = 0, sy = 0;
   let px = 0, py = 0; // last control point, for S and T
+  let family = ""; // "c" or "q" when the previous segment was that curve
   const grow = (x, y) => {
     box.minX = Math.min(box.minX, x); box.maxX = Math.max(box.maxX, x);
     box.minY = Math.min(box.minY, y); box.maxY = Math.max(box.maxY, y);
@@ -116,7 +135,7 @@ function checkPath(name, d, box) {
     if (Math.abs(y - cy) < 1e-6 && Math.abs(x - cx) > 0.05 && !onHalfGrid(y)) {
       errors.push(`${name}: horizontal segment at y=${r(y)} is off the 0.5px grid`);
     }
-    cx = x; cy = y; px = x; py = y; visit(x, y); grow(x, y);
+    cx = x; cy = y; px = x; py = y; family = ""; visit(x, y); grow(x, y);
   };
   const bezier = (p) => {
     // p: [[x,y] ...] control polygon starting at the cursor
@@ -133,22 +152,27 @@ function checkPath(name, d, box) {
     }
     const end = p[p.length - 1], ctl = p[p.length - 2];
     cx = end[0]; cy = end[1]; px = ctl[0]; py = ctl[1]; visit(cx, cy);
+    family = p.length === 4 ? "c" : "q";
   };
-  while (i < tokens.length) {
-    if (/[a-zA-Z]/.test(tokens[i])) {
-      cmd = tokens[i]; i++;
-      if (cmd.toLowerCase() === "z") { cx = sx; cy = sy; px = cx; py = cy; }
+  // S and T mirror the previous control point only after a curve of their
+  // own family; otherwise the control point is the current point.
+  const mirror = (f) => (family === f ? [2 * cx - px, 2 * cy - py] : [cx, cy]);
+  const unknown = d.match(/[^MmLlHhVvCcSsQqTtAaZzeE\d\s.,+-]/);
+  if (unknown) errors.push(`${name}: unvalidated path command '${unknown[0]}'`);
+  for (const [, cmd, args] of d.matchAll(/([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)/g)) {
+    if (cmd.toLowerCase() === "z") {
+      // Closing draws a straight line back to the subpath start.
+      if (cx !== sx || cy !== sy) line(sx, sy);
       continue;
     }
-    const nums = [];
-    while (i < tokens.length && !/[a-zA-Z]/.test(tokens[i])) nums.push(parseFloat(tokens[i++]));
+    const nums = parseNumbers(args, cmd.toLowerCase() === "a");
     const rel = cmd === cmd.toLowerCase();
     const c = cmd.toLowerCase();
     const X = (n) => (rel ? cx + n : n), Y = (n) => (rel ? cy + n : n);
     if (c === "m") {
       for (let j = 0; j + 1 < nums.length; j += 2) {
         const x = X(nums[j]), y = Y(nums[j + 1]);
-        if (j === 0) { cx = x; cy = y; sx = x; sy = y; px = x; py = y; visit(x, y); grow(x, y); }
+        if (j === 0) { cx = x; cy = y; sx = x; sy = y; px = x; py = y; family = ""; visit(x, y); grow(x, y); }
         else line(x, y);
       }
     } else if (c === "l") {
@@ -160,8 +184,10 @@ function checkPath(name, d, box) {
     } else if (c === "a") {
       for (let j = 0; j + 6 < nums.length; j += 7) {
         const x = X(nums[j + 5]), y = Y(nums[j + 6]);
+        // A zero radius draws a straight line (SVG 1.1 F.6.2).
+        if (nums[j] === 0 || nums[j + 1] === 0) { line(x, y); continue; }
         for (const [ax, ay] of arcPoints(cx, cy, nums[j], nums[j + 1], nums[j + 2], nums[j + 3], nums[j + 4], x, y)) grow(ax, ay);
-        cx = x; cy = y; px = x; py = y; visit(x, y); grow(x, y);
+        cx = x; cy = y; px = x; py = y; family = ""; visit(x, y); grow(x, y);
       }
     } else if (c === "c") {
       for (let j = 0; j + 5 < nums.length; j += 6) {
@@ -169,7 +195,7 @@ function checkPath(name, d, box) {
       }
     } else if (c === "s") {
       for (let j = 0; j + 3 < nums.length; j += 4) {
-        bezier([[cx, cy], [2 * cx - px, 2 * cy - py], [X(nums[j]), Y(nums[j + 1])], [X(nums[j + 2]), Y(nums[j + 3])]]);
+        bezier([[cx, cy], mirror("c"), [X(nums[j]), Y(nums[j + 1])], [X(nums[j + 2]), Y(nums[j + 3])]]);
       }
     } else if (c === "q") {
       for (let j = 0; j + 3 < nums.length; j += 4) {
@@ -177,10 +203,8 @@ function checkPath(name, d, box) {
       }
     } else if (c === "t") {
       for (let j = 0; j + 1 < nums.length; j += 2) {
-        bezier([[cx, cy], [2 * cx - px, 2 * cy - py], [X(nums[j]), Y(nums[j + 1])]]);
+        bezier([[cx, cy], mirror("q"), [X(nums[j]), Y(nums[j + 1])]]);
       }
-    } else {
-      errors.push(`${name}: unvalidated path command '${cmd}'`);
     }
   }
 }

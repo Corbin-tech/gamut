@@ -17,6 +17,8 @@
 ////   their native click.
 //// - `Escape`: close and return focus to the trigger.
 //// - `Tab`: close, and let focus move on.
+//// - A printable character: move to the next item that starts with it.
+////   Characters typed within half a second match as one string.
 ////
 //// [`on_key`](#on_key) does all of this for you: it turns each key into an
 //// [`Action`](#Action), and it prevents the default only for the keys it
@@ -48,7 +50,7 @@
 //// // view
 //// dropdown_menu.dropdown_menu(
 ////   props: dropdown_menu.props(),
-////   attrs: [dropdown_menu.on_key(model.menu_open, model.menu_active, 3, MenuKeyed)],
+////   attrs: [dropdown_menu.on_key(model.menu_open, model.menu_active, ["Rename", "Duplicate", "Archive"], MenuKeyed)],
 ////   id: "file-menu",
 ////   open: model.menu_open,
 ////   trigger: fn(attrs) {
@@ -66,10 +68,12 @@
 
 import gamut/internal/attrs
 import gamut/internal/focus
+import gamut/internal/typeahead
 import gamut/ui/floating
 import gleam/dynamic/decode
 import gleam/int
 import gleam/list
+import gleam/result
 import lustre/attribute.{type Attribute}
 import lustre/effect.{type Effect}
 import lustre/element.{type Element}
@@ -231,16 +235,29 @@ pub fn action(
 
 /// A keydown listener for the whole menu button: put it in the
 /// dropdown's `attrs`. It dispatches `to_msg(action)` for the keys the
-/// pattern handles and prevents their default, except `Tab`.
+/// pattern handles and prevents their default, except `Tab`. `labels` are
+/// the items' visible text, in order, without the separators: with the
+/// menu open, typing moves to the next item that starts with what was
+/// typed.
 pub fn on_key(
   open open: Bool,
   active active: Int,
-  count count: Int,
+  labels labels: List(String),
   to_msg to_msg: fn(Action) -> msg,
 ) -> Attribute(msg) {
+  let count = list.length(labels)
   event.advanced("keydown", {
     use key <- decode.field("key", decode.string)
-    case action(key: key, open: open, active: active, count: count) {
+    use modified <- decode.then(modifier_decoder())
+    let keyed = case
+      action(key: key, open: open, active: active, count: count)
+    {
+      Error(Nil) if open ->
+        typeahead.on_key(key:, modified:, labels:, active:)
+        |> result.map(MoveTo)
+      keyed -> keyed
+    }
+    case keyed {
       Ok(action) ->
         decode.success(event.handler(
           dispatch: to_msg(action),
@@ -256,4 +273,12 @@ pub fn on_key(
 /// Move DOM focus to item `index` of the menu `id`.
 pub fn focus_item(id: String, index: Int) -> Effect(msg) {
   focus.element(item_id(id, index))
+}
+
+// Whether Ctrl, Alt or Meta is held: such a key is a shortcut, not text.
+fn modifier_decoder() -> decode.Decoder(Bool) {
+  use ctrl <- decode.field("ctrlKey", decode.bool)
+  use alt <- decode.field("altKey", decode.bool)
+  use meta <- decode.field("metaKey", decode.bool)
+  decode.success(ctrl || alt || meta)
 }

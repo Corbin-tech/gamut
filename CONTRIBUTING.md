@@ -20,6 +20,8 @@ gleam deps download
 
 ```sh
 tools/ci.sh                         # every CI check below, one line each
+tools/browser-tests.sh              # build the showcase, then drive it in
+                                    # headless Chrome (keyboard, focus, axe)
 gleam test                          # unit tests (gleeunit)
 gleam build                         # Erlang target
 gleam build --target javascript     # JS target
@@ -32,9 +34,9 @@ node tools/gen-tokens.mjs           # regenerate the gamut/tokens constants
 node tools/gen-bundle.mjs           # regenerate priv/static/gamut.min.css
 ```
 
-CI (`.github/workflows/ci.yml`) runs `tools/ci.sh`, which also runs
-`git diff --exit-code` after the generators — **generated files must be
-committed in sync**: run the generators and commit the result with any change
+CI (`.github/workflows/ci.yml`) runs `tools/ci.sh`, which also runs the
+generators and fails if any of them changes a file — **generated files must
+be committed in sync**: run the generators and commit the result with any change
 to `tools/scale-core.mjs`, the icon masters, or a token in the CSS.
 
 ## Showcase
@@ -63,6 +65,8 @@ and gitignored — never commit them.
    duration token and stops infinite animations.
 4. **Tests required.** Every component has a `test/<name>_test.gleam` covering
    the class/ARIA matrix and the attrs-merge contract. Keep `gleam test` green.
+   Behaviour that needs a browser (a key handler, an effect, FFI, focus)
+   gets a test in `tools/browser/tests/` against its showcase demo.
 5. **Types over strings.** Variants, sizes, tones, and sides are Gleam custom
    types — invalid UI must not compile.
 6. **Every visible or announced string is a prop** with an English default,

@@ -158,7 +158,7 @@ pub fn labeled(
   checked checked: Bool,
   content content: List(Element(msg)),
 ) -> Element(msg) {
-  html.label(attrs.merge([attribute.class("gamut-radio-label")], []), [
+  html.label([attribute.class("gamut-radio-label")], [
     radio(props: props, attrs: attrs, checked: checked),
     ..content
   ])
@@ -177,10 +177,7 @@ pub fn group(
   content content: List(Element(msg)),
 ) -> Element(msg) {
   let legend_element =
-    html.legend(
-      attrs.merge([attribute.class("gamut-radio-group__legend")], []),
-      legend,
-    )
+    html.legend([attribute.class("gamut-radio-group__legend")], legend)
 
   html.fieldset(
     attrs.merge(

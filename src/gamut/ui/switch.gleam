@@ -126,7 +126,7 @@ pub fn labeled(
   checked checked: Bool,
   content content: List(Element(msg)),
 ) -> Element(msg) {
-  html.label(attrs.merge([attribute.class("gamut-switch-label")], []), [
+  html.label([attribute.class("gamut-switch-label")], [
     switch(props: props, attrs: attrs, checked: checked),
     ..content
   ])

@@ -58,7 +58,7 @@
 //// pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
 ////   case msg {
 ////     Opened -> #(Model(True), dialog.trap("confirm"))
-////     Closed -> #(Model(False), dialog.release())
+////     Closed -> #(Model(False), dialog.release("confirm"))
 ////   }
 //// }
 ////
@@ -298,12 +298,13 @@ pub fn trap(id: String) -> Effect(msg) {
   ])
 }
 
-/// Close-side effect: return focus to the invoking element, stop the Tab
-/// cycle, and unlock the page scroll. Run this from your `update` on every
-/// close path.
-pub fn release() -> Effect(msg) {
+/// Close-side effect for the dialog `id`: return focus to the invoking
+/// element, stop the Tab cycle, and unlock the page scroll once no modal
+/// is left open. Run this from your `update` on every close path, with the
+/// id you gave [`trap`](#trap).
+pub fn release(id: String) -> Effect(msg) {
   effect.from(fn(_dispatch) {
-    release_focus()
+    release_focus("#" <> id)
     unlock_scroll()
   })
 }
@@ -314,7 +315,7 @@ fn trap_focus(selector: String) -> Nil
 
 @external(erlang, "gamut_dialog_ffi", "release_focus")
 @external(javascript, "../dialog.ffi.mjs", "releaseFocus")
-fn release_focus() -> Nil
+fn release_focus(selector: String) -> Nil
 
 @external(erlang, "gamut_dialog_ffi", "lock_scroll")
 @external(javascript, "../dialog.ffi.mjs", "lockScroll")

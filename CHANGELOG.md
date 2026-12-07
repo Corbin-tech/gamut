@@ -11,8 +11,26 @@
 - `date_picker` trigger is named by a field label (`aria-labelledby="{id}-label {id}-trigger"`).
 - Showcase: the giraffe logo, a two-row header with a scroll-spy pill nav, a live customizer (brand hue through `gamut/brand`, radius through `gamut/tokens`), docs search in the command palette, and component pages with a sidebar, a keyboard table, a copy button, an import line, and previous / next links.
 
+- Typeahead: with a `select` or a menu (`dropdown_menu`, `context_menu`) focused, typing moves to the next option or item that starts with the typed characters. The `select` listbox is named by the field label.
+- `date_picker.Dismiss`: the action for a press or focus outside the popup, which closes it without pulling focus back to the trigger.
+- `tools/browser-tests.sh`: browser tests against the built showcase (keyboard contract per APG pattern, focus management, axe in light and dark), in `tools/browser`. `tools/ci.sh` now builds the real showcase bundle and runs them, and the Pages workflow deploys only after CI passes.
+
 ### Changed
+- `button.button` renders `type="button"` by default, so it no longer submits an enclosing form. Pass `attribute.type_("submit")` for a submit button.
+- `dialog.release` takes the dialog's id (`dialog.release("confirm")`), the same one given to `dialog.trap`, so nested modals can close in any order.
+- `dropdown_menu.on_key` takes `labels: List(String)` (the items' text) instead of `count: Int`, for typeahead.
+- `tooltip.Props` and `hover_card.Props` have a `dismissed: Bool` field. Set it on `Escape` instead of unmounting the wrapper, which dropped focus. The hover card is no longer `aria-hidden` while shown.
+- `toast.RegionProps` loses `dismiss_label`, which was never used; the label is on each toast's `Props`.
+- `floating.dismiss` also fires when focus moves outside the overlay, and listens from the moment it runs. Combobox, select, popover, menus and the date picker therefore close on `Tab`.
+- `context_menu` passes the pointer position as `--gamut-context-menu-x` / `-y` instead of inline `left` / `top`, inside a `gamut-context-menu__layer` element; the stylesheet keeps the menu inside the viewport.
 - `on_escape` and `return_focus` moved from `popover` and `dropdown_menu` to `floating`, where every overlay can use them. (Unreleased v0.2 API.)
+
+### Fixed
+- Dialogs: `Escape` closes after a press on the overlay; locking the page scroll no longer shifts the layout by the scrollbar's width.
+- Toasts: an auto-dismiss timer waits while the pointer is over the region or focus is inside it; dismissing from the keyboard no longer drops focus to the page.
+- `resizable`: a drag ends when the button is released outside the window.
+- A disabled `pagination` edge is exposed as a disabled link.
+- `tools/gen-tokens.mjs` no longer depends on where the first `@media` block sits in the tokens layer; the generated-files check works on a tree with unstaged changes and cannot empty a brand file.
 
 ## 0.2.0 (unreleased) — Overlays
 

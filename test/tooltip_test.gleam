@@ -70,3 +70,22 @@ pub fn placement_bottom_modifier_test() {
   should.be_true(string.contains(rendered, "gamut-tooltip--bottom"))
   should.be_false(string.contains(rendered, "gamut-tooltip--top"))
 }
+
+pub fn dismissed_tooltip_is_marked_and_keeps_its_trigger_test() {
+  let render = fn(dismissed) {
+    element.to_string(
+      tooltip.tooltip(
+        props: tooltip.Props(..tooltip.props(), dismissed: dismissed),
+        attrs: [],
+        label: "Copies to your clipboard",
+        content: [html.button([], [html.text("Copy")])],
+      ),
+    )
+  }
+
+  should.be_false(string.contains(render(False), "data-dismissed"))
+  // The trigger stays mounted, so it keeps focus; only the bubble hides.
+  should.be_true(string.contains(render(True), "data-dismissed"))
+  should.be_true(string.contains(render(True), ">Copy</button>"))
+  should.be_true(string.contains(render(True), "role=\"tooltip\""))
+}

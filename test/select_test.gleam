@@ -1,4 +1,5 @@
 import gamut/ui/select.{Choose, Close, Move, Open}
+import gleam/list
 import gleam/option.{None, Some}
 import gleam/string
 import gleeunit/should
@@ -39,6 +40,10 @@ pub fn open_select_points_activedescendant_at_the_active_option_test() {
   let rendered = render(True, Some(2))
 
   should.be_true(string.contains(rendered, "role=\"listbox\""))
+  // The combobox and the listbox both take the field label as their name.
+  string.split(rendered, "aria-labelledby=\"size-label\"")
+  |> list.length
+  |> should.equal(3)
   should.be_true(string.contains(
     rendered,
     "aria-activedescendant=\"size-option-1\"",

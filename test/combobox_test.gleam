@@ -76,3 +76,10 @@ pub fn combobox_no_matches_keys_test() {
   combobox.action(key: "Enter", open: True, active: Some(0), count: 0)
   |> should.equal(Error(Nil))
 }
+
+pub fn listbox_is_not_a_tab_stop_test() {
+  let rendered = render(True, None, "a", ["Amsterdam", "Athens"])
+
+  should.be_true(string.contains(rendered, "role=\"listbox\""))
+  should.be_true(string.contains(rendered, "tabindex=\"-1\""))
+}

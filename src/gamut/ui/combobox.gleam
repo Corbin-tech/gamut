@@ -19,6 +19,8 @@
 ////   Enter is left alone, so a form can submit.
 //// - `Escape`: close the suggestions; when they are closed, clear the
 ////   input.
+//// - `Tab`: moves on; `dismiss` then closes the suggestions, as it does
+////   for a press outside.
 ////
 //// ```gleam
 //// CityAction(combobox.Typed(query)) -> #(
@@ -133,6 +135,9 @@ pub fn combobox(
         [
           attribute.id(id <> "-listbox"),
           attribute.role("listbox"),
+          // A scrollable list is a tab stop by default: focus belongs to
+          // the input, so Tab must pass over the list.
+          attribute.tabindex(-1),
           attribute.class("gamut-select__listbox"),
           // Keep DOM focus in the input when a suggestion is pressed.
           event.advanced(

@@ -5,17 +5,20 @@ const watchers = new Map()
 
 export function watchOutside(id, callback) {
   unwatchOutside(id)
-  const onPointerDown = (event) => {
+  const outside = (event) => {
     const root = document.getElementById(id)
     if (root != null && root.contains(event.target)) return
     unwatchOutside(id)
     callback()
   }
-  // Defer one task, so the press that opened the overlay does not close it.
-  const timer = setTimeout(() => document.addEventListener("pointerdown", onPointerDown, true))
+  // The press that opened the overlay has already passed the document's
+  // capture phase, so listening at once cannot hear it. Focus that moves
+  // outside (Tab) dismisses too: an open overlay never sits behind the user.
+  document.addEventListener("pointerdown", outside, true)
+  document.addEventListener("focusin", outside, true)
   watchers.set(id, () => {
-    clearTimeout(timer)
-    document.removeEventListener("pointerdown", onPointerDown, true)
+    document.removeEventListener("pointerdown", outside, true)
+    document.removeEventListener("focusin", outside, true)
   })
 }
 

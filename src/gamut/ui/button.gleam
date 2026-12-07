@@ -77,6 +77,9 @@ pub fn button(
   html.button(
     attrs.merge(
       [
+        // Not the HTML default, "submit": a button in a form does nothing
+        // until it is told to. Pass `attribute.type_("submit")` to submit.
+        attribute.type_("button"),
         attribute.class(
           "gamut-button "
           <> variant_class(props.variant)

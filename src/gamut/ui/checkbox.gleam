@@ -129,7 +129,7 @@ pub fn labeled(
   checked checked: Bool,
   content content: List(Element(msg)),
 ) -> Element(msg) {
-  html.label(attrs.merge([attribute.class("gamut-checkbox-label")], []), [
+  html.label([attribute.class("gamut-checkbox-label")], [
     checkbox(props: props, attrs: attrs, checked: checked),
     ..content
   ])

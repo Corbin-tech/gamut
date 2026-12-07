@@ -430,7 +430,7 @@ popover.Props(..popover.props(), placement: floating.Placement(floating.Top, flo
       css: "menu",
       code: "dropdown_menu.dropdown_menu(
   props: dropdown_menu.props(),
-  attrs: [dropdown_menu.on_key(open: model.open, active: model.active, count: 2, to_msg: MenuKeyed)],
+  attrs: [dropdown_menu.on_key(open: model.open, active: model.active, labels: [\"Rename\", \"Archive\"], to_msg: MenuKeyed)],
   id: \"row-actions\",
   open: model.open,
   trigger: fn(attrs) { button.button(props: button.props(), attrs: [event.on_click(Toggled), ..attrs], content: [html.text(\"Actions\")]) },

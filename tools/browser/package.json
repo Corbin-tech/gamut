@@ -1,0 +1,13 @@
+{
+  "name": "gamut-browser-tests",
+  "private": true,
+  "description": "Browser tests for the built showcase: keyboard contracts, focus management, axe. Not part of the Hex package.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3",
+    "playwright-core": "1.56.1"
+  }
+}

@@ -847,3 +847,9 @@ html {
   margin-inline-start: auto;
   text-align: end;
 }
+
+/* Demo links read in the brand's text color, not the browser default. */
+.showcase-main a:not([class]) {
+  color: var(--gamut-primary-text);
+  text-underline-offset: 0.2em;
+}

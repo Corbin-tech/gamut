@@ -66,16 +66,16 @@ test("toast: the timer waits while the pointer or focus is on the region", async
   assert.equal(await page.locator(".gamut-toast").count(), 0, "toast did not time out after the pointer left");
 });
 
-test("toast: dismissing with the keyboard does not drop focus", async () => {
+test("toast: repeats collapse and keyboard dismissal does not drop focus", async () => {
   const page = await app.open();
   const save = page.getByRole("button", { name: "Save draft" }).first();
   await save.click();
   await save.click();
   await settle(page);
-  await page.locator(".gamut-toast__dismiss").first().focus();
-  await press(page, "Enter");
   assert.equal(await page.locator(".gamut-toast").count(), 1);
-  assert.equal(await focused(page), "button Dismiss");
+  assert.match(await page.locator(".gamut-toast").first().textContent(), /Draft saved\. \(2\)/);
+  assert.equal(await page.locator(".gamut-toast > .gamut-icon").count(), 1);
+  await page.locator(".gamut-toast__dismiss").first().focus();
   await press(page, "Enter");
   assert.equal(await page.locator(".gamut-toast").count(), 0);
   assert.equal(await focused(page), "button Save draft");

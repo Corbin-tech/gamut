@@ -159,6 +159,7 @@ pub type Model {
     sheet_side: sheet.Side,
     // feedback
     progress: Int,
+    notice_dismissed: Bool,
     // overlays
     popover_open: Bool,
     menu_open: Bool,
@@ -167,7 +168,7 @@ pub type Model {
     size_open: Bool,
     size_active: Int,
     size: Option(Int),
-    toasts: List(#(Int, tone.Tone, String)),
+    toasts: List(ToastEntry),
     next_toast: Int,
     volume: Int,
     sort: table.Sort,
@@ -197,6 +198,12 @@ pub type Model {
     icons_animated: Bool,
     icon_size: Int,
   )
+}
+
+/// One notification in the showcase toast region. `count` is how many times
+/// the same tone and message have arrived without stacking another card.
+pub type ToastEntry {
+  ToastEntry(id: Int, tone: tone.Tone, message: String, count: Int)
 }
 
 /// Which icon set the catalogue shows.
@@ -236,6 +243,8 @@ pub type Msg {
   DialogClosed
   AlertDialogOpened
   AlertDialogClosed
+  NoticeDismissed
+  NoticeReset
   KeyDeleted
   SheetOpened
   SheetOpenedAt(sheet.Side)
@@ -333,6 +342,7 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       sheet_open: False,
       sheet_side: sheet.Right,
       progress: 40,
+      notice_dismissed: False,
       popover_open: False,
       menu_open: False,
       menu_active: 0,
@@ -673,6 +683,8 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       Model(..model, alert_open: False),
       dialog.release("delete-key"),
     )
+    NoticeDismissed -> #(Model(..model, notice_dismissed: True), effect.none())
+    NoticeReset -> #(Model(..model, notice_dismissed: False), effect.none())
     SheetOpened -> #(
       Model(..model, sheet_open: True, sheet_side: sheet.Right),
       dialog.trap("filters"),
@@ -776,25 +788,59 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     )
 
     // Errors stay until dismissed; everything else leaves after 6 seconds.
+    // Repeats collapse into the existing card instead of stacking duplicates.
     ToastShown(t, message) -> {
-      let id = model.next_toast
-      let timer = case t {
-        tone.Danger -> effect.none()
-        _ -> toast.dismiss_after(6000, ToastDismissed(id))
+      let timer_for = fn(id) {
+        case t {
+          tone.Danger -> effect.none()
+          _ -> toast.dismiss_after(6000, ToastDismissed(id))
+        }
       }
-      #(
-        Model(
-          ..model,
-          toasts: [#(id, t, message), ..model.toasts],
-          next_toast: id + 1,
-        ),
-        timer,
-      )
+      case
+        list.find(model.toasts, fn(entry) {
+          entry.tone == t && entry.message == message
+        })
+      {
+        Ok(existing) -> {
+          // A fresh id invalidates the previous timer, so the repeat also
+          // restarts the time the reader has to read it.
+          let id = model.next_toast
+          let updated =
+            ToastEntry(..existing, id: id, count: existing.count + 1)
+          #(
+            Model(
+              ..model,
+              toasts: [
+                updated,
+                ..list.filter(model.toasts, fn(entry) {
+                  entry.id != existing.id
+                })
+              ],
+              next_toast: id + 1,
+            ),
+            timer_for(id),
+          )
+        }
+        Error(Nil) -> {
+          let id = model.next_toast
+          #(
+            Model(
+              ..model,
+              toasts: [
+                ToastEntry(id: id, tone: t, message: message, count: 1),
+                ..model.toasts
+              ],
+              next_toast: id + 1,
+            ),
+            timer_for(id),
+          )
+        }
+      }
     }
     ToastDismissed(id) -> #(
       Model(
         ..model,
-        toasts: list.filter(model.toasts, fn(entry) { entry.0 != id }),
+        toasts: list.filter(model.toasts, fn(entry) { entry.id != id }),
       ),
       effect.none(),
     )
@@ -2626,13 +2672,16 @@ fn toast_region(model: Model) -> Element(Msg) {
     props: toast.region_props(),
     attrs: [],
     content: list.map(model.toasts, fn(entry) {
-      let #(id, t, message) = entry
+      let message = case entry.count {
+        1 -> entry.message
+        count -> entry.message <> " (" <> int.to_string(count) <> ")"
+      }
       toast.toast(
-        props: toast.Props(..toast.props(), tone: t),
+        props: toast.Props(..toast.props(), tone: entry.tone),
         attrs: [],
         title: [text(message)],
         description: [],
-        on_dismiss: Some(ToastDismissed(id)),
+        on_dismiss: Some(ToastDismissed(entry.id)),
       )
     }),
   )
@@ -3174,7 +3223,7 @@ fn component_demo(model: Model, slug: String) -> List(Element(Msg)) {
     "skeleton" -> [skeleton_demo()]
     "spinner" -> [spinner_row()]
     "alert" -> [
-      alerts_demo(),
+      alerts_demo(model),
     ]
     "breadcrumb" -> [breadcrumb_demo()]
     "progress" -> [progress_demo(model)]
@@ -3374,7 +3423,56 @@ fn alert_demo(
   ])
 }
 
-fn alerts_demo() -> Element(Msg) {
+fn success_alert() -> Element(Msg) {
+  alert.alert(props: alert.Props(tone: tone.Success), attrs: [], content: [
+    status.check_circle([]),
+    alert.body(title: [text("Saved")], content: [
+      text("A receipt is on its way to your inbox."),
+      alert.actions(attrs: [], content: [
+        button.button(
+          props: button.Props(variant: button.Outline, size: button.Sm),
+          attrs: [
+            event.on_click(ToastShown(tone.Info, "Receipt opened.")),
+          ],
+          content: [text("View receipt")],
+        ),
+      ]),
+    ]),
+  ])
+}
+
+fn warning_alert(model: Model) -> Element(Msg) {
+  case model.notice_dismissed {
+    True ->
+      alert.alert(props: alert.Props(tone: tone.Neutral), attrs: [], content: [
+        status.bell([]),
+        alert.body(title: [text("Warning dismissed")], content: [
+          text("The comparison alert is hidden."),
+          alert.actions(attrs: [], content: [
+            button.button(
+              props: button.Props(variant: button.Outline, size: button.Sm),
+              attrs: [event.on_click(NoticeReset)],
+              content: [text("Show it again")],
+            ),
+          ]),
+        ]),
+      ])
+    False ->
+      alert.alert(props: alert.Props(tone: tone.Warning), attrs: [], content: [
+        status.alert_triangle([]),
+        alert.body(title: [text("Check the contrast")], content: [
+          text("This text and background pair fails AA below text-sm."),
+        ]),
+        alert.dismiss(
+          attrs: [],
+          label: "Dismiss contrast warning",
+          on_press: NoticeDismissed,
+        ),
+      ])
+  }
+}
+
+fn alerts_demo(model: Model) -> Element(Msg) {
   html.div([attribute.class("demo-grid demo-grid--cards")], [
     alert_demo(
       tone.Neutral,
@@ -3388,18 +3486,8 @@ fn alerts_demo() -> Element(Msg) {
       "New default face",
       "Instrument Sans ships by default. Swap it through --gamut-font-ui.",
     ),
-    alert_demo(
-      tone.Success,
-      status.check_circle([]),
-      "Saved",
-      "A receipt is on its way to your inbox.",
-    ),
-    alert_demo(
-      tone.Warning,
-      status.alert_triangle([]),
-      "Check the contrast",
-      "This text and background pair fails AA below text-sm.",
-    ),
+    success_alert(),
+    warning_alert(model),
     alert_demo(
       tone.Danger,
       status.x_circle([]),
@@ -3421,7 +3509,7 @@ fn feedback_section(model: Model) -> Element(Msg) {
     title: "Feedback",
     intro: "Tell people what happened and what is happening: alerts for messages that stay, toasts for ones that pass, and progress, spinners and skeletons while they wait.",
     content: [
-      demo_block("Alert", [alerts_demo()]),
+      demo_block("Alert", [alerts_demo(model)]),
       html.div([attribute.class("demo-grid demo-grid--2")], [
         demo_block("Toast", [
           demo_stack(

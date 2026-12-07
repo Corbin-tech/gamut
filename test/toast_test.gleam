@@ -51,3 +51,20 @@ pub fn dismiss_button_is_named_test() {
 pub fn region_props_hold_only_the_label_test() {
   should.equal(toast.region_props(), toast.RegionProps(label: "Notifications"))
 }
+
+pub fn every_toast_carries_a_tone_icon_test() {
+  let render = fn(t) {
+    toast.toast(
+      props: toast.Props(..toast.props(), tone: t),
+      attrs: [],
+      title: [html.text("Status")],
+      description: [],
+      on_dismiss: None,
+    )
+    |> element.to_string
+  }
+
+  should.be_true(string.contains(render(tone.Neutral), "gamut-icon"))
+  should.be_true(string.contains(render(tone.Success), "gamut-icon"))
+  should.be_true(string.contains(render(tone.Danger), "gamut-icon"))
+}

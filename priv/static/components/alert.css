@@ -67,3 +67,27 @@
   font-weight: 600;
   color: var(--gamut-alert-accent);
 }
+
+.gamut-alert__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gamut-space-2xs);
+  margin-block-start: var(--gamut-space-2xs);
+}
+
+.gamut-alert__dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-inline-start: auto;
+  color: var(--gamut-text-muted);
+  border-radius: var(--gamut-radius-sm);
+  cursor: pointer;
+}
+
+.gamut-alert__dismiss:hover {
+  color: var(--gamut-text);
+  background-color: var(--gamut-bg-subtle);
+}

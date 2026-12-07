@@ -50,7 +50,7 @@ Where gamut is headed. Dates are not promised; order is.
 
 ## v0.6 "Documentation and adoption"
 
-- [ ] Do/don't guidance and copy-paste-ready recipes for the highest-risk components.
+- [x] Do/don't guidance and copy-paste-ready recipes for the highest-risk components.
 - [ ] Consumer integration examples beyond the showcase shell.
 - [ ] Migration notes for pre-1.0 API changes.
 - [ ] Docs-site polish once Pages is enabled by the repository owner.

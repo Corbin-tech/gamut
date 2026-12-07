@@ -3959,6 +3959,11 @@ const guides = [
     "The drawing grammar, the category modules, sizing and color, and how to add an icon.",
   ),
   #(
+    "recipes",
+    "Recipes",
+    "Do/don't guidance and copy-paste-ready wiring for validation, comboboxes, menus, dialogs, date pickers, and toasts.",
+  ),
+  #(
     "stability",
     "Stability",
     "What is covered by semantic versioning: module APIs, class names, and token names.",

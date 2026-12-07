@@ -20,6 +20,7 @@
 - Input and textarea component pages demonstrate small/medium/large, disabled, read-only, and invalid states.
 - Browser keyboard-contract coverage for checkbox, radio, switch, slider, toggle, toggle group, collapsible, popover, navigation menu, table sorting, scroll area, and sidebar.
 - Browser regression coverage for command-palette focus restoration and for reduced-motion behavior across motion tokens, spinner, skeleton, indeterminate progress, busy buttons, and animated icons.
+- `pages/recipes.md`: do/don't guidance and copy-paste-ready wiring recipes for validation, select/combobox choice, menus, dialogs and command palettes, date pickers, and toasts. It is registered as a Hex documentation page and linked from the showcase guides page.
 - The accessibility guide now records the screen-reader announcement and focus contracts for composite widgets.
 - Tokens `--gamut-border-control`, `--gamut-border-control-hover` and `--gamut-danger-active`.
 - Showcase: a landing section (what gamut is, install, quick start), a Guides page, a footer, a System theme option that follows the OS, a skip link, a document title per page, component pages with every size and state plus an options table, a component menu on narrow screens, purpose-based sections, a semantic-token table, and an icon catalogue with a filter, category groups and copy-on-press.

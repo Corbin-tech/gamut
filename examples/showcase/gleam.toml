@@ -25,6 +25,10 @@ title = "gamut — design system showcase"
 # theme and brand land before the first paint (this is gamut/theme's
 # restore_script, verbatim), and the default face is fetched early.
 [[tools.lustre.html.meta]]
+name = "description"
+content = "gamut is a Gleam design system for Lustre: typed components, design tokens, icons, theming, and accessibility patterns."
+
+[[tools.lustre.html.meta]]
 name = "color-scheme"
 content = "light dark"
 

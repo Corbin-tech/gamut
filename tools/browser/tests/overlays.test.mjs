@@ -128,6 +128,20 @@ test("date picker: choosing a day closes and returns focus", async () => {
   assert.equal(await focusedId(page), "due-trigger");
 });
 
+test("popover: Escape closes and returns focus to the trigger", async () => {
+  const page = await app.open();
+  const trigger = page.locator("#share-trigger");
+  await trigger.scrollIntoViewIfNeeded();
+  await trigger.focus();
+  await press(page, "Enter");
+  assert.equal(await trigger.getAttribute("aria-expanded"), "true");
+  await press(page, "Tab");
+  assert.equal(await page.locator("#share-url").evaluate((el) => el === document.activeElement), true);
+  await press(page, "Escape");
+  assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+  assert.equal(await focusedId(page), "share-trigger");
+});
+
 test("popover: a press right after opening still dismisses it", async () => {
   const page = await app.open();
   await page.locator("#share-trigger").scrollIntoViewIfNeeded();

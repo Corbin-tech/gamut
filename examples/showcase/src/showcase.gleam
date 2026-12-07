@@ -3236,14 +3236,14 @@ fn sidebar_demo(model: Model) -> Element(Msg) {
       props: button.Props(variant: button.Outline, size: button.Sm),
       attrs: [
         event.on_click(SidebarToggled),
-        ..sidebar.toggle_attrs("demo-sidebar", model.sidebar_open)
+        ..sidebar.toggle_attrs("project-sidebar", model.sidebar_open)
       ],
       content: [actions.sliders([]), text("Sidebar")],
     ),
     sidebar.layout(
       props: sidebar.Props(label: "Project"),
       attrs: [attribute.class("sidebar-demo")],
-      id: "demo-sidebar",
+      id: "project-sidebar",
       open: model.sidebar_open,
       sidebar: [
         sidebar.links([

@@ -134,24 +134,35 @@ pub fn panel_right(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `refresh-cw` — Two arrows chasing around one circle — synchronize.
+///
+/// Motion: `rotate`. Opt in with `icon.animated()`.
 pub fn refresh_cw(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph("M3.5 12A8.5 8.5 0 0 1 18 6M15 6L18 6 18 3"),
-    icon.glyph("M20.5 12A8.5 8.5 0 0 1 6 18M9 18L6 18 6 21"),
+  icon.motion("rotate", "180", attrs, [
+    icon.part("M3.5 12A8.5 8.5 0 0 1 18 6M15 6L18 6 18 3", [icon.moving()]),
+    icon.part("M20.5 12A8.5 8.5 0 0 1 6 18M9 18L6 18 6 21", [icon.moving()]),
   ])
 }
 
 /// `search` — Circle lens with a diagonal handle.
+///
+/// Motion: `nudge`. Opt in with `icon.animated()`.
 pub fn search(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph("M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0"),
-    icon.glyph("M16.6 16.6L21 21"),
+  icon.motion("nudge", "", attrs, [
+    icon.part("M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0", [
+      icon.moving(),
+      icon.vector("-1", "-1"),
+    ]),
+    icon.part("M16.6 16.6L21 21", [icon.moving(), icon.vector("-1", "-1")]),
   ])
 }
 
 /// `x` — Two crossing strokes — the universal close affordance.
+///
+/// Motion: `rotate`. Opt in with `icon.animated()`.
 pub fn x(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [icon.glyph("M6 6l12 12M18 6L6 18")])
+  icon.motion("rotate", "90", attrs, [
+    icon.part("M6 6l12 12M18 6L6 18", [icon.moving()]),
+  ])
 }
 
 /// Alias of `x`.

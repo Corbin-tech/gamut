@@ -499,6 +499,10 @@ pub const motion_easing_in: Token(Easing) = Token("--gamut-motion-easing-in")
 /// `--gamut-motion-easing-out`. Default: `cubic-bezier(0, 0, 0.2, 1)`.
 pub const motion_easing_out: Token(Easing) = Token("--gamut-motion-easing-out")
 
+/// `--gamut-motion-easing-overshoot`. Default: `cubic-bezier(0.34, 1.4, 0.64, 1)`.
+pub const motion_easing_overshoot: Token(Easing) =
+  Token("--gamut-motion-easing-overshoot")
+
 // ——— alert: set in the component's own attrs ———
 
 /// `--gamut-alert-padding`. A alert override point. Default: `var(--gamut-space-m)`.
@@ -587,6 +591,23 @@ pub const hover_card_show_delay: Token(Duration) =
 
 /// `--gamut-hover-card-width`. A hover-card override point. Default: `18rem`.
 pub const hover_card_width: Token(Length) = Token("--gamut-hover-card-width")
+
+// ——— icon-motion: set in the component's own attrs ———
+
+/// `--gamut-icon-lift`. A icon-motion override point. Default: `2px`.
+pub const icon_lift: Token(Length) = Token("--gamut-icon-lift")
+
+/// `--gamut-icon-bounce`. A icon-motion override point. Default: `2px`.
+pub const icon_bounce: Token(Length) = Token("--gamut-icon-bounce")
+
+/// `--gamut-icon-swing`. A icon-motion override point. Default: `10`.
+pub const icon_swing: Token(Number) = Token("--gamut-icon-swing")
+
+/// `--gamut-icon-pulse`. A icon-motion override point. Default: `1.12`.
+pub const icon_pulse: Token(Number) = Token("--gamut-icon-pulse")
+
+/// `--gamut-icon-tone`. A icon-motion override point. Default: `color-mix(in oklch, currentColor 42%, var(--gamut-bg-app))`.
+pub const icon_tone: Token(Color) = Token("--gamut-icon-tone")
 
 // ——— input: set in the component's own attrs ———
 

@@ -134,10 +134,75 @@ category modules you need instead.
 
 ## Styles and roadmap
 
-v0.1 is stroke-only. Solid and duotone styles are planned, derived from
-the same shape grammar — duotone as a token-driven second layer at reduced
-opacity — so a glyph keeps one geometry across styles. The set carries no
-brand logos.
+There are two styles. **Stroke** is the full set. **Soft** is a second
+drawing of the same names, piloted on 24 icons: larger 4px corners,
+whole-pixel strokes, one keyline per icon, and a lighter second tone. A
+solid style is still planned. The set carries no brand logos.
+
+### Soft
+
+The soft modules mirror the stroke ones, so changing the import changes
+the style:
+
+```gleam
+import gamut/ui/icons/soft/actions
+
+actions.trash([])
+```
+
+The pilot covers `trash`, `bell`, `lock`, `unlock`, `copy`, `download`,
+`upload`, `refresh-cw`, `search`, `send`, `heart`, `star`, `bookmark`,
+`mail`, `cog`, `plus`, `check`, `x`, `pencil`, `share`, `eye`, `calendar`,
+`folder` and `user`. Masters live in `icons/soft/<category>/`; each
+declares a keyline on the root (`data-keyline`) and a role on every path
+(`data-role`). DESIGN.md has the rules the generator checks.
+
+### Two-tone
+
+Secondary parts of a soft icon are marked `data-tone="light"` and painted
+with `--gamut-icon-tone`. The default mixes the text color toward the
+page background, so it follows light and dark mode and any `color` you
+set:
+
+```css
+--gamut-icon-tone: color-mix(in oklch, currentColor 42%, var(--gamut-bg-app));
+```
+
+Set `--gamut-icon-tone: currentColor` on an icon or a wrapper for a plain
+one-tone line icon.
+
+## Motion
+
+Twenty-four icons in each style carry one small motion. Nothing moves
+until you ask for it:
+
+```gleam
+import gamut/ui/icons/actions
+import gamut/ui/icons/icon
+
+html.button([], [actions.trash([icon.animated()]), html.text("Delete")])
+```
+
+An animated icon plays once when the nearest `button`, link or menu item
+is hovered or takes keyboard focus. To play it from your own state, set
+`data-play` on the icon and remove it afterwards. It never loops, lasts
+350ms at most, and does not run under `prefers-reduced-motion`.
+
+| Motion | What moves | Icons |
+|---|---|---|
+| `lift` | A part rises 2px and settles | `trash` (lid), `lock`, `unlock` (shackle), `calendar` (rings) |
+| `swing` | Swings 10° around a pivot | `bell` |
+| `rotate` | Turns by its symmetry period | `cog`, `refresh-cw`, `plus`, `x` |
+| `draw` | The stroke draws itself | `check`, `mail` (flap), `share` (links) |
+| `bounce` | Hops 2px | `bookmark`, `folder`, `user` (head) |
+| `nudge` | Moves along its direction and returns | `download`, `upload`, `send`, `search`, `copy`, `pencil` |
+| `pulse` | Scales to 112% and back | `heart`, `star`, `eye` (pupil) |
+
+The amplitudes are tokens on the icon: `--gamut-icon-lift`,
+`--gamut-icon-bounce`, `--gamut-icon-swing` (degrees, unitless) and
+`--gamut-icon-pulse`. In a master, the motion is `data-motion` on the
+root and `data-part="move"` on the paths that move; the generator fails
+a motion whose frames leave the 24px canvas.
 
 ## Adding an icon
 

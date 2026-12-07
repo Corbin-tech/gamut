@@ -24,9 +24,11 @@ pub fn user_plus(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `user` — Head and shoulders bust — person.
+///
+/// Motion: `bounce`. Opt in with `icon.animated()`.
 pub fn user(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph("M8 7.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0"),
+  icon.motion("bounce", "", attrs, [
+    icon.part("M8 7.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0", [icon.moving()]),
     icon.glyph("M4.5 20A8.5 8.5 0 0 1 19.5 20"),
   ])
 }

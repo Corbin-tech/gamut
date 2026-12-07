@@ -61,10 +61,13 @@ pub fn file(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `folder` — Folder with a bent top tab.
+///
+/// Motion: `bounce`. Opt in with `icon.animated()`.
 pub fn folder(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph(
+  icon.motion("bounce", "", attrs, [
+    icon.part(
       "M5 4h4.5a1 1 0 0 1 1 1v1.5h8.5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+      [icon.moving()],
     ),
   ])
 }

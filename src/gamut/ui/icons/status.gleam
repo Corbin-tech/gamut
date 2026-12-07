@@ -32,10 +32,15 @@ pub fn ban(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `bell` — Bell with a clapper — notifications.
+///
+/// Motion: `swing`. Opt in with `icon.animated()`.
 pub fn bell(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph("M18 9A6 6 0 0 0 6 9c0 5.5-2.3 7-2.3 7h16.6c0 0-2.3-1.5-2.3-7"),
-    icon.glyph("M10 19a2 2 0 0 0 4 0"),
+  icon.motion("swing", "", attrs, [
+    icon.part("M18 9A6 6 0 0 0 6 9c0 5.5-2.3 7-2.3 7h16.6c0 0-2.3-1.5-2.3-7", [
+      icon.moving(),
+      icon.pivot("12px 3px"),
+    ]),
+    icon.part("M10 19a2 2 0 0 0 4 0", [icon.moving(), icon.pivot("12px 3px")]),
   ])
 }
 
@@ -56,10 +61,13 @@ pub fn flag(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `heart` — Heart outline.
+///
+/// Motion: `pulse`. Opt in with `icon.animated()`.
 pub fn heart(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph(
+  icon.motion("pulse", "", attrs, [
+    icon.part(
       "M12 20.5C7 16.8 3.5 13.6 3.5 9.6C3.5 6.8 5.7 4.5 8.4 4.5C10 4.5 11.3 5.3 12 6.5C12.7 5.3 14 4.5 15.6 4.5C18.3 4.5 20.5 6.8 20.5 9.6C20.5 13.6 17 16.8 12 20.5Z",
+      [icon.moving()],
     ),
   ])
 }
@@ -127,10 +135,13 @@ pub fn sparkles(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `star` — Five-point star.
+///
+/// Motion: `pulse`. Opt in with `icon.animated()`.
 pub fn star(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
-    icon.glyph(
+  icon.motion("pulse", "", attrs, [
+    icon.part(
       "M12 4L14.35 9.76L20.56 10.22L15.8 14.24L17.29 20.28L12 17L6.71 20.28L8.2 14.24L3.44 10.22L9.65 9.76Z",
+      [icon.moving()],
     ),
   ])
 }

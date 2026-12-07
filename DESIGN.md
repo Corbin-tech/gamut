@@ -38,6 +38,7 @@ CSS-first: transitions, `@starting-style`, and keyframes, all reading `--gamut-m
   1. **Understandability** — it clarifies where something came from or went.
   2. **Clarity-if-removed** — removing it loses no information.
   3. **Zero degradation** — no layout thrash, no dropped frames, no main-thread cost at rest (the clock self-terminates to zero idle frames).
+- Icon motion is opt-in and outside the component defaults: an icon moves only when it carries `icon.animated()`. It is CSS keyframes on `transform`, `opacity` and `stroke-dashoffset`, lasts `--gamut-motion-duration-slow` (350ms) at most, plays once (on hover or keyboard focus of the nearest button, link or menu item, or while `data-play` is set), never loops, and does not run under `prefers-reduced-motion`. Each icon has at most one motion and it must say what the action does (a lid lifts, an arrow drops); an icon with nothing to say has none. A rotation turns by the shape's symmetry period, so the last frame equals the first. `--gamut-motion-easing-overshoot` is for icon motion only.
 
 ## Design principles
 
@@ -71,4 +72,15 @@ CSS-first: transitions, `@starting-style`, and keyframes, all reading `--gamut-m
 - Dots: a standalone dot is a small circle of radius 0.5–1.25, so it inks 3–4.5px and survives at 16px. The 2px `h.01` dot is only for the tittle of `i`, `?` and `!`.
 - The generator enforces the grid, the optical size, and the root attributes. The corner radii and spacing are drawing rules and are checked by eye.
 - Stroke weight is a token: `--gamut-icon-stroke` (default `2`, in grid units).
-- Styles: **stroke** (v0.1) → **solid** and **duotone** (a token-driven second layer at reduced opacity) derived from the same shape grammar. No brand logos.
+- Motion: a master may declare one motion on its root (`data-motion`: `lift`, `swing`, `rotate`, `draw`, `bounce`, `nudge`, `pulse`) and mark the paths that move (`data-part="move"`, with `data-pivot="x y"` and, for `nudge`, `data-vector="dx dy"`). A `rotate` states its symmetry period in `data-turn`. The generator fails a motion whose frames leave the 24px canvas.
+- Styles: **stroke** (the full set) and **soft** (a pilot of 24, below). Solid is still planned. No brand logos.
+
+### Soft style (pilot, 24 masters)
+
+A second drawing of the same names, in `icons/soft/` → `gamut/ui/icons/soft/<category>`. Same root, same 24px canvas, same 2px round stroke, same function names; swapping the import swaps the style.
+
+- Keylines (ink, stroke included), one per icon, declared as `data-keyline` and checked within 0.5px: `circle` Ø20, `square` 18, `landscape` 20×16, `portrait` 16×20, `live` (free shape, longest side 20), `mark` (a bare mark such as `plus`, `x`, `check`: 14–18).
+- Corners: 4px on elements 8px or larger, 2px below that. Straight horizontal and vertical strokes sit on whole pixels.
+- Parts: every path has a role (`data-role`: `primary`, `secondary`, `detail`), at least one is primary, at most three are detail. Separate parts either touch or keep 1.5px of clear space.
+- Two-tone: a path marked `data-tone="light"` is painted with `--gamut-icon-tone`, by default `color-mix(in oklch, currentColor 42%, var(--gamut-bg-app))`. It is a solid color, not an opacity, so overlapping strokes do not darken. Set `--gamut-icon-tone: currentColor` for a one-tone line icon.
+- The generator enforces the keyline, the grid, quarter-turn corner radii, roles, and spacing between paths.

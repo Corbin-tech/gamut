@@ -16,12 +16,14 @@ pub fn key(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `lock` — Padlock with a closed shackle.
+///
+/// Motion: `lift`. Opt in with `icon.animated()`.
 pub fn lock(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
+  icon.motion("lift", "", attrs, [
     icon.glyph(
       "M6.5 10.5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z",
     ),
-    icon.glyph("M8 10.5V7a4 4 0 0 1 8 0v3.5"),
+    icon.part("M8 10.5V7a4 4 0 0 1 8 0v3.5", [icon.moving()]),
     icon.glyph("M12 14.5v2.5"),
   ])
 }
@@ -32,12 +34,14 @@ pub fn shield(attrs: List(Attribute(msg))) -> Element(msg) {
 }
 
 /// `unlock` — Padlock with a lifted shackle — unlocked.
+///
+/// Motion: `lift`. Opt in with `icon.animated()`.
 pub fn unlock(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [
+  icon.motion("lift", "", attrs, [
     icon.glyph(
       "M6.5 10.5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z",
     ),
-    icon.glyph("M8 10.5V7a4 4 0 0 1 8 0"),
+    icon.part("M8 10.5V7a4 4 0 0 1 8 0", [icon.moving()]),
     icon.glyph("M12 14.5v2.5"),
   ])
 }

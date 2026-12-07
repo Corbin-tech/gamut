@@ -138,3 +138,32 @@ pub fn all() -> List(#(String, String, String)) {
     #("users", "users", "users"),
   ]
 }
+
+pub fn soft_all() -> List(#(String, String, String)) {
+  [
+    #("actions", "bookmark", "bookmark"),
+    #("actions", "check", "check"),
+    #("actions", "cog", "cog"),
+    #("actions", "copy", "copy"),
+    #("actions", "download", "download"),
+    #("actions", "pencil", "pencil"),
+    #("actions", "plus", "plus"),
+    #("actions", "share", "share"),
+    #("actions", "trash", "trash"),
+    #("actions", "upload", "upload"),
+    #("communication", "mail", "mail"),
+    #("communication", "send", "send"),
+    #("files", "folder", "folder"),
+    #("form", "eye", "eye"),
+    #("navigation", "refresh-cw", "refresh_cw"),
+    #("navigation", "search", "search"),
+    #("navigation", "x", "x"),
+    #("security", "lock", "lock"),
+    #("security", "unlock", "unlock"),
+    #("status", "bell", "bell"),
+    #("status", "heart", "heart"),
+    #("status", "star", "star"),
+    #("time", "calendar", "calendar"),
+    #("users", "user", "user"),
+  ]
+}

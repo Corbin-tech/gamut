@@ -1,0 +1,150 @@
+/* gamut icon motion — opt-in, one motion per icon, plays once.
+ *
+ * An icon plays when it has `gamut-icon--animated` (icon.animated()) and
+ * either its nearest button, link, or menu item is hovered or has keyboard
+ * focus, or the icon carries `data-play`. Every motion ends where it
+ * starts. Nothing here runs under prefers-reduced-motion.
+ *
+ * The amplitudes below are read by tools/gen-icons.mjs, which checks that
+ * every moving part stays inside the 24px canvas at its furthest point. */
+
+.gamut-icon {
+  --gamut-icon-lift: 2px;
+  --gamut-icon-bounce: 2px;
+  --gamut-icon-swing: 10;
+  --gamut-icon-pulse: 1.12;
+  --gamut-icon-tone: color-mix(in oklch, currentColor 42%, var(--gamut-bg-app));
+}
+
+.gamut-icon [data-tone="light"] {
+  stroke: var(--gamut-icon-tone);
+}
+
+.gamut-icon__move {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a, [role="button"], [role="link"], [role="menuitem"]):is(:hover, :focus-visible)
+    .gamut-icon--animated
+    .gamut-icon__move,
+  .gamut-icon--animated[data-play] .gamut-icon__move {
+    animation-duration: var(--gamut-motion-duration-slow);
+    animation-timing-function: var(--gamut-motion-easing-standard);
+    animation-iteration-count: 1;
+  }
+
+  :is(button, a, [role="button"], [role="link"], [role="menuitem"]):is(:hover, :focus-visible)
+    .gamut-icon--animated[data-motion="lift"]
+    .gamut-icon__move,
+  .gamut-icon--animated[data-play][data-motion="lift"] .gamut-icon__move {
+    animation-name: gamut-icon-lift;
+  }
+
+  :is(button, a, [role="button"], [role="link"], [role="menuitem"]):is(:hover, :focus-visible)
+    .gamut-icon--animated[data-motion="swing"]
+    .gamut-icon__move,
+  .gamut-icon--animated[data-play][data-motion="swing"] .gamut-icon__move {
+    animation-name: gamut-icon-swing;
+  }
+
+  :is(button, a, [role="button"], [role="link"], [role="menuitem"]):is(:hover, :focus-visible)
+    .gamut-icon--animated[data-motion="rotate"]
+    .gamut-icon__move,
+  .gamut-icon--animated[data-play][data-motion="rotate"] .gamut-icon__move {
+    animation-name: gamut-icon-rotate;
+    animation-timing-function: var(--gamut-motion-easing-overshoot);
+  }
+
+  :is(button, a, [role="button"], [role="link"], [role="menuitem"]):is(:hover, :focus-visible)
+    .gamut-icon--animated[data-motion="draw"]
+    .gamut-icon__move,
+  .gamut-icon--animated[data-play][data-motion="draw"] .gamut-icon__move {
+    animation-name: gamut-icon-draw;
+  }
+
+  :is(button, a, [role="button"], [role="link"], [role="menuitem"]):is(:hover, :focus-visible)
+    .gamut-icon--animated[data-motion="bounce"]
+    .gamut-icon__move,
+  .gamut-icon--animated[data-play][data-motion="bounce"] .gamut-icon__move {
+    animation-name: gamut-icon-bounce;
+  }
+
+  :is(button, a, [role="button"], [role="link"], [role="menuitem"]):is(:hover, :focus-visible)
+    .gamut-icon--animated[data-motion="nudge"]
+    .gamut-icon__move,
+  .gamut-icon--animated[data-play][data-motion="nudge"] .gamut-icon__move {
+    animation-name: gamut-icon-nudge;
+  }
+
+  :is(button, a, [role="button"], [role="link"], [role="menuitem"]):is(:hover, :focus-visible)
+    .gamut-icon--animated[data-motion="pulse"]
+    .gamut-icon__move,
+  .gamut-icon--animated[data-play][data-motion="pulse"] .gamut-icon__move {
+    animation-name: gamut-icon-pulse;
+  }
+}
+
+/* The part rises and settles: a lid, a shackle. */
+@keyframes gamut-icon-lift {
+  50% {
+    transform: translateY(calc(var(--gamut-icon-lift) * -1));
+  }
+}
+
+/* The part swings from its pivot and comes to rest. */
+@keyframes gamut-icon-swing {
+  30% {
+    transform: rotate(calc(var(--gamut-icon-swing) * 1deg));
+  }
+  70% {
+    transform: rotate(calc(var(--gamut-icon-swing) * -0.6deg));
+  }
+}
+
+/* The part turns by its symmetry period, so the last frame is the first. */
+@keyframes gamut-icon-rotate {
+  to {
+    transform: rotate(var(--gamut-icon-turn, 360deg));
+  }
+}
+
+/* The stroke draws on from its start. The generator sets pathLength="1". */
+@keyframes gamut-icon-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* The part hops once and lands with a small second hop. */
+@keyframes gamut-icon-bounce {
+  35% {
+    transform: translateY(calc(var(--gamut-icon-bounce) * -1));
+  }
+  65% {
+    transform: translateY(0);
+  }
+  82% {
+    transform: translateY(calc(var(--gamut-icon-bounce) * -0.3));
+  }
+}
+
+/* The part travels along its vector and returns: an arrow, a page. */
+@keyframes gamut-icon-nudge {
+  45% {
+    transform: translate(var(--gamut-icon-dx, 0), var(--gamut-icon-dy, 0));
+  }
+}
+
+/* The part swells once: a heart, a pupil. */
+@keyframes gamut-icon-pulse {
+  45% {
+    transform: scale(var(--gamut-icon-pulse));
+  }
+}

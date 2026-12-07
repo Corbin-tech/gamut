@@ -6,6 +6,14 @@ export function currentHash() {
 
 export function onHashChange(callback) {
   window.addEventListener("hashchange", () => callback(window.location.hash))
+  // A demo heading links to itself. On a component page the hash is the
+  // route, so scroll there instead of navigating away from the page.
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest?.('a[href^="#demo-"]')
+    if (link == null || !window.location.hash.startsWith("#/")) return
+    event.preventDefault()
+    document.getElementById(link.hash.slice(1))?.scrollIntoView()
+  })
 }
 
 // A new page replaces the view: start at the top and put focus on the
@@ -96,6 +104,57 @@ export function setHash(hash) {
   window.location.hash = hash
 }
 
-export function copyText(text) {
-  navigator.clipboard?.writeText(text).catch(() => {})
+export function copyText(text, callback) {
+  if (!navigator.clipboard?.writeText) {
+    callback(false)
+    return
+  }
+  navigator.clipboard.writeText(text).then(
+    () => callback(true),
+    () => callback(false),
+  )
+}
+
+// The skip link: put focus on the page's <main>, which scrolls it into
+// view. The hash stays as it is, because the hash is the route.
+export function focusMain() {
+  document.getElementById("main")?.focus()
+}
+
+export function setTitle(title) {
+  document.title = title
+}
+
+// The component sidebar is a scroll box: bring the current page's link
+// into it without moving the page.
+export function revealCurrent() {
+  const box = document.querySelector(".page-layout .gamut-sidebar")
+  const link = box?.querySelector('[aria-current="page"]')
+  if (link == null) return
+  const top = link.offsetTop - box.offsetTop
+  if (top < box.scrollTop || top + link.offsetHeight > box.scrollTop + box.clientHeight) {
+    box.scrollTop = top - box.clientHeight / 2
+  }
+}
+
+// The customizer's hue and radius, remembered with the brand.
+export function saveCustom(hue, radius) {
+  try {
+    localStorage.setItem("showcase-custom", `${hue},${radius}`)
+  } catch {}
+}
+
+export function clearCustom() {
+  try {
+    localStorage.removeItem("showcase-custom")
+  } catch {}
+}
+
+// [hue, radius], or [-1, -1] when nothing is saved.
+export function savedCustom() {
+  try {
+    const [hue, radius] = (localStorage.getItem("showcase-custom") ?? "").split(",").map(Number)
+    if (Number.isInteger(hue) && Number.isInteger(radius)) return [hue, radius]
+  } catch {}
+  return [-1, -1]
 }

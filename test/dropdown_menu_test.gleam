@@ -72,3 +72,21 @@ pub fn open_keys_rove_and_close_test() {
   dropdown_menu.action(key: "Enter", open: True, active: 1, count: 3)
   |> should.equal(Error(Nil))
 }
+
+pub fn danger_item_is_a_menuitem_with_the_danger_class_test() {
+  let rendered =
+    dropdown_menu.dropdown_menu(
+      props: dropdown_menu.props(),
+      attrs: [],
+      id: "row",
+      open: True,
+      trigger: fn(attrs) { html.button(attrs, [html.text("Row")]) },
+      items: [
+        dropdown_menu.danger_item(attrs: [], content: [html.text("Delete")]),
+      ],
+    )
+    |> element.to_string
+
+  should.be_true(string.contains(rendered, "gamut-menu__item--danger"))
+  should.be_true(string.contains(rendered, "role=\"menuitem\""))
+}

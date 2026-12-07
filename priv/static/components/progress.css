@@ -2,10 +2,11 @@
 
 .gamut-progress {
   --gamut-progress-track-height: 0.5rem;
+  --gamut-progress-track: var(--gamut-bg-element-active);
 
   width: 100%;
   height: var(--gamut-progress-track-height);
-  background-color: var(--gamut-bg-element);
+  background-color: var(--gamut-progress-track);
   border-radius: var(--gamut-radius-full);
   overflow: hidden;
 }
@@ -47,5 +48,15 @@
 @media (prefers-reduced-motion: reduce) {
   .gamut-progress--indeterminate .gamut-progress-fill {
     animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .gamut-progress {
+    border: 1px solid CanvasText;
+  }
+
+  .gamut-progress-fill {
+    background-color: Highlight;
   }
 }

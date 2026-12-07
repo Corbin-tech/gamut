@@ -25,7 +25,10 @@ step() {
 
 # A checksum of every file the generators can write.
 generated_state() {
-  find priv/static src/gamut -type f | LC_ALL=C sort | xargs cksum
+  {
+    find priv/static src/gamut -type f
+    echo examples/showcase/src/showcase/icon_index.gleam
+  } | LC_ALL=C sort | xargs cksum
 }
 
 # Write a brand file only once its generator has succeeded: a failed run
@@ -41,6 +44,7 @@ brand() {
 generated_in_sync() {
   generated_state >"$log.before" &&
     node tools/gen-scales.mjs && node tools/gen-icons.mjs &&
+    node tools/gen-icon-index.mjs &&
     node tools/gen-tokens.mjs && node tools/gen-bundle.mjs &&
     brand tidewater 195 && brand flare 350 &&
     generated_state >"$log.after" || return 1

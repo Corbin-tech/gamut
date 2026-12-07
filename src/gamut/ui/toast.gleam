@@ -41,6 +41,7 @@
 //// ```
 
 import gamut/internal/attrs
+import gamut/ui/icons/navigation
 import gamut/ui/tone.{type Tone}
 import gleam/option.{type Option, None, Some}
 import lustre/attribute.{type Attribute}
@@ -124,7 +125,7 @@ pub fn toast(
           attribute.aria_label(props.dismiss_label),
           event.on_click(msg),
         ],
-        [html.text("×")],
+        [navigation.x([])],
       ),
     ]
   }

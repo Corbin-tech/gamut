@@ -18,11 +18,11 @@ test("dropdown menu: open, rove, Home/End, Escape returns focus", async () => {
   await press(page, "ArrowDown");
   assert.equal(await focusedId(page), "row-actions-item-1");
   await press(page, "End");
-  assert.equal(await focusedId(page), "row-actions-item-2");
+  assert.equal(await focusedId(page), "row-actions-item-3");
   await press(page, "ArrowDown");
   assert.equal(await focusedId(page), "row-actions-item-0");
   await press(page, "Home", "ArrowUp");
-  assert.equal(await focusedId(page), "row-actions-item-2");
+  assert.equal(await focusedId(page), "row-actions-item-3");
   await press(page, "Escape");
   assert.equal(await exists(page, "#row-actions-menu"), false);
   assert.equal(await focusedId(page), "row-actions-trigger");
@@ -49,7 +49,7 @@ test("dropdown menu: a letter moves to the item that starts with it", async () =
   assert.equal(await focused(page), "button#row-actions-item-2 Archive");
   await page.waitForTimeout(600);
   await press(page, "d");
-  assert.equal(await focused(page), "button#row-actions-item-1 Duplicate");
+  assert.equal(await focused(page), "button#row-actions-item-3 Delete");
 });
 
 test("context menu: keyboard open, typeahead, Escape", async () => {

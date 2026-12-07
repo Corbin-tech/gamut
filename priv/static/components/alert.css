@@ -5,6 +5,7 @@
   --gamut-alert-gap: var(--gamut-space-2xs);
   --gamut-alert-radius: var(--gamut-radius-md);
   --gamut-alert-border-color: var(--gamut-border-subtle);
+  --gamut-alert-accent: var(--gamut-text);
 
   display: flex;
   align-items: flex-start;
@@ -18,30 +19,51 @@
 
 .gamut-alert--primary {
   --gamut-alert-border-color: var(--gamut-primary);
+  --gamut-alert-accent: var(--gamut-primary-text);
   background-color: var(--gamut-primary-subtle);
-  color: var(--gamut-primary-text);
 }
 
 .gamut-alert--success {
   --gamut-alert-border-color: var(--gamut-success);
+  --gamut-alert-accent: var(--gamut-success-text);
   background-color: var(--gamut-success-subtle);
-  color: var(--gamut-success-text);
 }
 
 .gamut-alert--warning {
   --gamut-alert-border-color: var(--gamut-warning);
+  --gamut-alert-accent: var(--gamut-warning-text);
   background-color: var(--gamut-warning-subtle);
-  color: var(--gamut-warning-text);
 }
 
 .gamut-alert--danger {
   --gamut-alert-border-color: var(--gamut-danger);
+  --gamut-alert-accent: var(--gamut-danger-text);
   background-color: var(--gamut-danger-subtle);
-  color: var(--gamut-danger-text);
 }
 
 .gamut-alert--info {
   --gamut-alert-border-color: var(--gamut-info);
+  --gamut-alert-accent: var(--gamut-info-text);
   background-color: var(--gamut-info-subtle);
-  color: var(--gamut-info-text);
+}
+
+/* The tone lives in the icon, the title and the border; the message stays
+   in the text color, so long copy reads like copy. */
+.gamut-alert > .gamut-icon {
+  flex: none;
+  margin-block-start: 0.25em;
+  color: var(--gamut-alert-accent);
+}
+
+.gamut-alert__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gamut-space-3xs);
+  flex: 1;
+  min-width: 0;
+}
+
+.gamut-alert__title {
+  font-weight: 600;
+  color: var(--gamut-alert-accent);
 }

@@ -78,6 +78,14 @@ Generated icons are decorative by default (`aria-hidden="true"`); see
   icons and wording that stand alone, toggle pressed state is exposed via
   `aria-pressed` (an attribute, not a color), and the checkbox tick is a
   visible glyph, not a tint.
+- **Control edges at 3:1.** Inputs, selects, outline buttons, checkboxes,
+  radios, toggles and the switch's off track are drawn with
+  `--gamut-border-control`, which CI holds at ≥ 3:1 against every
+  background in light and dark (WCAG 1.4.11).
+- **Forced colors.** Checked, pressed, selected and current states are
+  redrawn in system colors (`Highlight` / `HighlightText`), and the
+  switch, progress and skeleton keep a visible outline, so state
+  survives Windows High Contrast.
 - **Live regions.** Decorative indicators (spinner, skeleton) bake
   `aria-hidden` and are never the announcement; guidance is to announce
   from a parent `role="status"` region that exists in the DOM *before* the

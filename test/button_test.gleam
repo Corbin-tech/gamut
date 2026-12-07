@@ -29,6 +29,7 @@ pub fn button_variant_size_class_matrix_test() {
     #(button.Outline, "gamut-button--outline"),
     #(button.Soft, "gamut-button--soft"),
     #(button.Ghost, "gamut-button--ghost"),
+    #(button.Danger, "gamut-button--danger"),
   ]
   let sizes = [
     #(button.Sm, "gamut-button--sm"),
@@ -102,4 +103,17 @@ pub fn button_does_not_submit_unless_asked_test() {
   let submit = render(button.props(), [attribute.type_("submit")])
   should.be_true(string.contains(submit, "type=\"submit\""))
   should.be_false(string.contains(submit, "type=\"button\""))
+}
+
+pub fn button_busy_sets_aria_busy_test() {
+  let rendered = render(button.props(), [button.busy()])
+
+  should.be_true(string.contains(rendered, "aria-busy=\"true\""))
+}
+
+pub fn button_icon_only_is_named_and_square_test() {
+  let rendered = render(button.props(), button.icon_only(label: "Download"))
+
+  should.be_true(string.contains(rendered, "gamut-button--icon"))
+  should.be_true(string.contains(rendered, "aria-label=\"Download\""))
 }

@@ -59,6 +59,7 @@
 //// the per-field override point.
 
 import gamut/internal/attrs
+import gamut/ui/icons/status
 import gleam/list
 import gleam/option.{type Option}
 import gleam/string
@@ -175,7 +176,7 @@ pub fn field(
           [attribute.id(error_id), attribute.class("gamut-field__error")],
           [],
         ),
-        content,
+        [status.x_circle([]), html.span([], content)],
       ),
     ]
     _ -> []

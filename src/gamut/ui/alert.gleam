@@ -56,6 +56,18 @@ fn tone_class(t: Tone) -> String {
   "gamut-alert--" <> tone.name(t)
 }
 
+/// The text part of an alert with a title: put it after the icon. The title
+/// takes the tone color; the message under it stays in the text color.
+pub fn body(
+  title title: List(Element(msg)),
+  content content: List(Element(msg)),
+) -> Element(msg) {
+  html.div([attribute.class("gamut-alert__body")], [
+    html.div([attribute.class("gamut-alert__title")], title),
+    html.div([], content),
+  ])
+}
+
 /// Render a static alert callout.
 ///
 /// All three arguments are labelled. Use record-update on `props()` to change

@@ -69,3 +69,13 @@
 .gamut-context-menu__target {
   border-radius: var(--gamut-radius-md);
 }
+
+/* A destructive item (dropdown_menu.danger_item). */
+.gamut-menu__item--danger {
+  color: var(--gamut-danger-text);
+}
+
+.gamut-menu__item--danger:hover,
+.gamut-menu__item--danger:focus-visible {
+  background-color: var(--gamut-danger-subtle);
+}

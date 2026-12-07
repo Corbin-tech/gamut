@@ -14,8 +14,16 @@
 - Typeahead: with a `select` or a menu (`dropdown_menu`, `context_menu`) focused, typing moves to the next option or item that starts with the typed characters. The `select` listbox is named by the field label.
 - `date_picker.Dismiss`: the action for a press or focus outside the popup, which closes it without pulling focus back to the trigger.
 - `tools/browser-tests.sh`: browser tests against the built showcase (keyboard contract per APG pattern, focus management, axe in light and dark), in `tools/browser`. `tools/ci.sh` now builds the real showcase bundle and runs them, and the Pages workflow deploys only after CI passes.
+- `button.Danger` (a destructive solid), `button.busy()` (sets `aria-busy` and draws a ring before the label) and `button.icon_only(label:)` (a square button with an accessible name).
+- `dropdown_menu.danger_item` for a destructive menu entry, and `alert.body(title:, content:)` for a titled callout.
+- Tokens `--gamut-border-control`, `--gamut-border-control-hover` and `--gamut-danger-active`.
+- Showcase: a landing section (what gamut is, install, quick start), a Guides page, a footer, a System theme option that follows the OS, a skip link, a document title per page, component pages with every size and state plus an options table, a component menu on narrow screens, purpose-based sections, a semantic-token table, and an icon catalogue with a filter, category groups and copy-on-press.
 
 ### Changed
+- Light-mode scale step 8 is darker (L 0.685 → 0.620) so control borders reach 3:1; inputs, selects, textareas, outline buttons, checkboxes, radios, toggles and the switch's off track now use `--gamut-border-control`.
+- `--gamut-primary-active` is a darker step, so a press is visible after hover.
+- The progress and skeleton tracks, the slider fill, the kbd key, table sort arrows, pagination's current page, and field, select, toggle and menu label sizes were retuned for contrast and consistency. Field errors carry an icon; the date picker and toast use the icon set instead of text glyphs.
+- `forced-colors` rules: button, checkbox, radio, switch, toggle, toggle group, select, pagination, badge, progress, skeleton, calendar and sidebar keep their state in Windows High Contrast.
 - `button.button` renders `type="button"` by default, so it no longer submits an enclosing form. Pass `attribute.type_("submit")` for a submit button.
 - `dialog.release` takes the dialog's id (`dialog.release("confirm")`), the same one given to `dialog.trap`, so nested modals can close in any order.
 - `dropdown_menu.on_key` takes `labels: List(String)` (the items' text) instead of `count: Int`, for typeahead.
@@ -26,6 +34,7 @@
 - `on_escape` and `return_focus` moved from `popover` and `dropdown_menu` to `floating`, where every overlay can use them. (Unreleased v0.2 API.)
 
 ### Fixed
+- Showcase: a failed copy reports a danger toast instead of claiming success, and the first page load leaves the skip link as the first tab stop.
 - Dialogs: `Escape` closes after a press on the overlay; locking the page scroll no longer shifts the layout by the scrollbar's width.
 - Toasts: an auto-dismiss timer waits while the pointer is over the region or focus is inside it; dismissing from the keyboard no longer drops focus to the page.
 - `resizable`: a drag ends when the button is released outside the window.

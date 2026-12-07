@@ -25,7 +25,7 @@
   justify-content: center;
   width: 2rem;
   height: 2rem;
-  font-size: var(--gamut-text-lg);
+  font-size: var(--gamut-text-md);
   line-height: 1;
   color: var(--gamut-text);
   border-radius: var(--gamut-radius-sm);
@@ -90,4 +90,20 @@ td[aria-selected="true"] > .gamut-calendar__day {
 
 .gamut-date-picker__panel {
   padding: var(--gamut-space-s);
+}
+
+@media (forced-colors: active) {
+  td[aria-selected="true"] > .gamut-calendar__day {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .gamut-calendar__day[aria-current="date"] {
+    border-color: CanvasText;
+  }
+}
+
+.gamut-date-picker__icon {
+  color: var(--gamut-text-muted);
 }

@@ -9,7 +9,7 @@
     --gamut-gray-5: oklch(0.885 0.010 264);
     --gamut-gray-6: oklch(0.830 0.010 264);
     --gamut-gray-7: oklch(0.760 0.010 264);
-    --gamut-gray-8: oklch(0.685 0.012 264);
+    --gamut-gray-8: oklch(0.620 0.012 264);
     --gamut-gray-9: oklch(0.500 0.014 264);
     --gamut-gray-10: oklch(0.440 0.012 264);
     --gamut-gray-11: oklch(0.430 0.010 264);
@@ -22,7 +22,7 @@
     --gamut-accent-5: oklch(0.885 0.026 285);
     --gamut-accent-6: oklch(0.830 0.028 285);
     --gamut-accent-7: oklch(0.760 0.032 285);
-    --gamut-accent-8: oklch(0.685 0.040 285);
+    --gamut-accent-8: oklch(0.620 0.040 285);
     --gamut-accent-9: oklch(0.500 0.185 285);
     --gamut-accent-10: oklch(0.440 0.170 285);
     --gamut-accent-11: oklch(0.430 0.150 285);
@@ -35,7 +35,7 @@
     --gamut-success-5: oklch(0.885 0.026 150);
     --gamut-success-6: oklch(0.830 0.028 150);
     --gamut-success-7: oklch(0.760 0.032 150);
-    --gamut-success-8: oklch(0.685 0.040 150);
+    --gamut-success-8: oklch(0.620 0.040 150);
     --gamut-success-9: oklch(0.500 0.170 150);
     --gamut-success-10: oklch(0.440 0.155 150);
     --gamut-success-11: oklch(0.430 0.135 150);
@@ -48,7 +48,7 @@
     --gamut-warning-5: oklch(0.885 0.026 75);
     --gamut-warning-6: oklch(0.830 0.028 75);
     --gamut-warning-7: oklch(0.760 0.032 75);
-    --gamut-warning-8: oklch(0.685 0.040 75);
+    --gamut-warning-8: oklch(0.620 0.040 75);
     --gamut-warning-9: oklch(0.500 0.150 75);
     --gamut-warning-10: oklch(0.440 0.140 75);
     --gamut-warning-11: oklch(0.430 0.120 75);
@@ -61,7 +61,7 @@
     --gamut-danger-5: oklch(0.885 0.026 25);
     --gamut-danger-6: oklch(0.830 0.028 25);
     --gamut-danger-7: oklch(0.760 0.032 25);
-    --gamut-danger-8: oklch(0.685 0.040 25);
+    --gamut-danger-8: oklch(0.620 0.040 25);
     --gamut-danger-9: oklch(0.500 0.190 25);
     --gamut-danger-10: oklch(0.440 0.175 25);
     --gamut-danger-11: oklch(0.430 0.155 25);
@@ -74,7 +74,7 @@
     --gamut-info-5: oklch(0.885 0.026 250);
     --gamut-info-6: oklch(0.830 0.028 250);
     --gamut-info-7: oklch(0.760 0.032 250);
-    --gamut-info-8: oklch(0.685 0.040 250);
+    --gamut-info-8: oklch(0.620 0.040 250);
     --gamut-info-9: oklch(0.500 0.170 250);
     --gamut-info-10: oklch(0.440 0.155 250);
     --gamut-info-11: oklch(0.430 0.135 250);
@@ -90,7 +90,7 @@
     --gamut-gray-5: oklch(0.885 0.010 264);
     --gamut-gray-6: oklch(0.830 0.010 264);
     --gamut-gray-7: oklch(0.760 0.010 264);
-    --gamut-gray-8: oklch(0.685 0.012 264);
+    --gamut-gray-8: oklch(0.620 0.012 264);
     --gamut-gray-9: oklch(0.500 0.014 264);
     --gamut-gray-10: oklch(0.440 0.012 264);
     --gamut-gray-11: oklch(0.430 0.010 264);
@@ -103,7 +103,7 @@
     --gamut-accent-5: oklch(0.885 0.026 285);
     --gamut-accent-6: oklch(0.830 0.028 285);
     --gamut-accent-7: oklch(0.760 0.032 285);
-    --gamut-accent-8: oklch(0.685 0.040 285);
+    --gamut-accent-8: oklch(0.620 0.040 285);
     --gamut-accent-9: oklch(0.500 0.185 285);
     --gamut-accent-10: oklch(0.440 0.170 285);
     --gamut-accent-11: oklch(0.430 0.150 285);
@@ -116,7 +116,7 @@
     --gamut-success-5: oklch(0.885 0.026 150);
     --gamut-success-6: oklch(0.830 0.028 150);
     --gamut-success-7: oklch(0.760 0.032 150);
-    --gamut-success-8: oklch(0.685 0.040 150);
+    --gamut-success-8: oklch(0.620 0.040 150);
     --gamut-success-9: oklch(0.500 0.170 150);
     --gamut-success-10: oklch(0.440 0.155 150);
     --gamut-success-11: oklch(0.430 0.135 150);
@@ -129,7 +129,7 @@
     --gamut-warning-5: oklch(0.885 0.026 75);
     --gamut-warning-6: oklch(0.830 0.028 75);
     --gamut-warning-7: oklch(0.760 0.032 75);
-    --gamut-warning-8: oklch(0.685 0.040 75);
+    --gamut-warning-8: oklch(0.620 0.040 75);
     --gamut-warning-9: oklch(0.500 0.150 75);
     --gamut-warning-10: oklch(0.440 0.140 75);
     --gamut-warning-11: oklch(0.430 0.120 75);
@@ -142,7 +142,7 @@
     --gamut-danger-5: oklch(0.885 0.026 25);
     --gamut-danger-6: oklch(0.830 0.028 25);
     --gamut-danger-7: oklch(0.760 0.032 25);
-    --gamut-danger-8: oklch(0.685 0.040 25);
+    --gamut-danger-8: oklch(0.620 0.040 25);
     --gamut-danger-9: oklch(0.500 0.190 25);
     --gamut-danger-10: oklch(0.440 0.175 25);
     --gamut-danger-11: oklch(0.430 0.155 25);
@@ -155,7 +155,7 @@
     --gamut-info-5: oklch(0.885 0.026 250);
     --gamut-info-6: oklch(0.830 0.028 250);
     --gamut-info-7: oklch(0.760 0.032 250);
-    --gamut-info-8: oklch(0.685 0.040 250);
+    --gamut-info-8: oklch(0.620 0.040 250);
     --gamut-info-9: oklch(0.500 0.170 250);
     --gamut-info-10: oklch(0.440 0.155 250);
     --gamut-info-11: oklch(0.430 0.135 250);

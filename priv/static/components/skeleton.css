@@ -3,8 +3,9 @@
 .gamut-skeleton {
   --gamut-skeleton-pulse-duration: 1.5s;
   --gamut-skeleton-pulse-min-opacity: 0.55;
+  --gamut-skeleton-fill: var(--gamut-bg-element-active);
   flex: none;
-  background-color: var(--gamut-bg-element);
+  background-color: var(--gamut-skeleton-fill);
   animation: gamut-skeleton-pulse var(--gamut-skeleton-pulse-duration) ease-in-out infinite;
 }
 
@@ -40,5 +41,11 @@
 @media (prefers-reduced-motion: reduce) {
   .gamut-skeleton {
     animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .gamut-skeleton {
+    border: 1px solid GrayText;
   }
 }

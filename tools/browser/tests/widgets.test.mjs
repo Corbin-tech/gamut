@@ -9,7 +9,7 @@ after(() => app.stop());
 
 test("tabs: arrows rove and wrap, Home/End, selection follows focus", async () => {
   const page = await app.open();
-  const tabs = page.locator("#disclosures [role=tab]");
+  const tabs = page.locator('button[id^="deploy-tab-"]');
   const count = await tabs.count();
   await tabs.first().focus();
   const selected = () => page.evaluate(() => document.activeElement.getAttribute("aria-selected"));
@@ -28,7 +28,7 @@ test("tabs: arrows rove and wrap, Home/End, selection follows focus", async () =
 
 test("accordion: Enter and Space toggle a panel", async () => {
   const page = await app.open();
-  const header = page.locator("#disclosures .gamut-accordion button[aria-expanded]").first();
+  const header = page.locator("#faq-semantic-button").first();
   await header.focus();
   const before = await header.getAttribute("aria-expanded");
   await press(page, "Enter");
@@ -54,6 +54,27 @@ test("theme: the choice is applied and survives a reload", async () => {
   await page.reload();
   await page.waitForSelector("#app > *");
   assert.equal(await attr(page, "html", "data-theme"), "dark");
+});
+
+
+test("copy failure is reported instead of shown as success", async () => {
+  const page = await app.open();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: () => Promise.reject(new Error("denied")) },
+    });
+  });
+  await page.locator(".code-copy").first().click();
+  await page.waitForSelector(".gamut-toast--danger");
+  const text = await page.locator(".gamut-toast--danger").first().textContent();
+  assert.match(text, /Copy failed/);
+});
+
+test("initial load: the skip link is the first tab stop", async () => {
+  const page = await app.open("#/guides");
+  await press(page, "Tab");
+  assert.equal(await focused(page), "a Skip to content");
 });
 
 test("component pages: every page renders without an error", async () => {

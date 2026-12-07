@@ -57,3 +57,20 @@ pub fn pagination_marks_the_current_page_and_disables_the_ends_test() {
   should.be_true(string.contains(rendered, "gamut-pagination__link--disabled"))
   should.be_false(string.contains(rendered, "rel=\"prev\""))
 }
+
+// A current page past the end is clamped, as `items` already does.
+pub fn out_of_range_current_page_is_clamped_test() {
+  let rendered =
+    pagination.pagination(
+      props: pagination.props(),
+      attrs: [],
+      current: 9,
+      total: 5,
+      href: fn(page) { "?page=" <> int.to_string(page) },
+    )
+    |> element.to_string
+
+  should.be_true(string.contains(rendered, "aria-current=\"page\""))
+  should.be_true(string.contains(rendered, "href=\"?page=4\" rel=\"prev\""))
+  should.be_false(string.contains(rendered, "?page=8"))
+}

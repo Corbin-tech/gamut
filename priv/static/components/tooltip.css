@@ -26,6 +26,9 @@
   box-shadow: var(--gamut-shadow-md);
   user-select: none;
   opacity: 0;
+  /* A hidden bubble must not catch the pointer — it would open the
+     tooltip from empty space and swallow clicks on whatever it covers. */
+  pointer-events: none;
   transform: translateY(2px);
   transition:
     opacity var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
@@ -48,6 +51,7 @@
 .gamut-tooltip:hover .gamut-tooltip__bubble,
 .gamut-tooltip:focus-within .gamut-tooltip__bubble {
   opacity: 1;
+  pointer-events: auto;
   transform: translateY(0);
   /* Appear after a beat; hide immediately (base delay is zero). */
   transition-delay: var(--gamut-tooltip-show-delay);

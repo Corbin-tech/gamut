@@ -110,7 +110,8 @@ pub fn combobox(
         attribute.class("gamut-input gamut-combobox__input"),
         attribute.value(query),
         event.on_input(fn(value) { on_action(Typed(value)) }),
-        key_listener(open, active, count, on_action),
+        // Keys act on the list the user can see, not on `open` alone.
+        key_listener(showing && count > 0, active, count, on_action),
         ..active_attrs
       ],
       attrs,

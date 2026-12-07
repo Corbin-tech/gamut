@@ -112,7 +112,8 @@ pub fn command_palette(
       attribute.type_("text"),
       attribute.role("combobox"),
       attribute.attribute("aria-autocomplete", "list"),
-      attribute.aria_expanded(True),
+      // The listbox is only rendered when a command matches.
+      attribute.aria_expanded(count > 0),
       attribute.aria_controls(id <> "-listbox"),
       attribute.aria_label(props.label),
       attribute.autocomplete("off"),

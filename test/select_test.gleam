@@ -87,3 +87,21 @@ pub fn open_keys_move_without_wrapping_and_choose_test() {
   select.action(key: "x", open: True, active: 1, selected: None, count: 3)
   |> should.equal(Error(Nil))
 }
+
+// An open select with no options has no active descendant.
+pub fn open_select_without_options_has_no_activedescendant_test() {
+  let rendered =
+    select.select(
+      props: select.props(),
+      attrs: [],
+      id: "size",
+      open: True,
+      active: 0,
+      selected: None,
+      options: [],
+      on_action: Acted,
+    )
+    |> element.to_string
+
+  should.be_false(string.contains(rendered, "aria-activedescendant"))
+}

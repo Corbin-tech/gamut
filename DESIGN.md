@@ -9,7 +9,7 @@ The enforceable rules behind the library. `tools/check-design.mjs` enforces the 
 - Three token tiers:
   - **Primitive** `--gamut-{family}-{step}` (e.g. `--gamut-accent-9`) — theme files only; components never reference these.
   - **Semantic** `--gamut-{role}` (e.g. `--gamut-primary`, `--gamut-text-muted`) — the only tier components consume.
-  - **Component** `--gamut-{component}-{property}` (e.g. `--gamut-button-height`) — per-component override points.
+  - **Component** `--gamut-{component}-{property}` (e.g. `--gamut-input-height`) — per-component override points.
 - Theme by **setting values**, never renaming. Token names are semver’d; renaming or removing one is a breaking change.
 - Escape hatches, in escalating order: unlayered `:root` (beats the tokens layer by cascade design) → `data-brand` preset → component tokens → custom classes → the `gamut.overrides` layer (ships empty, beats all gamut layers).
 

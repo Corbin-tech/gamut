@@ -64,6 +64,19 @@ and gitignored — never commit them.
 5. **Types over strings.** Variants, sizes, tones, and sides are Gleam custom
    types — invalid UI must not compile.
 
+## Releasing
+
+1. Run `tools/ci.sh`. Every check must pass.
+2. Set the new version in `gleam.toml`, `src/gamut.gleam` (`version`), and
+   the header of `priv/static/gamut.css`. The "versions agree" check fails
+   if they differ.
+3. In `CHANGELOG.md`, replace "unreleased" with the date. List each
+   breaking change under "Breaking", as the
+   [stability policy](pages/stability.md) requires.
+4. Commit, then tag: `git tag v<version>`.
+5. Push the commit and the tag, then run `gleam publish`. It asks for your
+   Hex credentials and publishes the package and the HexDocs.
+
 ## Commit style
 
 Short imperative subject, body explains why. Generated-file changes ride along

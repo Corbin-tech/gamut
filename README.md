@@ -1,16 +1,16 @@
 # gamut
 
 [![CI](https://github.com/Corbin-tech/ui-components/actions/workflows/ci.yml/badge.svg)](https://github.com/Corbin-tech/ui-components/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Corbin-tech/ui-components/blob/main/LICENSE)
 [![gleam](https://img.shields.io/badge/gleam-%3E%3D%201.18.0-ffaff3.svg)](https://gleam.run/)
 
 The opinionated design system for [Lustre](https://lustre.build) — typed Gleam UI primitives, a locked semantic CSS token contract, built-in fluid response scales, and subtle, spec-derived motion.
 
-> **Status:** pre-release. v0.1 “Foundation” ships as a git dependency until it is published to Hex.
+> **Status:** pre-1.0. Minor releases can break the API; see the [stability policy](https://hexdocs.pm/gamut/stability.html).
 
-![gamut showcase — light mode](docs/showcase-light.png)
-![gamut showcase — dark mode](docs/showcase-dark.png)
-![gamut showcase — button component detail](docs/showcase-buttons.png)
+![gamut showcase — light mode](https://raw.githubusercontent.com/Corbin-tech/ui-components/main/docs/showcase-light.png)
+![gamut showcase — dark mode](https://raw.githubusercontent.com/Corbin-tech/ui-components/main/docs/showcase-dark.png)
+![gamut showcase — button component detail](https://raw.githubusercontent.com/Corbin-tech/ui-components/main/docs/showcase-buttons.png)
 
 ## Why gamut
 
@@ -22,14 +22,16 @@ The opinionated design system for [Lustre](https://lustre.build) — typed Gleam
 
 ## Install
 
-Pre-release: install from git until v0.1.0 is published to Hex.
+```sh
+gleam add gamut
+```
+
+To track unreleased work on `main`, use a git dependency instead. Pin `ref` to a commit SHA for reproducible builds:
 
 ```toml
 [dependencies]
 gamut = { git = "https://github.com/Corbin-tech/ui-components", ref = "main" }
 ```
-
-> No release tag exists yet, so this tracks `main`, which can change without notice. Pin `ref` to a commit SHA for reproducible builds.
 
 Link the stylesheet (ships in the package’s `priv/static/`):
 
@@ -82,14 +84,15 @@ The design gates are the CI-enforceable rules: a WCAG contrast matrix over every
 
 ## Roadmap
 
-v0.1 "Foundation" is the token contract, fluid scales, motion system, brand presets, 25 typed components, and 105 stroke icons. See [ROADMAP.md](ROADMAP.md) for what comes next.
+v0.1 "Foundation" is the token contract, fluid scales, motion system, brand presets, 25 typed components, and 105 stroke icons. See [ROADMAP.md](https://github.com/Corbin-tech/ui-components/blob/main/ROADMAP.md) for what comes next.
 
 ## Documentation
 
-- [DESIGN.md](DESIGN.md) — the token contract, motion policy, design principles, icon grammar.
-- [CONTRIBUTING.md](CONTRIBUTING.md) — dev setup, quality gates, and the rules for component changes.
+- [DESIGN.md](https://github.com/Corbin-tech/ui-components/blob/main/DESIGN.md) — the token contract, motion policy, design principles, icon grammar.
+- [Stability policy](https://hexdocs.pm/gamut/stability.html) — what is public API and what a 0.x release may change.
+- [CONTRIBUTING.md](https://github.com/Corbin-tech/ui-components/blob/main/CONTRIBUTING.md) — dev setup, quality gates, and the rules for component changes.
 - Each component module is documented with its Gleam type signatures and the tokens it consumes.
 
 ## License
 
-The code is MIT-licensed (see [LICENSE](LICENSE)). The bundled Instrument Sans font in `priv/static/fonts/` is licensed separately under the SIL Open Font License 1.1 ([`priv/static/fonts/OFL.txt`](priv/static/fonts/OFL.txt)).
+The code is MIT-licensed (see [LICENSE](https://github.com/Corbin-tech/ui-components/blob/main/LICENSE)). The bundled Instrument Sans font in `priv/static/fonts/` is licensed separately under the SIL Open Font License 1.1 ([`priv/static/fonts/OFL.txt`](https://github.com/Corbin-tech/ui-components/blob/main/priv/static/fonts/OFL.txt)).

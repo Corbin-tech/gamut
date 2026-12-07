@@ -4,9 +4,10 @@ Where gamut is headed. Dates are not promised; order is.
 
 ## v0.1.0 on Hex
 
-- Publish the v0.1 "Foundation" set to Hex so `gleam add gamut` works, with HexDocs generated from the module docs and guide pages.
-- Write a stability policy: what counts as public API (token names, layer order, Gleam types), what may change in 0.x minors, and the deprecation window.
-- Until then, gamut installs as a git dependency (see the README).
+- [x] Package metadata, links, and tarball contents checked (`gleam export hex-tarball`).
+- [x] Stability policy: [pages/stability.md](pages/stability.md), published as a HexDocs page.
+- [x] Release checklist in CONTRIBUTING.md; CI checks that the three version strings agree.
+- [ ] Tag `v0.1.0` and run `gleam publish`. This needs the maintainer's Hex account.
 
 ## Docs site
 

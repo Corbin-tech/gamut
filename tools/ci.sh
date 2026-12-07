@@ -29,6 +29,16 @@ generated_in_sync() {
     git diff --exit-code -- priv/static src/gamut/ui/icons
 }
 
+# The version lives in three places. They must agree before a release.
+versions_agree() {
+  toml=$(sed -n 's/^version = "\(.*\)"$/\1/p' gleam.toml)
+  gleam_const=$(sed -n 's/^pub const version = "\(.*\)"$/\1/p' src/gamut.gleam)
+  css=$(sed -n 's/^ \* gamut v\([^ ]*\) .*/\1/p' priv/static/gamut.css)
+  echo "gleam.toml=$toml src/gamut.gleam=$gleam_const gamut.css=$css"
+  [ -n "$toml" ] && [ "$toml" = "$gleam_const" ] && [ "$toml" = "$css" ]
+}
+
+step "versions agree" versions_agree
 step "format" gleam format --check src test
 step "build erlang" gleam build
 step "build javascript" gleam build --target javascript

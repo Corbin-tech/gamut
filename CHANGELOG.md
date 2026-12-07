@@ -24,7 +24,11 @@
 - GitHub Actions CI: build both targets, test, generated-code sync check, icon grammar, design gates, docs build, showcase build.
 - Showcase app (`examples/showcase`): every component, token, and the 105-icon catalog with root-level theme/brand toggles. Run: `./dev.sh && gleam run -m lustre/dev start`.
 
+- Stability policy (`pages/stability.md`, a HexDocs page): what is public API, what 0.x minors may break, and the one-minor deprecation window.
+- `tools/ci.sh`: every CI check in one command, one line per check. CI runs it. It also checks that the version in `gleam.toml`, `src/gamut.gleam`, and `gamut.css` agree.
+
 ### Fixed
+- `gleam.toml` `links` moved above `[repository]`. Below it, TOML read it as `repository.links`, so the links never reached Hex.
 - `tabs.focus(id)` effect (dual-target FFI, `src/gamut/tabs.ffi.mjs` + `gamut_tabs_ffi.erl`): automatic activation now moves DOM focus to the newly selected tab, per the APG — wire it from `update` on arrow/Home/End.
 - `--gamut-text-xs` fluid floor raised to 0.75rem (12px) — help text, badges, kbd, tooltips, and sm buttons no longer render sub-12px.
 - Showcase reflow at 320–390px: `minmax(min(Nrem, 100%), 1fr)` on the auto-fit grids (`.scale-panels`, `.demo-grid--2`, `.demo-grid--cards`) — no more horizontal overflow (WCAG 1.4.10).

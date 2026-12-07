@@ -26,6 +26,11 @@ gleeunit = ">= 1.0.0 and < 2.0.0"
 lustre_dev_tools = ">= 2.4.0 and < 3.0.0"
 
 [[documentation.pages]]
+title = "Recipes"
+path = "recipes.html"
+source = "./pages/recipes.md"
+
+[[documentation.pages]]
 title = "Stability policy"
 path = "stability.html"
 source = "./pages/stability.md"

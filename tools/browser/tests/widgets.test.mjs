@@ -132,6 +132,13 @@ test("overview: every id is unique", async () => {
   assert.deepEqual(duplicates, []);
 });
 
+test("guides: the recipes guide is linked from the showcase", async () => {
+  const page = await app.open("#/guides");
+  const link = page.getByRole("link", { name: /Recipes/ }).first();
+  assert.match(await link.getAttribute("href"), /pages\/recipes\.md$/);
+  assert.match(await link.textContent(), /copy-paste-ready wiring/);
+});
+
 test("initial load: the skip link is the first tab stop", async () => {
   const page = await app.open("#/guides");
   await press(page, "Tab");

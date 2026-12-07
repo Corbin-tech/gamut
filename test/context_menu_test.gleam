@@ -32,8 +32,11 @@ pub fn pointer_open_places_the_menu_at_the_pointer_test() {
   let rendered = render(Some(#(120, 340)))
 
   should.be_true(string.contains(rendered, "role=\"menu\""))
-  should.be_true(string.contains(rendered, "left:120px"))
-  should.be_true(string.contains(rendered, "top:340px"))
+  // Custom properties, not left/top: the stylesheet clamps the menu to
+  // the viewport.
+  should.be_true(string.contains(rendered, "--gamut-context-menu-x:120px"))
+  should.be_true(string.contains(rendered, "--gamut-context-menu-y:340px"))
+  should.be_false(string.contains(rendered, "left:120px"))
   should.be_true(string.contains(rendered, "id=\"file-item-0\""))
 }
 

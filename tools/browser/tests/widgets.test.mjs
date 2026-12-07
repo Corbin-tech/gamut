@@ -1,0 +1,72 @@
+// Tabs, accordion, buttons in forms, and every component page loading.
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { attr, focused, press, settle, start } from "../harness.mjs";
+
+let app;
+before(async () => (app = await start()));
+after(() => app.stop());
+
+test("tabs: arrows rove and wrap, Home/End, selection follows focus", async () => {
+  const page = await app.open();
+  const tabs = page.locator("#disclosures [role=tab]");
+  const count = await tabs.count();
+  await tabs.first().focus();
+  const selected = () => page.evaluate(() => document.activeElement.getAttribute("aria-selected"));
+  await press(page, "ArrowRight");
+  assert.equal(await tabs.nth(1).evaluate((el) => el === document.activeElement), true);
+  assert.equal(await selected(), "true");
+  await press(page, "End");
+  assert.equal(await tabs.nth(count - 1).evaluate((el) => el === document.activeElement), true);
+  await press(page, "ArrowRight");
+  assert.equal(await tabs.first().evaluate((el) => el === document.activeElement), true);
+  await press(page, "ArrowLeft", "Home");
+  assert.equal(await tabs.first().evaluate((el) => el === document.activeElement), true);
+  const panel = await page.evaluate(() => document.activeElement.getAttribute("aria-controls"));
+  assert.ok(await page.evaluate((id) => document.getElementById(id) != null, panel));
+});
+
+test("accordion: Enter and Space toggle a panel", async () => {
+  const page = await app.open();
+  const header = page.locator("#disclosures .gamut-accordion button[aria-expanded]").first();
+  await header.focus();
+  const before = await header.getAttribute("aria-expanded");
+  await press(page, "Enter");
+  assert.notEqual(await header.getAttribute("aria-expanded"), before);
+  await press(page, " ");
+  assert.equal(await header.getAttribute("aria-expanded"), before);
+});
+
+test("button: does not submit a form unless asked to", async () => {
+  const page = await app.open();
+  const types = await page.evaluate(() =>
+    [...document.querySelectorAll("button.gamut-button")].map((b) => b.getAttribute("type")),
+  );
+  assert.ok(types.length > 10);
+  assert.deepEqual(types.filter((type) => type == null), []);
+});
+
+test("theme: the choice is applied and survives a reload", async () => {
+  const page = await app.open();
+  await page.getByRole("button", { name: "Dark", exact: true }).first().click();
+  await settle(page);
+  assert.equal(await attr(page, "html", "data-theme"), "dark");
+  await page.reload();
+  await page.waitForSelector("#app > *");
+  assert.equal(await attr(page, "html", "data-theme"), "dark");
+});
+
+test("component pages: every page renders without an error", async () => {
+  const page = await app.open("#/components");
+  const links = await page.evaluate(() =>
+    [...new Set([...document.querySelectorAll('a[href^="#/components/"]')].map((a) => a.getAttribute("href")))],
+  );
+  assert.ok(links.length >= 40, `only ${links.length} component pages linked`);
+  for (const link of links) {
+    await page.evaluate((hash) => (location.hash = hash), link);
+    await settle(page);
+    assert.ok(await page.evaluate(() => document.querySelector("h1") != null), link);
+  }
+  assert.deepEqual(page.errors, []);
+  assert.notEqual(await focused(page), null);
+});

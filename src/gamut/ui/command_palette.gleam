@@ -30,7 +30,7 @@
 ////   command_palette.reveal("palette", index),
 //// )
 //// PaletteAction(command_palette.Choose(index)) -> run(model, index)
-//// PaletteAction(command_palette.Close) -> #(Model(..model, palette_open: False), dialog.release())
+//// PaletteAction(command_palette.Close) -> #(Model(..model, palette_open: False), dialog.release("palette"))
 //// ```
 
 import gamut/internal/attrs

@@ -13,7 +13,11 @@
 ////   reach the action another way, because the toast can disappear.
 //// - Do not auto-dismiss errors. For others, give at least 5 seconds per
 ////   line, and let the user dismiss: [`dismiss_after`](#dismiss_after)
-////   returns a timer effect from `update` (WCAG 2.2.1).
+////   returns a timer effect from `update`. The timer waits while the
+////   pointer is over the region or focus is inside it (WCAG 2.2.1).
+//// - Dismissing a toast from the keyboard moves focus to the next toast's
+////   dismiss button, or back to where it was before the region when none
+////   is left.
 ////
 //// ```gleam
 //// // model: toasts: List(#(Int, String))
@@ -47,12 +51,12 @@ import lustre/event
 
 /// Configuration for the toast region.
 pub type RegionProps {
-  RegionProps(label: String, dismiss_label: String)
+  RegionProps(label: String)
 }
 
 /// Default region configuration: labelled "Notifications".
 pub fn region_props() -> RegionProps {
-  RegionProps(label: "Notifications", dismiss_label: "Dismiss")
+  RegionProps(label: "Notifications")
 }
 
 /// Configuration for one toast.
@@ -143,7 +147,9 @@ pub fn toast(
 }
 
 /// A timer effect: dispatch `msg` after `ms` milliseconds. Use it to
-/// auto-dismiss a toast that is not an error. A no-op on the server.
+/// auto-dismiss a toast that is not an error. The clock stops while the
+/// pointer is over the toast region or focus is inside it, and carries on
+/// when both have left. A no-op on the server.
 pub fn dismiss_after(ms: Int, msg: msg) -> Effect(msg) {
   effect.from(fn(dispatch) { set_timeout(ms, fn() { dispatch(msg) }) })
 }

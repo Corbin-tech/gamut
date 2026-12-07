@@ -143,6 +143,7 @@ pub type Model {
     release_notes_open: Bool,
     shortcuts_open: Bool,
     tooltip_dismissed: Bool,
+    reviewer_dismissed: Bool,
     // dialogs
     dialog_open: Bool,
     alert_open: Bool,
@@ -216,6 +217,8 @@ pub type Msg {
   ProgressStepped(Int)
   TooltipKeyed(String)
   TooltipShown
+  ReviewerEscaped
+  ReviewerLeft
   PopoverToggled
   PopoverDismissed
   PopoverEscaped
@@ -285,6 +288,7 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       release_notes_open: False,
       shortcuts_open: False,
       tooltip_dismissed: False,
+      reviewer_dismissed: False,
       dialog_open: False,
       alert_open: False,
       sheet_open: False,
@@ -521,29 +525,48 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
 
     // The dialog recipe: trap on every open path, release on every close one.
     DialogOpened -> #(Model(..model, dialog_open: True), dialog.trap("draft"))
-    DialogClosed -> #(Model(..model, dialog_open: False), dialog.release())
+    DialogClosed -> #(
+      Model(..model, dialog_open: False),
+      dialog.release("draft"),
+    )
     AlertDialogOpened -> #(
       Model(..model, alert_open: True),
       dialog.trap("delete-key"),
     )
-    AlertDialogClosed -> #(Model(..model, alert_open: False), dialog.release())
-    KeyDeleted -> #(Model(..model, alert_open: False), dialog.release())
+    AlertDialogClosed -> #(
+      Model(..model, alert_open: False),
+      dialog.release("delete-key"),
+    )
+    KeyDeleted -> #(
+      Model(..model, alert_open: False),
+      dialog.release("delete-key"),
+    )
     SheetOpened -> #(Model(..model, sheet_open: True), dialog.trap("filters"))
-    SheetClosed -> #(Model(..model, sheet_open: False), dialog.release())
+    SheetClosed -> #(
+      Model(..model, sheet_open: False),
+      dialog.release("filters"),
+    )
 
     ProgressStepped(delta) -> #(
       Model(..model, progress: int.clamp(model.progress + delta, 0, 100)),
       effect.none(),
     )
 
-    // APG: Escape dismisses the tooltip — the caller's job in v0.1.
+    // APG: Escape dismisses the tooltip. The trigger stays mounted.
     TooltipKeyed("Escape") -> #(
       Model(..model, tooltip_dismissed: True),
       effect.none(),
     )
     TooltipKeyed(_) -> #(model, effect.none())
-    // Re-arm the tooltip once the pointer leaves the dismissed trigger.
+    // Re-arm the tooltip once the pointer or focus leaves the trigger.
     TooltipShown -> #(Model(..model, tooltip_dismissed: False), effect.none())
+
+    // The hover card: the same recipe.
+    ReviewerEscaped -> #(
+      Model(..model, reviewer_dismissed: True),
+      effect.none(),
+    )
+    ReviewerLeft -> #(Model(..model, reviewer_dismissed: False), effect.none())
 
     // The popover recipe: outside presses dismiss it where it is; Escape
     // closes it and returns focus to the trigger.
@@ -700,14 +723,14 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       case list.drop(palette_commands(model.palette_query), index) {
         [#(_, _, msg), ..] -> {
           let #(next, fx) = update(closed, msg)
-          #(next, effect.batch([dialog.release(), fx]))
+          #(next, effect.batch([dialog.release("palette"), fx]))
         }
-        [] -> #(closed, dialog.release())
+        [] -> #(closed, dialog.release("palette"))
       }
     }
     PaletteAction(command_palette.Close) -> #(
       Model(..model, palette_open: False),
-      dialog.release(),
+      dialog.release("palette"),
     )
 
     // The date picker recipe.
@@ -717,7 +740,7 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         Model(..model, due_open: True, due_focused: focused),
         effect.batch([
           date_picker.focus_day("due", focused),
-          floating.dismiss("due", DueAction(date_picker.Close)),
+          floating.dismiss("due", DueAction(date_picker.Dismiss)),
         ]),
       )
     }
@@ -736,6 +759,11 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     DueAction(date_picker.Close) -> #(
       Model(..model, due_open: False),
       floating.return_focus("due"),
+    )
+    // A press or focus outside: leave focus where the user put it.
+    DueAction(date_picker.Dismiss) -> #(
+      Model(..model, due_open: False),
+      effect.none(),
     )
 
     NavToggled(section) ->
@@ -2086,25 +2114,22 @@ fn tooltip_demo(model: Model) -> Element(Msg) {
         attribute.type_("button"),
         attribute.attribute("aria-describedby", "copy-tip"),
         event.on_keydown(TooltipKeyed),
-        // Re-arm on the way out, not the way in: the wrapper is replaced
-        // when the tooltip is dismissed, and a mouseenter re-arm would fire
-        // on the fresh DOM under the still-hovering cursor and undo the
-        // dismissal instantly.
-        event.on("mouseleave", decode.success(TooltipShown)),
         event.on("blur", decode.success(TooltipShown)),
       ],
       content: [text("Copy invoice number")],
     )
-  case model.tooltip_dismissed {
-    True -> trigger
-    False ->
-      tooltip.tooltip(
-        props: tooltip.Props(..tooltip.props(), id: "copy-tip"),
-        attrs: [],
-        label: "Copies #0042 to your clipboard",
-        content: [trigger],
-      )
-  }
+  tooltip.tooltip(
+    props: tooltip.Props(
+      ..tooltip.props(),
+      id: "copy-tip",
+      dismissed: model.tooltip_dismissed,
+    ),
+    // Re-arm on the way out, not the way in: a mouseenter re-arm would
+    // undo the dismissal under a cursor that has not moved.
+    attrs: [event.on("mouseleave", decode.success(TooltipShown))],
+    label: "Copies #0042 to your clipboard",
+    content: [trigger],
+  )
 }
 
 // ——— 8. dialogs ————————————————————————————————————————————————————————
@@ -2322,7 +2347,7 @@ fn menu_demo(model: Model) -> Element(Msg) {
         dropdown_menu.on_key(
           open: model.menu_open,
           active: model.menu_active,
-          count: list.length(menu_items),
+          labels: menu_items,
           to_msg: MenuKeyed,
         ),
       ],
@@ -2553,7 +2578,7 @@ fn power_section(model: Model) -> Element(Msg) {
         demo_block("Hover card", [
           demo_stack(
             "Reviewer",
-            [hover_card_demo()],
+            [hover_card_demo(model)],
             "Hover or focus the name for a preview.",
           ),
         ]),
@@ -2651,12 +2676,19 @@ fn date_picker_demo(model: Model) -> Element(Msg) {
   )
 }
 
-fn hover_card_demo() -> Element(Msg) {
+fn hover_card_demo(model: Model) -> Element(Msg) {
   html.p([], [
     text("Reviewed by "),
     hover_card.hover_card(
-      props: hover_card.props(),
-      attrs: [],
+      props: hover_card.Props(
+        ..hover_card.props(),
+        dismissed: model.reviewer_dismissed,
+      ),
+      attrs: [
+        floating.on_escape(ReviewerEscaped),
+        event.on("mouseleave", decode.success(ReviewerLeft)),
+        event.on("focusout", decode.success(ReviewerLeft)),
+      ],
       id: "reviewer",
       trigger: html.a([attribute.href("#/components/hover_card")], [
         text("Mira Patel"),
@@ -2726,7 +2758,7 @@ fn context_menu_demo(model: Model) -> Element(Msg) {
       dropdown_menu.on_key(
         open: True,
         active: model.file_active,
-        count: list.length(file_actions),
+        labels: file_actions,
         to_msg: FileMenuKeyed,
       ),
     ]
@@ -2965,7 +2997,8 @@ fn component_page_body(model: Model, entry: Entry) -> List(Element(Msg)) {
         html.code([], [text("import gamut/ui/" <> entry.slug)]),
       ]),
       html.div([attribute.class("code-wrap")], [
-        html.pre([attribute.class("code-block")], [
+        // Long lines scroll sideways: the keyboard must reach them.
+        html.pre([attribute.class("code-block"), attribute.tabindex(0)], [
           html.code([], [text(entry.code)]),
         ]),
         button.button(
@@ -3162,7 +3195,7 @@ fn component_demo(model: Model, slug: String) -> List(Element(Msg)) {
     "date_picker" -> [date_picker_demo(model)]
     "navigation_menu" -> [navigation_demo(model)]
     "context_menu" -> [context_menu_demo(model)]
-    "hover_card" -> [hover_card_demo()]
+    "hover_card" -> [hover_card_demo(model)]
     "scroll_area" -> [scroll_area_demo()]
     "resizable" -> [resizable_demo(model)]
     "sidebar" -> [sidebar_demo(model)]

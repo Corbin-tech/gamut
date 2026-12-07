@@ -76,8 +76,9 @@ pub fn panel(id: String, placement: Placement) -> List(Attribute(msg)) {
 }
 
 /// Light dismiss: the next pointer press outside the element with `id`
-/// (the anchor wrapper, which holds the trigger and the panel) dispatches
-/// `on_dismiss`, once. Return it from `update` when the overlay opens. A
+/// (the anchor wrapper, which holds the trigger and the panel), or focus
+/// moving outside it, dispatches `on_dismiss`, once. Do not move focus in
+/// response: the user has already put it where they want it. Return it from `update` when the overlay opens. A
 /// second `dismiss` for the same `id` replaces the first. A no-op on the
 /// server.
 pub fn dismiss(id: String, on_dismiss: msg) -> Effect(msg) {

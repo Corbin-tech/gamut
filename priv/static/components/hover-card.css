@@ -29,6 +29,13 @@
   transition-delay: var(--gamut-hover-card-show-delay);
 }
 
+/* Dismissed with Escape: hidden while the link keeps hover and focus. */
+.gamut-hover-card-anchor[data-dismissed] > .gamut-hover-card {
+  visibility: hidden;
+  opacity: 0;
+  transition-delay: var(--gamut-motion-duration-instant);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gamut-hover-card {
     --gamut-hover-card-show-delay: var(--gamut-motion-duration-instant);

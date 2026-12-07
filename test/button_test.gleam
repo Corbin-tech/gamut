@@ -95,3 +95,11 @@ pub fn button_passes_user_attrs_through_test() {
   // The library's own classes are untouched by the merge.
   should.be_true(string.contains(rendered, "gamut-button--solid"))
 }
+
+pub fn button_does_not_submit_unless_asked_test() {
+  should.be_true(string.contains(render(button.props(), []), "type=\"button\""))
+
+  let submit = render(button.props(), [attribute.type_("submit")])
+  should.be_true(string.contains(submit, "type=\"submit\""))
+  should.be_false(string.contains(submit, "type=\"button\""))
+}

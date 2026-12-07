@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request: {}
+  # The Pages workflow calls this one, so nothing deploys unverified.
+  workflow_call: {}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
@@ -19,7 +25,8 @@ jobs:
           node-version: 22
 
       # One script for local runs and CI: format, both targets (build +
-      # test), generated-code sync, icon grammar, design gates, docs, and
-      # the showcase build.
+      # test), generated-code sync, icon grammar, design gates, docs, the
+      # showcase bundle, and the browser tests against it (they use the
+      # runner's Chrome).
       - name: Verify
         run: tools/ci.sh

@@ -13,7 +13,9 @@
 //// - `Page Up` / `Page Down`: same day of the previous / next month;
 ////   with `Shift`, of the previous / next year.
 //// - `Enter` / `Space`: choose the day (the button's native click).
-//// - `Escape`: close the popup.
+//// - `Escape`: close the popup and return focus to the button.
+//// - `Tab`: moves through the month buttons and the grid; leaving the
+////   popup closes it (`Dismiss`).
 ////
 //// The month on show is always the month of `focused`, so moving focus
 //// past the end of a month turns the page.
@@ -31,7 +33,7 @@
 ////     Model(..model, due_open: True, due_focused: focused),
 ////     effect.batch([
 ////       date_picker.focus_day("due", focused),
-////       floating.dismiss("due", DueAction(date_picker.Close)),
+////       floating.dismiss("due", DueAction(date_picker.Dismiss)),
 ////     ]),
 ////   )
 //// }
@@ -45,6 +47,8 @@
 ////   floating.return_focus("due"),
 //// )
 //// DueAction(date_picker.Close) -> #(Model(..model, due_open: False), floating.return_focus("due"))
+//// // A press or focus outside: close, and leave focus where it went.
+//// DueAction(date_picker.Dismiss) -> #(Model(..model, due_open: False), effect.none())
 //// ```
 
 import gamut/internal/attrs
@@ -239,8 +243,12 @@ pub type Action {
   Navigate(Date)
   /// Choose this day.
   Select(Date)
-  /// Close the popup.
+  /// Close the popup and return focus to the trigger: `Escape`, or the
+  /// trigger pressed while open.
   Close
+  /// The user pressed or moved focus outside the popup: close it and leave
+  /// focus where they put it. Give this to `floating.dismiss`.
+  Dismiss
 }
 
 /// Map a key in the grid to an action. Unhandled keys give `Error(Nil)`.

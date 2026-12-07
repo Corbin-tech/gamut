@@ -117,6 +117,10 @@ pub fn pagination(
         False ->
           html.span(
             [
+              // A link that leads nowhere at this end of the range: say so,
+              // rather than leave dimmed text that reads as a label.
+              attribute.role("link"),
+              attribute.aria_disabled(True),
               attribute.class(
                 "gamut-pagination__link gamut-pagination__edge gamut-pagination__link--disabled",
               ),

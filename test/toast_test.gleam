@@ -47,3 +47,7 @@ pub fn dismiss_button_is_named_test() {
   should.be_true(string.contains(rendered, "aria-label=\"Dismiss\""))
   should.be_true(string.contains(rendered, "gamut-toast__description"))
 }
+
+pub fn region_props_hold_only_the_label_test() {
+  should.equal(toast.region_props(), toast.RegionProps(label: "Notifications"))
+}

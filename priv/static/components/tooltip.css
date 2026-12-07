@@ -1,5 +1,5 @@
 /* gamut tooltip — CSS-only hover/focus bubble (APG tooltip; Escape
-   dismissal is the caller's job — see the tooltip module docs).
+   dismissal sets data-dismissed — see the tooltip module docs).
    Composition: span.gamut-tooltip > (trigger…) + span.gamut-tooltip__bubble. */
 
 .gamut-tooltip {
@@ -72,6 +72,13 @@
 
 .gamut-tooltip--bottom:hover::after {
   top: 100%;
+}
+
+/* Dismissed with Escape: hidden while the trigger keeps hover and focus. */
+.gamut-tooltip[data-dismissed] .gamut-tooltip__bubble {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: var(--gamut-motion-duration-instant);
 }
 
 /* Reduced motion: the show delay is part of the motion budget — collapse it

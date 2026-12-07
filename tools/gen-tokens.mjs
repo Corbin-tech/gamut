@@ -32,10 +32,39 @@ function declarations(css) {
   return out;
 }
 
-// The semantic tier: the first :root block of the gamut.tokens layer.
-const gamutCss = readFileSync(join(ROOT, "priv/static/gamut.css"), "utf8");
-const tokensLayer = gamutCss.slice(gamutCss.indexOf("@layer gamut.tokens {"));
-const semantic = declarations(tokensLayer.slice(0, tokensLayer.indexOf("@media")));
+// The text between the brace at `open` and the brace that closes it.
+function block(css, open) {
+  let depth = 0;
+  for (let i = open; i < css.length; i++) {
+    if (css[i] === "{") depth++;
+    else if (css[i] === "}" && --depth === 0) return css.slice(open + 1, i);
+  }
+  throw new Error("unbalanced braces in priv/static/gamut.css");
+}
+
+// `css` without its nested at-rule blocks (@media, @supports…): what is
+// left are the rules that apply unconditionally.
+function withoutAtRules(css) {
+  let out = "";
+  let at = 0;
+  for (const m of css.matchAll(/@[a-z-]+[^{;]*\{/g)) {
+    if (m.index < at) continue;
+    const open = m.index + m[0].length - 1;
+    out += css.slice(at, m.index);
+    at = open + block(css, open).length + 2;
+  }
+  return out + css.slice(at);
+}
+
+// The semantic tier: the unconditional declarations of the gamut.tokens
+// layer, wherever in the layer they sit. The values inside @media blocks
+// (dark scheme, reduced motion) are overrides, not defaults.
+const gamutCss = stripComments(readFileSync(join(ROOT, "priv/static/gamut.css"), "utf8"));
+const LAYER = "@layer gamut.tokens {";
+const layerAt = gamutCss.indexOf(LAYER);
+if (layerAt === -1) throw new Error(`no "${LAYER}" block in priv/static/gamut.css`);
+const semantic = declarations(withoutAtRules(block(gamutCss, layerAt + LAYER.length - 1)));
+if (semantic.size === 0) throw new Error("the gamut.tokens layer declares no tokens");
 
 const componentDir = join(ROOT, "priv/static/components");
 const components = readdirSync(componentDir)

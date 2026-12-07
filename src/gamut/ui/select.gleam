@@ -21,7 +21,9 @@
 //// - `Tab`: choose the highlighted option, close, and let focus move on.
 //// - `Escape`: close without choosing.
 ////
-//// Type-to-select is not implemented yet.
+//// Typing, open or closed: move to the next option that starts with the
+//// typed characters, opening the list. Characters typed within half a
+//// second match as one string.
 ////
 //// ## Wiring it up
 ////
@@ -57,11 +59,13 @@
 
 import gamut/internal/attrs
 import gamut/internal/focus
+import gamut/internal/typeahead
 import gamut/ui/floating
 import gleam/dynamic/decode
 import gleam/int
 import gleam/list
 import gleam/option.{type Option, None, Some}
+import gleam/result
 import lustre/attribute.{type Attribute}
 import lustre/effect.{type Effect}
 import lustre/element.{type Element}
@@ -145,7 +149,7 @@ pub fn select(
               False -> Open(option.unwrap(selected, 0))
             }),
           ),
-          key_listener(open, active, selected, count, on_action),
+          key_listener(open, active, selected, options, on_action),
           ..active_attrs
         ],
         attrs,
@@ -168,6 +172,8 @@ pub fn select(
         [
           attribute.id(id <> "-listbox"),
           attribute.role("listbox"),
+          // Named by the field label, like the combobox itself.
+          attribute.aria_labelledby(id <> "-label"),
           attribute.class("gamut-select__listbox"),
           // Keep DOM focus on the combobox when an option is pressed.
           event.advanced(
@@ -244,12 +250,38 @@ fn key_listener(
   open: Bool,
   active: Int,
   selected: Option(Int),
-  count: Int,
+  options: List(String),
   on_action: fn(Action) -> msg,
 ) -> Attribute(msg) {
+  let count = list.length(options)
   event.advanced("keydown", {
     use key <- decode.field("key", decode.string)
-    case action(key:, open:, active:, selected:, count:) {
+    use ctrl <- decode.field("ctrlKey", decode.bool)
+    use alt <- decode.field("altKey", decode.bool)
+    use meta <- decode.field("metaKey", decode.bool)
+    let keyed = case action(key:, open:, active:, selected:, count:) {
+      // Typing moves to the option that starts with it, opening the list.
+      Error(Nil) -> {
+        let from = case open {
+          True -> active
+          False -> option.unwrap(selected, -1)
+        }
+        typeahead.on_key(
+          key:,
+          modified: ctrl || alt || meta,
+          labels: options,
+          active: from,
+        )
+        |> result.map(fn(index) {
+          case open {
+            True -> Move(index)
+            False -> Open(index)
+          }
+        })
+      }
+      keyed -> keyed
+    }
+    case keyed {
       Ok(action) ->
         decode.success(event.handler(
           dispatch: on_action(action),

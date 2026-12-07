@@ -44,9 +44,26 @@
   background-color: var(--gamut-border-subtle);
 }
 
-/* Context menu: placed at the pointer, in viewport coordinates. */
-.gamut-context-menu {
+/* Context menu: placed at the pointer, in viewport coordinates. The
+   layer is the viewport without its scrollbars, as a size container; the
+   menu is moved back by its own size (the 100%) where it would cross an
+   edge of it. */
+.gamut-context-menu__layer {
   position: fixed;
+  inset: 0;
+  z-index: var(--gamut-z-popover);
+  container-type: size;
+  pointer-events: none;
+}
+
+.gamut-context-menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  translate:
+    clamp(0px, var(--gamut-context-menu-x, 0px), calc(100cqw - 100%))
+    clamp(0px, var(--gamut-context-menu-y, 0px), calc(100cqh - 100%));
 }
 
 .gamut-context-menu__target {

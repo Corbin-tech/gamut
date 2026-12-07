@@ -5,6 +5,9 @@ export function followPointer(id, vertical, callback) {
   const group = document.getElementById(id)
   if (group == null) return
   const onMove = (event) => {
+    // No button is held: the release happened where the page could not
+    // hear it (another window, a browser gesture). The drag is over.
+    if (event.buttons === 0) return onUp()
     const box = group.getBoundingClientRect()
     let share
     if (vertical) share = (event.clientY - box.top) / box.height
@@ -12,12 +15,14 @@ export function followPointer(id, vertical, callback) {
     callback(Math.round(share * 100))
   }
   const onUp = () => {
+    window.removeEventListener("blur", onUp)
     document.removeEventListener("pointermove", onMove)
     document.removeEventListener("pointerup", onUp)
     document.removeEventListener("pointercancel", onUp)
     document.documentElement.style.removeProperty("cursor")
   }
   document.documentElement.style.cursor = vertical ? "row-resize" : "col-resize"
+  window.addEventListener("blur", onUp)
   document.addEventListener("pointermove", onMove)
   document.addEventListener("pointerup", onUp)
   document.addEventListener("pointercancel", onUp)

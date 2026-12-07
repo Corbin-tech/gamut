@@ -9,6 +9,7 @@
 const traps = []
 let locked = false
 let previous_overflow = ""
+let previous_padding = ""
 
 const focusable =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -19,6 +20,7 @@ function listen(on) {
   const method = on ? "addEventListener" : "removeEventListener"
   document[method]("keydown", on_keydown, true)
   document[method]("focusin", on_focusin, true)
+  document[method]("mousedown", on_mousedown, true)
 }
 
 // The top live trap. A panel that left the DOM without a release (a close
@@ -31,10 +33,26 @@ function top() {
   return traps[traps.length - 1]
 }
 
+// A press outside the top panel (the overlay) must not take focus out of
+// it: with focus on the body, the panel's own key handlers hear nothing.
+function on_mousedown(event) {
+  const trap = top()
+  if (trap != null && !trap.panel.contains(event.target)) event.preventDefault()
+}
+
 function on_keydown(event) {
-  if (event.key !== "Tab") return
   const trap = top()
   if (trap == null) return
+  // Focus got out anyway (its element was removed): bring it back, and let
+  // the panel hear an Escape that would have missed it.
+  if (event.key !== "Tab" && !trap.panel.contains(document.activeElement)) {
+    ;(targets(trap.panel)[0] ?? trap.panel).focus()
+    if (event.key === "Escape" && !trap.panel.contains(event.target)) {
+      trap.panel.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))
+    }
+    return
+  }
+  if (event.key !== "Tab") return
   const items = targets(trap.panel)
   const index = items.indexOf(document.activeElement)
   // index is -1 when focus sits outside the panel (after an overlay click).
@@ -62,14 +80,23 @@ export function trapFocus(selector) {
   const saved = again === -1 ? document.activeElement : traps[again].saved
   if (again !== -1) traps.splice(again, 1)
   if (traps.length === 0) listen(true)
-  traps.push({ panel, saved })
+  traps.push({ panel, saved, selector })
   ;(targets(panel)[0] ?? panel).focus()
 }
 
-export function releaseFocus() {
-  const trap = traps.pop()
-  if (trap == null) return
+// Release the trap of the panel `selector` named when it was trapped.
+// Closing the top modal hands focus back to its invoker. Closing one that
+// has another above it only forgets it: the one above keeps the keyboard
+// and inherits the invoker, so focus still ends up where it started.
+export function releaseFocus(selector) {
+  const index = traps.findIndex((trap) => trap.selector === selector)
+  if (index === -1) return
+  const [trap] = traps.splice(index, 1)
   if (traps.length === 0) listen(false)
+  if (index < traps.length) {
+    traps[index].saved = trap.saved
+    return
+  }
   if (trap.saved != null && trap.saved.isConnected) trap.saved.focus?.()
 }
 
@@ -79,6 +106,14 @@ export function lockScroll() {
   if (locked) return
   locked = true
   previous_overflow = document.body.style.overflow
+  previous_padding = document.body.style.paddingRight
+  // Hiding a classic scrollbar widens the page: pad the body by the same
+  // amount, so nothing moves.
+  const scrollbar = window.innerWidth - document.documentElement.clientWidth
+  if (scrollbar > 0) {
+    const padding = parseFloat(getComputedStyle(document.body).paddingRight) || 0
+    document.body.style.paddingRight = `${padding + scrollbar}px`
+  }
   document.body.style.overflow = "hidden"
 }
 
@@ -86,5 +121,7 @@ export function unlockScroll() {
   if (!locked || top() != null) return
   locked = false
   document.body.style.overflow = previous_overflow
+  document.body.style.paddingRight = previous_padding
   previous_overflow = ""
+  previous_padding = ""
 }

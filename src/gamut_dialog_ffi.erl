@@ -4,12 +4,12 @@
 %% no-ops here and never run.
 
 -module(gamut_dialog_ffi).
--export([trap_focus/1, release_focus/0, lock_scroll/0, unlock_scroll/0]).
+-export([trap_focus/1, release_focus/1, lock_scroll/0, unlock_scroll/0]).
 
 trap_focus(_Selector) ->
     nil.
 
-release_focus() ->
+release_focus(_Selector) ->
     nil.
 
 lock_scroll() ->

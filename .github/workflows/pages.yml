@@ -1,6 +1,7 @@
 name: Showcase site
 
-# Builds examples/showcase as a static site and deploys it to GitHub Pages.
+# Builds examples/showcase as a static site and deploys it to GitHub Pages,
+# once the CI workflow has passed on the same commit.
 # One-time setup: Settings → Pages → Source: "GitHub Actions".
 on:
   push:
@@ -17,7 +18,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: verify
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -67,11 +67,16 @@ pub fn context_menu(
     Some(#(0, 0)) -> [
       dropdown_menu.menu(id, items, floating.panel(id, floating.placement())),
     ]
+    // The layer covers the viewport, so the stylesheet can keep the menu
+    // inside it; the menu is placed at the pointer through the two
+    // custom properties.
     Some(#(x, y)) -> [
-      dropdown_menu.menu(id, items, [
-        attribute.class("gamut-floating gamut-context-menu"),
-        attribute.style("left", int.to_string(x) <> "px"),
-        attribute.style("top", int.to_string(y) <> "px"),
+      html.div([attribute.class("gamut-context-menu__layer")], [
+        dropdown_menu.menu(id, items, [
+          attribute.class("gamut-floating gamut-context-menu"),
+          attribute.style("--gamut-context-menu-x", int.to_string(x) <> "px"),
+          attribute.style("--gamut-context-menu-y", int.to_string(y) <> "px"),
+        ]),
       ]),
     ]
   }

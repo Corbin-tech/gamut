@@ -64,6 +64,25 @@ Drawn from the module docstrings in `src/gamut/ui/`:
 Generated icons are decorative by default (`aria-hidden="true"`); see
 [Icons](icons.html).
 
+## Screen-reader expectations for composite widgets
+
+Exact wording and verbosity vary by screen reader and browser. These are the
+contract points a manual screen-reader pass should verify; they are also the
+states the browser tests keep in the DOM:
+
+| Widget | Announcement contract | Focus contract |
+|---|---|---|
+| Combobox | The input keeps its field label, expanded state, and the active option through `aria-activedescendant`; a committed value is separate from the active suggestion. | Focus stays in the input while arrows move the active option. Escape closes, then clears; Tab closes and leaves normally. |
+| Select | The trigger is named by its field label, with expanded state and the active option exposed through `aria-activedescendant`; the chosen option carries `aria-selected`. | Focus stays on the trigger while the list is roved. Enter/Space open or choose; Escape returns/keeps focus on the trigger; Tab closes and moves on. |
+| Date picker | The trigger is named by its field label and expanded state. Day buttons expose the full formatted date, selected day, and today's date. | One day button is the grid tab stop. Grid keys move focus; choosing or pressing Escape returns focus to the trigger. |
+| Menu, context menu | The trigger exposes `aria-haspopup` and expanded state; menu items are buttons with menuitem semantics and stable names. | Opening moves focus into the menu. Arrows/Home/End rove; Escape closes and returns focus; Tab closes without trapping. |
+| Dialog, alert dialog, sheet | The dialog is labelled by its title; alert dialogs are also described. `aria-modal` marks the modal boundary. | Focus enters the dialog on open, cycles inside while open, and returns to the invoking control on close. |
+| Navigation menu | The landmark label, disclosure-button expanded state, links, and current page are exposed without turning links into menuitems. | Disclosure buttons open panels. Escape closes and returns focus to the section button; Tab moves through links normally. |
+| Tabs | Each tab exposes its selected state and controlled panel; the panel is labelled by its tab. | Arrow keys rove focus and selection follows focus; Home/End jump to the ends. |
+| Table | The caption names the table, headers keep their scopes, and sortable columns expose `aria-sort`. | Sorting is a real button inside the header; the scroll region is keyboard-focusable when the table overflows. |
+| Toast | New non-error toasts are announced politely; danger toasts are assertive alerts. Tone icons are decorative. | Toasts never steal focus. Dismissing one from the keyboard moves focus to the next dismiss button or back to the prior context. |
+| Resizable splitter | The separator exposes its name, current/min/max values, and controlled panes. | Arrow keys resize; Home/End jump to the limits. |
+
 ## What the library guarantees
 
 - **Focus ring.** One global `:focus-visible` rule draws a 2px `outline`

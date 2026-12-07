@@ -122,6 +122,16 @@ test("copy failure is reported instead of shown as success", async () => {
   assert.match(text, /Copy failed/);
 });
 
+test("overview: every id is unique", async () => {
+  const page = await app.open();
+  const duplicates = await page.evaluate(() => {
+    const counts = new Map();
+    for (const el of document.querySelectorAll("[id]")) counts.set(el.id, (counts.get(el.id) ?? 0) + 1);
+    return [...counts].filter(([, count]) => count > 1).map(([id]) => id);
+  });
+  assert.deepEqual(duplicates, []);
+});
+
 test("initial load: the skip link is the first tab stop", async () => {
   const page = await app.open("#/guides");
   await press(page, "Tab");

@@ -43,9 +43,9 @@ Where gamut is headed. Dates are not promised; order is.
 
 ## v0.5 "Accessibility hardening"
 
-- [ ] Per-component axe and keyboard-contract browser tests in CI.
+- [x] Per-component axe and keyboard-contract browser tests in CI.
 - [ ] Real Windows High Contrast validation beyond browser forced-colors emulation.
-- [ ] Documented screen-reader expectations for composite widgets.
+- [x] Documented screen-reader expectations for composite widgets.
 - [ ] Focus-restoration and reduced-motion regression coverage.
 
 ## v0.6 "Documentation and adoption"

@@ -81,7 +81,7 @@
     --gamut-info-12: oklch(0.280 0.100 250);
 }
 
-/* Light: forced via data-theme="light" (any scope — supports wrapper theming). */
+/* Light: forced via data-theme="light" (set on <html>). */
 [data-theme="light"] {
     --gamut-gray-1: oklch(0.985 0.002 264);
     --gamut-gray-2: oklch(0.970 0.004 264);
@@ -245,7 +245,7 @@
   }
 }
 
-/* Dark-mode primitive scales: forced via data-theme="dark" (any scope). */
+/* Dark-mode primitive scales: forced via data-theme="dark" (set on <html>). */
 [data-theme="dark"] {
     --gamut-gray-1: oklch(0.160 0.004 264);
     --gamut-gray-2: oklch(0.190 0.006 264);

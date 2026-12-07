@@ -86,17 +86,15 @@ pub fn switch(
   checked checked: Bool,
 ) -> Element(msg) {
   let input =
-    html.input(
-      attrs.merge(
-        [
-          attribute.type_("checkbox"),
-          attribute.role("switch"),
-          attribute.class("gamut-switch__input"),
-          attribute.checked(checked),
-        ],
-        attrs,
-      ),
-    )
+    html.input(attrs.merge(
+      [
+        attribute.type_("checkbox"),
+        attribute.role("switch"),
+        attribute.class("gamut-switch__input"),
+        attribute.checked(checked),
+      ],
+      attrs,
+    ))
 
   let visual =
     html.span(
@@ -108,7 +106,10 @@ pub fn switch(
     )
 
   html.span(
-    attrs.merge([attribute.class("gamut-switch " <> size_class(props.size))], []),
+    attrs.merge(
+      [attribute.class("gamut-switch " <> size_class(props.size))],
+      [],
+    ),
     [input, visual],
   )
 }
@@ -125,8 +126,8 @@ pub fn labeled(
   checked checked: Bool,
   content content: List(Element(msg)),
 ) -> Element(msg) {
-  html.label(
-    attrs.merge([attribute.class("gamut-switch-label")], []),
-    [switch(props: props, attrs: attrs, checked: checked), ..content],
-  )
+  html.label(attrs.merge([attribute.class("gamut-switch-label")], []), [
+    switch(props: props, attrs: attrs, checked: checked),
+    ..content
+  ])
 }

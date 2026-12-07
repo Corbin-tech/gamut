@@ -9,7 +9,7 @@ The enforceable rules behind the library. `tools/check-design.mjs` enforces the 
 - Three token tiers:
   - **Primitive** `--gamut-{family}-{step}` (e.g. `--gamut-accent-9`) — theme files only; components never reference these.
   - **Semantic** `--gamut-{role}` (e.g. `--gamut-primary`, `--gamut-text-muted`) — the only tier components consume.
-  - **Component** `--gamut-{component}-{property}` (e.g. `--gamut-button-height`) — per-component override points.
+  - **Component** `--gamut-{component}-{property}` (e.g. `--gamut-input-height`) — per-component override points.
 - Theme by **setting values**, never renaming. Token names are semver’d; renaming or removing one is a breaking change.
 - Escape hatches, in escalating order: unlayered `:root` (beats the tokens layer by cascade design) → `data-brand` preset → component tokens → custom classes → the `gamut.overrides` layer (ships empty, beats all gamut layers).
 
@@ -21,7 +21,7 @@ The enforceable rules behind the library. `tools/check-design.mjs` enforces the 
 - Dark mode is a primitive swap (`gamut-scales.css`), never a second component stylesheet. `forced-colors` stays a media query, not a theme.
 - **CI:** contrast matrix over every semantic text/bg pair — WCAG sRGB math, light + dark + every brand preset. Scales are tuned so pairs pass *by construction*.
 
-## Fluid scales (Utopia math)
+## Fluid scales
 
 - Viewport anchors 320→1240px. `slope = (max − min) / 920`, `token = clamp(min, intercept + slope·100vw, max)`, all fixed parts in `rem`.
 - Type: ratio 1.2 (mobile) → 1.25 (desktop), body 16→18px, eight steps (`text-xs` … `text-4xl`).
@@ -32,34 +32,35 @@ The enforceable rules behind the library. `tools/check-design.mjs` enforces the 
 
 CSS-first: transitions, `@starting-style`, and keyframes, all reading `--gamut-motion-*` tokens. JavaScript — the in-house self-terminating rAF clock + `easings_gleam` — is reserved for stateful/continuous motion (scroll-linked, drag-linked, staged sequences).
 
-- Defaults ≤ 200ms. Composited properties (`transform`, `opacity`) only for anything per-frame. `prefers-reduced-motion` collapses every duration token to 0.01ms — the whole system follows.
+- Defaults ≤ 200ms. Composited properties (`transform`, `opacity`) for per-frame motion; the only layout transitions are documented ones (`progress` width, `collapsible` grid rows). `prefers-reduced-motion` collapses every duration token to 0.01ms — the whole system follows.
 - An animation earns its place only if it passes all three tests (**CI** where automatable):
   1. **Understandability** — it clarifies where something came from or went.
   2. **Clarity-if-removed** — removing it loses no information.
   3. **Zero degradation** — no layout thrash, no dropped frames, no main-thread cost at rest (the clock self-terminates to zero idle frames).
 
-## Unslop principles
+## Design principles
 
 1. Zero gradients in component defaults. (**CI:** grep fails `linear-`/`radial-gradient` in the components layer.)
 2. No glassmorphism: no `backdrop-filter` in defaults. (**CI**)
 3. Radius: one driver (`--gamut-radius`) + derived steps; no ad-hoc literals. (**CI**)
 4. Elevation: tokenized shadows only; hairline borders carry structure. (**CI**: no raw `box-shadow`.)
 5. Motion ≤ 200ms, composited properties for per-frame work. (**CI**)
-6. Color encodes meaning — one accent at a time; the default brand is a deliberately non-shadcn violet, never slate/indigo defaults.
-7. The default font is **not** Inter: a self-hosted, characterful OFL variable grotesque with a metric-compatible fallback, system stack beneath. (The `--gamut-font-ui` token ships the hook; the face lands with the default preset in v0.1.)
+6. Color encodes meaning — one accent at a time; the default brand accent is a violet (hue 285), not a slate or indigo default.
+7. The default face is a self-hosted, characterful OFL variable grotesque (Instrument Sans) with a metric-compatible fallback and the system stack beneath, exposed through the `--gamut-font-ui` token.
 8. Fluid by default; hierarchy comes from scale and weight, not color drips.
 9. Docs show real content in asymmetric examples — nothing that reads like “Empower your workflow”.
 10. No emoji in component chrome; icons are our own stroke-grammared set.
 11. Distinctive ≠ low contrast: WCAG 2.2 AA is the floor in both modes. Maximum contrast and plain language is itself an aesthetic.
+12. Every built-in string is a prop, so it can be translated.
 
 ## Accessibility floor (WCAG 2.2 AA)
 
-- WAI-ARIA APG keyboard contracts are the *only* behavior; per-component axe + keyboard-contract tests. (**CI**)
+- WAI-ARIA APG keyboard contracts are the *only* behavior. Planned: per-component axe and keyboard-contract browser tests in CI (not in place yet; today's tests check the rendered roles and ARIA attributes).
 - Focus ring: 2px `outline` (survives forced-colors; shadows do not), ≥3:1 against every surface it can appear on.
 - Pointer targets ≥ 24×24. No color-only state. Live regions exist in the DOM before announcements.
 - The default face is **Instrument Sans** — a self-hosted characterful variable grotesque (SIL OFL 1.1, license in `priv/static/fonts/OFL.txt`), subset to latin + latin-ext, loaded by `fonts.css` from the entry stylesheet.
 
-## Icon grammar (v0.1: ~100 stroke masters)
+## Icon grammar (v0.1: 105 stroke masters)
 
 - 24px grid, 1px safe zone, 2px stroke, round caps + joins, `fill="none"`, `stroke="currentColor"`.
 - Corner radii 2px (≥8px elements) / 1px (<8px) / 2.41px at 90° diagonal meets; ≥2px element spacing; pixel-grid aligned; kebab-case names.

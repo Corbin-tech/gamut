@@ -185,28 +185,22 @@ pub fn item(
         navigation.chevron_down([attribute.class("gamut-accordion__chevron")]),
       ],
     )
-  html.div(
-    [attribute.class("gamut-accordion__item")],
-    [
-      heading(props.level, header),
-      html.div(
-        [
-          attribute.class("gamut-accordion__panel"),
-          attribute.id(panel_id),
-          attribute.attribute("role", "region"),
-          attribute.attribute("aria-labelledby", button_id),
-          ..panel_hidden
-        ],
-        content,
-      ),
-    ],
-  )
+  html.div([attribute.class("gamut-accordion__item")], [
+    heading(props.level, header),
+    html.div(
+      [
+        attribute.class("gamut-accordion__panel"),
+        attribute.id(panel_id),
+        attribute.attribute("role", "region"),
+        attribute.attribute("aria-labelledby", button_id),
+        ..panel_hidden
+      ],
+      content,
+    ),
+  ])
 }
 
-fn heading(
-  level: Level,
-  button: Element(msg),
-) -> Element(msg) {
+fn heading(level: Level, button: Element(msg)) -> Element(msg) {
   let attrs = [attribute.class("gamut-accordion__heading")]
   case level {
     H2 -> html.h2(attrs, [button])

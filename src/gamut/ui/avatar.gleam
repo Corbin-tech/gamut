@@ -34,9 +34,9 @@
 //// )
 //// ```
 
+import gamut/internal/attrs
 import gleam/list
 import gleam/string
-import gamut/internal/attrs
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
@@ -108,11 +108,10 @@ fn initials_fallback(
   // Whitespace-only names carry no label either: an empty `aria-label` is
   // invalid ARIA.
   let name = string.trim(name)
-  let label =
-    case name {
-      "" -> []
-      _ -> [attribute.attribute("aria-label", name)]
-    }
+  let label = case name {
+    "" -> []
+    _ -> [attribute.attribute("aria-label", name)]
+  }
   html.span(
     attrs.merge(
       [

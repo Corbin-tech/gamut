@@ -56,7 +56,8 @@ pub fn separator(
   attrs attrs: List(Attribute(msg)),
 ) -> Element(msg) {
   case props.orientation {
-    Horizontal -> html.hr(attrs.merge([attribute.class("gamut-separator")], attrs))
+    Horizontal ->
+      html.hr(attrs.merge([attribute.class("gamut-separator")], attrs))
     Vertical ->
       html.div(
         attrs.merge(

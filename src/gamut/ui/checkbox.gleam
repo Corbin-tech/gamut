@@ -90,16 +90,14 @@ pub fn checkbox(
   checked checked: Bool,
 ) -> Element(msg) {
   let input =
-    html.input(
-      attrs.merge(
-        [
-          attribute.type_("checkbox"),
-          attribute.class("gamut-checkbox__input"),
-          attribute.checked(checked),
-        ],
-        attrs,
-      ),
-    )
+    html.input(attrs.merge(
+      [
+        attribute.type_("checkbox"),
+        attribute.class("gamut-checkbox__input"),
+        attribute.checked(checked),
+      ],
+      attrs,
+    ))
 
   let visual =
     html.span(
@@ -111,7 +109,10 @@ pub fn checkbox(
     )
 
   html.span(
-    attrs.merge([attribute.class("gamut-checkbox " <> size_class(props.size))], []),
+    attrs.merge(
+      [attribute.class("gamut-checkbox " <> size_class(props.size))],
+      [],
+    ),
     [input, visual],
   )
 }
@@ -128,8 +129,8 @@ pub fn labeled(
   checked checked: Bool,
   content content: List(Element(msg)),
 ) -> Element(msg) {
-  html.label(
-    attrs.merge([attribute.class("gamut-checkbox-label")], []),
-    [checkbox(props: props, attrs: attrs, checked: checked), ..content],
-  )
+  html.label(attrs.merge([attribute.class("gamut-checkbox-label")], []), [
+    checkbox(props: props, attrs: attrs, checked: checked),
+    ..content
+  ])
 }

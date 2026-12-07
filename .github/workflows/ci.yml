@@ -12,48 +12,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: erlef/setup-beam@v1
         with:
+          otp-version: "28"
           gleam-version: "1.19.2"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Download dependencies
-        run: gleam deps download
-
-      - name: Build (Erlang + JavaScript targets)
-        run: |
-          gleam build
-          gleam build --target javascript
-
-      - name: Test
-        run: gleam test
-
-      - name: Generated code is in sync
-        run: |
-          node tools/gen-scales.mjs
-          node tools/gen-icons.mjs
-          git diff --exit-code -- priv/static src/gamut/ui/icons
-
-      - name: Icon grammar
-        run: node tools/gen-icons.mjs --check
-
-      - name: Design gates (contrast, fluid, grammar)
-        run: node tools/check-design.mjs
-
-      - name: Docs build
-        run: gleam docs build
-
-  showcase:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: examples/showcase
-    steps:
-      - uses: actions/checkout@v4
-      - uses: erlef/setup-beam@v1
-        with:
-          gleam-version: "1.19.2"
-      - name: Download dependencies
-        run: gleam deps download
-      - name: Build showcase
-        run: gleam build
+      # One script for local runs and CI: format, both targets (build +
+      # test), generated-code sync, icon grammar, design gates, docs, and
+      # the showcase build.
+      - name: Verify
+        run: tools/ci.sh

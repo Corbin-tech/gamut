@@ -1,0 +1,36 @@
+/* gamut hover card — CSS-only reveal on hover or focus, after a delay;
+ * positioned by floating.css. */
+
+.gamut-hover-card-anchor {
+  display: inline-flex;
+}
+
+.gamut-hover-card {
+  --gamut-hover-card-show-delay: 500ms;
+  --gamut-hover-card-width: 18rem;
+  display: block;
+  width: min(var(--gamut-hover-card-width), calc(100vw - 2 * var(--gamut-space-s)));
+  min-width: 0;
+  padding: var(--gamut-space-s);
+  font-size: var(--gamut-text-sm);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard),
+    visibility 0s linear var(--gamut-motion-duration-quick);
+}
+
+/* Show after a beat; hide at once. The card is inside the anchor, so the
+   pointer can move onto it and it stays (WCAG 1.4.13). */
+.gamut-hover-card-anchor:hover > .gamut-hover-card,
+.gamut-hover-card-anchor:focus-within > .gamut-hover-card {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: var(--gamut-hover-card-show-delay);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gamut-hover-card {
+    --gamut-hover-card-show-delay: var(--gamut-motion-duration-instant);
+  }
+}

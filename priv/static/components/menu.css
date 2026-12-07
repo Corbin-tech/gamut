@@ -1,0 +1,54 @@
+/* gamut dropdown menu — role=menu of menuitem buttons; positioning comes
+ * from floating.css. */
+
+.gamut-menu {
+  --gamut-menu-padding: var(--gamut-space-3xs);
+  display: flex;
+  flex-direction: column;
+  min-width: 10rem;
+  padding: var(--gamut-menu-padding);
+}
+
+.gamut-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--gamut-space-2xs);
+  width: 100%;
+  min-height: 2rem;
+  padding-inline: var(--gamut-space-2xs);
+  font-size: var(--gamut-text-sm);
+  text-align: start;
+  color: var(--gamut-text);
+  border-radius: var(--gamut-radius-sm);
+  cursor: pointer;
+}
+
+.gamut-menu__item:hover,
+.gamut-menu__item:focus-visible {
+  background-color: var(--gamut-bg-element);
+}
+
+.gamut-menu__item:focus-visible {
+  outline-offset: calc(var(--gamut-ring-width) * -1);
+}
+
+.gamut-menu__item:disabled,
+.gamut-menu__item[aria-disabled="true"] {
+  opacity: var(--gamut-opacity-disabled);
+  pointer-events: none;
+}
+
+.gamut-menu__separator {
+  height: 1px;
+  margin-block: var(--gamut-space-3xs);
+  background-color: var(--gamut-border-subtle);
+}
+
+/* Context menu: placed at the pointer, in viewport coordinates. */
+.gamut-context-menu {
+  position: fixed;
+}
+
+.gamut-context-menu__target {
+  border-radius: var(--gamut-radius-md);
+}

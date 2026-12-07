@@ -22,6 +22,19 @@ Then open <http://localhost:1234>.
   `gamut-scales.css`, `fonts/`, `brands/`) plus this app's own `static/`
   files into `assets/` — the directory lustre_dev_tools serves at `/`.
 - `gleam build` (or `gleam check`) verifies the app compiles.
+- `./build.sh` writes a static site to `dist/` with relative URLs, so it
+  works under any base path. `.github/workflows/pages.yml` runs it and
+  deploys `dist/` to GitHub Pages on every push to `main`.
+
+## Component pages
+
+`#/components` lists every `gamut/ui` module, and `#/components/<module>`
+shows one: the live demo, the code that renders it, the accessibility
+pattern it follows, and the tokens it reads. The reference data lives in
+`src/showcase/reference.gleam`. The token lists are read at runtime from
+the component's own stylesheet, so they cannot go out of date. A new
+component needs a `reference.gleam` entry and a `component_demo` arm in
+`src/showcase.gleam`.
 
 > **Why not `gleam run -m lustre_dev_tools serve`?** This project pins
 > lustre_dev_tools 2.x, whose CLI is the `lustre/dev` module with a `start`
@@ -41,17 +54,26 @@ Then open <http://localhost:1234>.
 examples/showcase/
 ├── gleam.toml           app config + the generated page's head (title, styles)
 ├── dev.sh               copies library statics + static/ into assets/
+├── build.sh             static build for GitHub Pages (relative URLs)
 ├── static/
 │   ├── showcase.css     page chrome (layout, grids); theme lands on <html>
 │   └── avatar.svg       stand-in portrait for the image-avatar demo
 └── src/
-    └── showcase.gleam   the app: model/update/view, sticky header, 9 sections
+    ├── showcase.gleam   the app: model/update/view, sticky header, 11 sections,
+    │                    hash routes for the component pages
+    └── showcase/
+        ├── reference.gleam   one entry per component: summary, pattern, code
+        └── route.ffi.mjs     hash routing, page focus, token lookup
 ```
 
 Sections, in page order: tokens (color scales in both modes, radius,
 elevation, fluid type and space scales) · typography · buttons · form
 controls · data display · feedback · disclosures (tabs, accordion,
-collapsibles, tooltip) · dialogs (dialog, alert dialog, sheet) · icons
+collapsibles, tooltip) · dialogs (dialog, alert dialog, sheet) · overlays
+(popover, dropdown menu, select, toast, slider, toggle, label, table,
+pagination) · power patterns (combobox, command palette, date picker,
+hover card, navigation menu, context menu, resizable panels, scroll area,
+sidebar) · icons
 (the library's `gamut/ui/icons/catalog`, all 105 glyphs).
 
 ## Theming

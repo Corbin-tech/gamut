@@ -12,56 +12,45 @@ pub fn asterisk(attrs: List(Attribute(msg))) -> Element(msg) {
 
 /// `check-square` — Square with a tick — checkbox state.
 pub fn check_square(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M4.5 4.5h15v15h-15z"),
-      icon.glyph("M8.5 12.2l2.6 2.6 4.9-5.3"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M4.5 4.5h15v15h-15z"),
+    icon.glyph("M8.5 12.2l2.6 2.6 4.9-5.3"),
+  ])
 }
 
 /// `circle-dot` — Circle with a center dot — radio state.
 pub fn circle_dot(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
-      icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
+    icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
+  ])
 }
 
 /// `eye-off` — Eye with a slash — hide.
 pub fn eye_off(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M2.5 12c1.8-3.9 5.3-6.5 9.5-6.5s7.7 2.6 9.5 6.5c-1.8 3.9-5.3 6.5-9.5 6.5S4.3 15.9 2.5 12z"),
-      icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
-      icon.glyph("M4 4l16 16"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph(
+      "M2.5 12c1.8-3.9 5.3-6.5 9.5-6.5s7.7 2.6 9.5 6.5c-1.8 3.9-5.3 6.5-9.5 6.5S4.3 15.9 2.5 12z",
+    ),
+    icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
+    icon.glyph("M4 4l16 16"),
+  ])
 }
 
 /// `eye` — Almond eye with a pupil — show.
 pub fn eye(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M2.5 12c1.8-3.9 5.3-6.5 9.5-6.5s7.7 2.6 9.5 6.5c-1.8 3.9-5.3 6.5-9.5 6.5S4.3 15.9 2.5 12z"),
-      icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph(
+      "M2.5 12c1.8-3.9 5.3-6.5 9.5-6.5s7.7 2.6 9.5 6.5c-1.8 3.9-5.3 6.5-9.5 6.5S4.3 15.9 2.5 12z",
+    ),
+    icon.glyph("M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"),
+  ])
 }
 
 /// `toggle` — Pill track with a knob — switch state.
 pub fn toggle(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M8.5 7h7a5 5 0 0 1 0 10h-7a5 5 0 0 1 0-10z"),
-      icon.glyph("M6 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M8.5 7h7a5 5 0 0 1 0 10h-7a5 5 0 0 1 0-10z"),
+    icon.glyph("M6 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+  ])
 }

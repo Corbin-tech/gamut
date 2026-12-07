@@ -49,12 +49,14 @@ pub type Crumb(msg) {
 
 /// Deliberately empty: kept so every gamut component shares one call shape.
 pub type Props {
-  Props
+  /// `label` names the landmark (default `"Breadcrumb"`); set it to
+  /// translate.
+  Props(label: String)
 }
 
 /// Default breadcrumb configuration (nothing to configure yet).
 pub fn props() -> Props {
-  Props
+  Props(label: "Breadcrumb")
 }
 
 /// Render a breadcrumb trail inside a `nav` landmark.
@@ -69,14 +71,11 @@ pub fn breadcrumb(
   attrs attrs: List(Attribute(msg)),
   items items: List(Crumb(msg)),
 ) -> Element(msg) {
-  // Props is intentionally empty today; discarding it here keeps the
-  // library-wide (props, attrs, …) call shape intact.
-  let _ = props
   html.nav(
     attrs.merge(
       [
         attribute.class("gamut-breadcrumb"),
-        attribute.aria_label("Breadcrumb"),
+        attribute.aria_label(props.label),
       ],
       attrs,
     ),
@@ -92,27 +91,21 @@ pub fn breadcrumb(
 fn crumb_item(crumb: Crumb(msg)) -> Element(msg) {
   case crumb {
     CrumbLink(label: label, href: href) ->
-      html.li(
-        [attribute.class("gamut-breadcrumb-item")],
-        [
-          html.a(
-            [attribute.class("gamut-breadcrumb-link"), attribute.href(href)],
-            label,
-          ),
-        ],
-      )
+      html.li([attribute.class("gamut-breadcrumb-item")], [
+        html.a(
+          [attribute.class("gamut-breadcrumb-link"), attribute.href(href)],
+          label,
+        ),
+      ])
     CrumbCurrent(label: label) ->
-      html.li(
-        [attribute.class("gamut-breadcrumb-item")],
-        [
-          html.span(
-            [
-              attribute.class("gamut-breadcrumb-current"),
-              attribute.aria_current("page"),
-            ],
-            label,
-          ),
-        ],
-      )
+      html.li([attribute.class("gamut-breadcrumb-item")], [
+        html.span(
+          [
+            attribute.class("gamut-breadcrumb-current"),
+            attribute.aria_current("page"),
+          ],
+          label,
+        ),
+      ])
   }
 }

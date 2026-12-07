@@ -1,0 +1,18 @@
+/* gamut label — a native label, with an optional required mark. */
+
+.gamut-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--gamut-space-3xs);
+  font-size: var(--gamut-text-sm);
+  font-weight: 500;
+  color: var(--gamut-text);
+}
+
+.gamut-label__required {
+  color: var(--gamut-danger-text);
+}
+
+.gamut-label--disabled {
+  opacity: var(--gamut-opacity-disabled);
+}

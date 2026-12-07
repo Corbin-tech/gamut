@@ -1,6 +1,6 @@
 import gamut/ui/breadcrumb
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/attribute
 import lustre/element
 import lustre/element/html
@@ -8,15 +8,11 @@ import lustre/element/html
 pub fn breadcrumb_renders_labelled_landmark_and_list_test() {
   let rendered =
     element.to_string(
-      breadcrumb.breadcrumb(
-        props: breadcrumb.props(),
-        attrs: [],
-        items: [
-          breadcrumb.CrumbLink([html.text("Home")], "/"),
-          breadcrumb.CrumbLink([html.text("Projects")], "/projects"),
-          breadcrumb.CrumbCurrent([html.text("ui-components")]),
-        ],
-      ),
+      breadcrumb.breadcrumb(props: breadcrumb.props(), attrs: [], items: [
+        breadcrumb.CrumbLink([html.text("Home")], "/"),
+        breadcrumb.CrumbLink([html.text("Projects")], "/projects"),
+        breadcrumb.CrumbCurrent([html.text("ui-components")]),
+      ]),
     )
 
   should.be_true(string.contains(rendered, "<nav"))
@@ -31,11 +27,9 @@ pub fn breadcrumb_renders_labelled_landmark_and_list_test() {
 pub fn breadcrumb_current_page_is_marked_and_not_a_link_test() {
   let rendered =
     element.to_string(
-      breadcrumb.breadcrumb(
-        props: breadcrumb.props(),
-        attrs: [],
-        items: [breadcrumb.CrumbCurrent([html.text("ui-components")])],
-      ),
+      breadcrumb.breadcrumb(props: breadcrumb.props(), attrs: [], items: [
+        breadcrumb.CrumbCurrent([html.text("ui-components")]),
+      ]),
     )
 
   should.be_true(string.contains(rendered, "aria-current=\"page\""))

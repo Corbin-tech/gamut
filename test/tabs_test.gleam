@@ -1,6 +1,6 @@
 import gamut/ui/tabs
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/element
 import lustre/element/html
 

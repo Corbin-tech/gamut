@@ -7,25 +7,21 @@ import lustre/element.{type Element}
 
 /// `globe` — Sphere with a meridian and equator.
 pub fn globe(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
-      icon.glyph("M3 12h18"),
-      icon.glyph("M12 3a4.5 9 0 0 1 0 18a4.5 9 0 0 1 0-18"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
+    icon.glyph("M3 12h18"),
+    icon.glyph("M12 3a4.5 9 0 0 1 0 18a4.5 9 0 0 1 0-18"),
+  ])
 }
 
 /// `map-pin` — Teardrop pin with a hole.
 pub fn map_pin(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M12 21.3c-2.3-2.1-7-6.3-7-11.5a7 7 0 0 1 14 0c0 5.2-4.7 9.4-7 11.5z"),
-      icon.glyph("M9.5 9.8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph(
+      "M12 21.3c-2.3-2.1-7-6.3-7-11.5a7 7 0 0 1 14 0c0 5.2-4.7 9.4-7 11.5z",
+    ),
+    icon.glyph("M9.5 9.8a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0"),
+  ])
 }
 
 /// `moon` — Crescent — dark mode.
@@ -35,11 +31,10 @@ pub fn moon(attrs: List(Attribute(msg))) -> Element(msg) {
 
 /// `sun` — Circle with eight rays — light mode.
 pub fn sun(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0"),
-      icon.glyph("M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0"),
+    icon.glyph(
+      "M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8",
+    ),
+  ])
 }

@@ -21,7 +21,10 @@ pub fn glyph(d: String) -> Element(msg) {
 /// User attributes win by name; `class` values concatenate. Pass
 /// `attribute.attribute("aria-hidden", "false")` plus a label when an icon
 /// is meaningful on its own.
-pub fn icon(attrs: List(Attribute(msg)), glyphs: List(Element(msg))) -> Element(msg) {
+pub fn icon(
+  attrs: List(Attribute(msg)),
+  glyphs: List(Element(msg)),
+) -> Element(msg) {
   svg(
     attrs.merge(
       [

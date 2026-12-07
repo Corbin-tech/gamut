@@ -2,7 +2,7 @@
 ////
 //// Typed Gleam UI primitives (`gamut/ui/*`), a locked semantic CSS token
 //// contract (`--gamut-*` custom properties in `@layer`), built-in fluid
-//// (Utopia-style) scales, and subtle, spec-derived motion.
+//// scales, and subtle, spec-derived motion.
 ////
 //// ## Quickstart
 ////
@@ -30,4 +30,4 @@
 //// component via its `--gamut-{component}-*` tokens. See `DESIGN.md` for the
 //// full contract.
 
-pub const version = "0.1.0"
+pub const version = "0.3.0"

@@ -34,12 +34,12 @@
 
 .gamut-tooltip--top .gamut-tooltip__bubble {
   bottom: calc(100% + 2px);
-  left: 0;
+  inset-inline-start: 0;
 }
 
 .gamut-tooltip--bottom .gamut-tooltip__bubble {
   top: calc(100% + 2px);
-  left: 0;
+  inset-inline-start: 0;
   transform: translateY(-2px);
 }
 

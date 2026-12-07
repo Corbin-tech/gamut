@@ -7,20 +7,19 @@ import lustre/element
 import lustre/element/html
 
 fn render(props: button.Props, attrs: List(Attribute(msg))) {
-  element.to_string(button.button(
-    props: props,
-    attrs: attrs,
-    content: [html.text("Go")],
-  ))
+  element.to_string(
+    button.button(props: props, attrs: attrs, content: [html.text("Go")]),
+  )
 }
 
 pub fn button_defaults_to_solid_md_test() {
   let rendered = render(button.props(), [])
 
   should.be_true(string.contains(rendered, "<button"))
-  should.be_true(
-    string.contains(rendered, "gamut-button gamut-button--solid gamut-button--md"),
-  )
+  should.be_true(string.contains(
+    rendered,
+    "gamut-button gamut-button--solid gamut-button--md",
+  ))
   should.be_true(string.contains(rendered, ">Go</button>"))
 }
 
@@ -44,12 +43,10 @@ pub fn button_variant_size_class_matrix_test() {
       let rendered = render(button.Props(variant: variant, size: size), [])
 
       // Exactly this pair of modifiers, in library order, after the base class.
-      should.be_true(
-        string.contains(
-          rendered,
-          "gamut-button " <> variant_class <> " " <> size_class,
-        ),
-      )
+      should.be_true(string.contains(
+        rendered,
+        "gamut-button " <> variant_class <> " " <> size_class,
+      ))
       // No other variant or size modifier leaks in.
       list.each(variants, fn(other) {
         let #(_, other_class) = other
@@ -71,14 +68,15 @@ pub fn button_variant_size_class_matrix_test() {
 
 pub fn button_merges_user_classes_after_library_classes_test() {
   let rendered =
-    render(button.props(), [attribute.class("page-cta"), attribute.class("wide")])
+    render(button.props(), [
+      attribute.class("page-cta"),
+      attribute.class("wide"),
+    ])
 
-  should.be_true(
-    string.contains(
-      rendered,
-      "gamut-button gamut-button--solid gamut-button--md page-cta wide",
-    ),
-  )
+  should.be_true(string.contains(
+    rendered,
+    "gamut-button gamut-button--solid gamut-button--md page-cta wide",
+  ))
 }
 
 pub fn button_passes_user_attrs_through_test() {

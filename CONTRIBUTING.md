@@ -19,6 +19,7 @@ gleam deps download
 ## Everyday commands
 
 ```sh
+tools/ci.sh                         # every CI check below, one line each
 gleam test                          # unit tests (gleeunit)
 gleam build                         # Erlang target
 gleam build --target javascript     # JS target
@@ -26,13 +27,14 @@ node tools/check-design.mjs         # design gates: contrast matrix, fluid
                                     # zoom-safety, component-CSS grammar
 node tools/gen-icons.mjs --check    # icon grammar (stroke, viewBox, safe zone)
 node tools/gen-scales.mjs           # regenerate priv/static/gamut-scales.css
-node tools/gen-icons.mjs            # regenerate src/gamut/ui/icons + priv
+node tools/gen-icons.mjs            # regenerate src/gamut/ui/icons
+node tools/gen-tokens.mjs           # regenerate the gamut/tokens constants
 ```
 
-CI (`.github/workflows/ci.yml`) runs all of the above plus
+CI (`.github/workflows/ci.yml`) runs `tools/ci.sh`, which also runs
 `git diff --exit-code` after the generators — **generated files must be
 committed in sync**: run the generators and commit the result with any change
-to `tools/scale-core.mjs` or the icon masters.
+to `tools/scale-core.mjs`, the icon masters, or a token in the CSS.
 
 ## Showcase
 
@@ -62,6 +64,22 @@ and gitignored — never commit them.
    the class/ARIA matrix and the attrs-merge contract. Keep `gleam test` green.
 5. **Types over strings.** Variants, sizes, tones, and sides are Gleam custom
    types — invalid UI must not compile.
+6. **Every visible or announced string is a prop** with an English default,
+   so it can be translated.
+
+## Releasing
+
+1. Run `tools/ci.sh`. Every check must pass.
+2. Set the new version in `gleam.toml`, `src/gamut.gleam` (`version`), and
+   the header of `priv/static/gamut.css`. The "versions agree" check fails
+   if they differ. Also update the `gamut` entry in
+   `examples/showcase/manifest.toml`, or the showcase build fails.
+3. In `CHANGELOG.md`, replace "unreleased" with the date. List each
+   breaking change under "Breaking", as the
+   [stability policy](pages/stability.md) requires.
+4. Commit, then tag: `git tag v<version>`.
+5. Push the commit and the tag, then run `gleam publish`. It asks for your
+   Hex credentials and publishes the package and the HexDocs.
 
 ## Commit style
 

@@ -1,0 +1,93 @@
+/* gamut calendar + date picker — a grid of day buttons with one tab stop. */
+
+.gamut-calendar {
+  --gamut-calendar-cell: 2.25rem;
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--gamut-space-2xs);
+}
+
+.gamut-calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gamut-space-2xs);
+}
+
+.gamut-calendar__heading {
+  font-size: var(--gamut-text-sm);
+  font-weight: 600;
+}
+
+.gamut-calendar__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  font-size: var(--gamut-text-lg);
+  line-height: 1;
+  color: var(--gamut-text);
+  border-radius: var(--gamut-radius-sm);
+  cursor: pointer;
+}
+
+.gamut-calendar__nav:hover {
+  background-color: var(--gamut-bg-subtle);
+}
+
+.gamut-calendar__grid {
+  border-collapse: collapse;
+}
+
+.gamut-calendar__grid th {
+  width: var(--gamut-calendar-cell);
+  padding-block-end: var(--gamut-space-3xs);
+  font-size: var(--gamut-text-xs);
+  font-weight: 500;
+  color: var(--gamut-text-muted);
+  text-align: center;
+}
+
+.gamut-calendar__grid td {
+  padding: 1px;
+  text-align: center;
+}
+
+.gamut-calendar__day {
+  width: var(--gamut-calendar-cell);
+  height: var(--gamut-calendar-cell);
+  font-size: var(--gamut-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--gamut-text);
+  border: 1px solid transparent;
+  border-radius: var(--gamut-radius-sm);
+  cursor: pointer;
+}
+
+.gamut-calendar__day:hover {
+  background-color: var(--gamut-bg-subtle);
+}
+
+/* Today: a border, not only a color. */
+.gamut-calendar__day[aria-current="date"] {
+  font-weight: 600;
+  border-color: var(--gamut-border-hover);
+}
+
+td[aria-selected="true"] > .gamut-calendar__day {
+  color: var(--gamut-primary-fg);
+  background-color: var(--gamut-primary);
+}
+
+.gamut-date-picker__trigger {
+  min-width: 12rem;
+}
+
+.gamut-date-picker__placeholder {
+  color: var(--gamut-text-muted);
+}
+
+.gamut-date-picker__panel {
+  padding: var(--gamut-space-s);
+}

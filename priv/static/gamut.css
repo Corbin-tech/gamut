@@ -1,5 +1,5 @@
 /*!
- * gamut v0.1.0 — the opinionated design system for Lustre.
+ * gamut v0.3.0 — the opinionated design system for Lustre.
  *
  * The layer order below is public API: declared once, never reordered.
  * Theme by setting token values (unlayered :root always wins); the empty
@@ -39,6 +39,23 @@
 @import url("./components/collapsible.css") layer(gamut.components);
 @import url("./components/tooltip.css") layer(gamut.components);
 @import url("./components/dialog.css") layer(gamut.components);
+@import url("./components/floating.css") layer(gamut.components);
+@import url("./components/popover.css") layer(gamut.components);
+@import url("./components/menu.css") layer(gamut.components);
+@import url("./components/select.css") layer(gamut.components);
+@import url("./components/toast.css") layer(gamut.components);
+@import url("./components/slider.css") layer(gamut.components);
+@import url("./components/table.css") layer(gamut.components);
+@import url("./components/pagination.css") layer(gamut.components);
+@import url("./components/label.css") layer(gamut.components);
+@import url("./components/combobox.css") layer(gamut.components);
+@import url("./components/command-palette.css") layer(gamut.components);
+@import url("./components/calendar.css") layer(gamut.components);
+@import url("./components/navigation-menu.css") layer(gamut.components);
+@import url("./components/hover-card.css") layer(gamut.components);
+@import url("./components/scroll-area.css") layer(gamut.components);
+@import url("./components/resizable.css") layer(gamut.components);
+@import url("./components/sidebar.css") layer(gamut.components);
 
 @layer gamut.tokens {
   :root {
@@ -106,8 +123,10 @@
 
     /* ——— overlays, stacking, disabled ——— */
     --gamut-overlay: color-mix(in oklab, oklch(0.25 0 0) 45%, transparent);
+    --gamut-z-popover: 30;
     --gamut-z-tooltip: 40;
     --gamut-z-overlay: 50;
+    --gamut-z-toast: 60;
     --gamut-opacity-disabled: 0.5;
 
     /* ——— radius: one driver, derived steps ——— */
@@ -177,7 +196,7 @@
     }
   }
 
-  /* Light: re-declared at any scope so wrapper-level theming works. */
+  /* Light: forced via data-theme="light" (set on <html>). */
   [data-theme="light"] {
     color-scheme: light;
     --gamut-surface: #fff;
@@ -264,10 +283,31 @@
     outline: var(--gamut-ring-width) solid var(--gamut-ring-color);
     outline-offset: var(--gamut-ring-offset);
   }
+
+  /* gamut/theme sets this for the one frame of a mode or brand switch, so
+     the page changes at once instead of in a wave of color transitions. */
+  [data-gamut-switching] *,
+  [data-gamut-switching] *::before,
+  [data-gamut-switching] *::after {
+    transition: none !important;
+  }
 }
 
 @layer gamut.utilities {
-  /* Reserved for small helpers the library itself uses. */
+  /* Small helpers the library itself uses. */
+
+  /* Visible to assistive technology only. */
+  .gamut-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
 }
 
 @layer gamut.overrides {

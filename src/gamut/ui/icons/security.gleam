@@ -7,27 +7,21 @@ import lustre/element.{type Element}
 
 /// `key` — Round-bow key with a toothed blade.
 pub fn key(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M7.5 11a4 4 0 1 0 0 8a4 4 0 1 0 0-8"),
-      icon.glyph("M11 14.5L20.5 5"),
-      icon.glyph("M16.5 9L18 10.5"),
-      icon.glyph("M13.5 12L15 13.5"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M7.5 11a4 4 0 1 0 0 8a4 4 0 1 0 0-8"),
+    icon.glyph("M11 14.5L20.5 5"),
+    icon.glyph("M16.5 9L18 10.5"),
+    icon.glyph("M13.5 12L15 13.5"),
+  ])
 }
 
 /// `lock` — Padlock with a closed shackle.
 pub fn lock(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M4.5 10.5h15v10h-15z"),
-      icon.glyph("M8 10.5V7a4 4 0 0 1 8 0v3.5"),
-      icon.glyph("M12 14.5v2.5"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M4.5 10.5h15v10h-15z"),
+    icon.glyph("M8 10.5V7a4 4 0 0 1 8 0v3.5"),
+    icon.glyph("M12 14.5v2.5"),
+  ])
 }
 
 /// `shield` — Heater shield — protection.
@@ -37,12 +31,9 @@ pub fn shield(attrs: List(Attribute(msg))) -> Element(msg) {
 
 /// `unlock` — Padlock with a lifted shackle — unlocked.
 pub fn unlock(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(
-    attrs,
-    [
-      icon.glyph("M4.5 10.5h15v10h-15z"),
-      icon.glyph("M8 10.5V7a4 4 0 0 1 8 0"),
-      icon.glyph("M12 14.5v2.5"),
-    ],
-  )
+  icon.icon(attrs, [
+    icon.glyph("M4.5 10.5h15v10h-15z"),
+    icon.glyph("M8 10.5V7a4 4 0 0 1 8 0"),
+    icon.glyph("M12 14.5v2.5"),
+  ])
 }

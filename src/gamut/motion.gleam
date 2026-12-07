@@ -75,7 +75,11 @@ pub fn new() -> Animations {
 
 /// Start (or restart) a named animation that runs for `seconds`.
 /// Names are unique keys — replaying a name replaces the entry.
-pub fn play(animations: Animations, name: String, seconds: Float) -> Animations {
+pub fn play(
+  animations: Animations,
+  name: String,
+  seconds: Float,
+) -> Animations {
   let duration_ms = float.max(seconds, 0.0) *. 1000.0
   Animations(
     ..animations,
@@ -158,10 +162,10 @@ pub fn ease_out(t: Float) -> Float {
 /// the view: the server cannot know the user's preference, and a render that
 /// depends on it would mismatch on hydration. CSS-side motion reduces itself
 /// via the duration tokens; this gates the JS tier.
-@external(javascript, "./motion.ffi.mjs", "prefersReducedMotion")
 @external(erlang, "gamut_motion_ffi", "prefers_reduced_motion")
+@external(javascript, "./motion.ffi.mjs", "prefersReducedMotion")
 pub fn prefers_reduced_motion() -> Bool
 
-@external(javascript, "./motion.ffi.mjs", "requestFrame")
 @external(erlang, "gamut_motion_ffi", "request_frame")
+@external(javascript, "./motion.ffi.mjs", "requestFrame")
 fn request_frame(callback: fn(Float) -> Nil) -> Nil

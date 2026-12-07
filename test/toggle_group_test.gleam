@@ -1,6 +1,6 @@
 import gamut/ui/toggle_group
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/attribute
 import lustre/element
 import lustre/element/html

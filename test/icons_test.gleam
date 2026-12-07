@@ -1,7 +1,7 @@
 import gamut/ui/icons/actions
 import gamut/ui/icons/navigation
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/element
 
 pub fn icon_renders_shared_root_test() {

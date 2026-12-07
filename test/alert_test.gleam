@@ -1,7 +1,7 @@
 import gamut/ui/alert
 import gamut/ui/tone
-import gleeunit/should
 import gleam/string
+import gleeunit/should
 import lustre/attribute
 import lustre/element
 import lustre/element/html
@@ -9,11 +9,9 @@ import lustre/element/html
 pub fn alert_renders_default_classes_test() {
   let rendered =
     element.to_string(
-      alert.alert(
-        props: alert.props(),
-        attrs: [],
-        content: [html.text("Draft saved")],
-      ),
+      alert.alert(props: alert.props(), attrs: [], content: [
+        html.text("Draft saved"),
+      ]),
     )
 
   should.be_true(string.contains(rendered, "gamut-alert"))
@@ -24,11 +22,9 @@ pub fn alert_renders_default_classes_test() {
 pub fn alert_renders_tone_class_test() {
   let rendered =
     element.to_string(
-      alert.alert(
-        props: alert.Props(tone: tone.Danger),
-        attrs: [],
-        content: [html.text("Connection lost")],
-      ),
+      alert.alert(props: alert.Props(tone: tone.Danger), attrs: [], content: [
+        html.text("Connection lost"),
+      ]),
     )
 
   should.be_true(string.contains(rendered, "gamut-alert--danger"))

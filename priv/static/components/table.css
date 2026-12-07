@@ -1,0 +1,100 @@
+/* gamut table — native table semantics in a keyboard-scrollable region. */
+
+.gamut-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--gamut-border-subtle);
+  border-radius: var(--gamut-radius-md);
+}
+
+.gamut-table {
+  --gamut-table-cell-padding-block: var(--gamut-space-2xs);
+  --gamut-table-cell-padding-inline: var(--gamut-space-s);
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--gamut-text-sm);
+}
+
+.gamut-table--compact {
+  --gamut-table-cell-padding-block: var(--gamut-space-3xs);
+  --gamut-table-cell-padding-inline: var(--gamut-space-xs);
+}
+
+.gamut-table__caption {
+  padding: var(--gamut-space-xs) var(--gamut-table-cell-padding-inline);
+  font-weight: 600;
+  text-align: start;
+}
+
+.gamut-table__header,
+.gamut-table__row-header,
+.gamut-table__cell {
+  padding: var(--gamut-table-cell-padding-block) var(--gamut-table-cell-padding-inline);
+  text-align: start;
+  vertical-align: top;
+  border-top: 1px solid var(--gamut-border-subtle);
+}
+
+.gamut-table__header {
+  font-weight: 600;
+  color: var(--gamut-text-muted);
+  background-color: var(--gamut-bg-subtle);
+  white-space: nowrap;
+}
+
+.gamut-table__row-header {
+  font-weight: 500;
+}
+
+.gamut-table--striped tbody tr:nth-child(even) {
+  background-color: var(--gamut-bg-subtle);
+}
+
+.gamut-table tbody tr:hover {
+  background-color: var(--gamut-bg-element);
+}
+
+.gamut-table__number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.gamut-table__header--sortable {
+  padding: 0;
+}
+
+.gamut-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gamut-space-3xs);
+  width: 100%;
+  min-height: 1.5rem;
+  padding: var(--gamut-table-cell-padding-block) var(--gamut-table-cell-padding-inline);
+  font-weight: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.gamut-table__sort:hover {
+  color: var(--gamut-text);
+}
+
+/* The sort mark: a small triangle. Its shape, not only its color, shows
+ * the direction. */
+.gamut-table__sort-mark {
+  width: 0;
+  height: 0;
+  border-inline: 0.3em solid transparent;
+}
+
+.gamut-table__sort-mark--ascending {
+  border-bottom: 0.4em solid currentColor;
+}
+
+.gamut-table__sort-mark--descending {
+  border-top: 0.4em solid currentColor;
+}
+
+.gamut-table__sort-mark--none {
+  border-top: 0.4em solid transparent;
+}

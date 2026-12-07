@@ -70,21 +70,20 @@
 .gamut-switch__visual {
   position: absolute;
   top: calc((var(--gamut-switch-hit) - var(--gamut-switch-knob)) / 2);
-  left: calc((var(--gamut-switch-hit) - var(--gamut-switch-knob)) / 2);
+  inset-inline-start: calc((var(--gamut-switch-hit) - var(--gamut-switch-knob)) / 2);
   width: var(--gamut-switch-knob);
   height: var(--gamut-switch-knob);
   background-color: var(--gamut-surface);
   border-radius: var(--gamut-radius-full);
   pointer-events: none;
+  --gamut-switch-travel: calc(var(--gamut-switch-track-width) - var(--gamut-switch-track-height));
   transform: translateX(0);
   transition:
     transform var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
 }
 
 .gamut-switch__input:checked + .gamut-switch__visual {
-  transform: translateX(
-    calc(var(--gamut-switch-track-width) - var(--gamut-switch-track-height))
-  );
+  transform: translateX(var(--gamut-switch-travel));
 }
 
 /* Convenience label wrapper from switch.labeled/1. Per the APG switch

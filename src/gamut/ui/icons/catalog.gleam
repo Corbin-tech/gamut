@@ -2,8 +2,6 @@
 //// For docs, showcase apps, and tooling. Importing it pulls every icon
 //// into your bundle: do not use it in production code.
 
-import lustre/attribute.{type Attribute}
-import lustre/element.{type Element}
 import gamut/ui/icons/actions
 import gamut/ui/icons/commerce
 import gamut/ui/icons/communication
@@ -17,6 +15,8 @@ import gamut/ui/icons/security
 import gamut/ui/icons/status
 import gamut/ui/icons/time
 import gamut/ui/icons/users
+import lustre/attribute.{type Attribute}
+import lustre/element.{type Element}
 
 /// A named icon render function.
 pub type Icon(msg) {

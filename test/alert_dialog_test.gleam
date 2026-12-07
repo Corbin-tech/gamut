@@ -57,5 +57,8 @@ pub fn alert_dialog_user_attrs_override_and_merge_test() {
   should.be_false(string.contains(rendered, "aria-labelledby=\"delete-title\""))
   should.be_true(string.contains(rendered, "gamut-alert-dialog wide"))
   // The description wiring survives the override of the label.
-  should.be_true(string.contains(rendered, "aria-describedby=\"delete-content\""))
+  should.be_true(string.contains(
+    rendered,
+    "aria-describedby=\"delete-content\"",
+  ))
 }

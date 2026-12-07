@@ -606,9 +606,6 @@ pub const icon_swing: Token(Number) = Token("--gamut-icon-swing")
 /// `--gamut-icon-pulse`. A icon-motion override point. Default: `1.12`.
 pub const icon_pulse: Token(Number) = Token("--gamut-icon-pulse")
 
-/// `--gamut-icon-tone`. A icon-motion override point. Default: `color-mix(in oklch, currentColor 42%, var(--gamut-bg-app))`.
-pub const icon_tone: Token(Color) = Token("--gamut-icon-tone")
-
 // ——— input: set in the component's own attrs ———
 
 /// `--gamut-input-height`. A input override point. Default: `2.5rem`.

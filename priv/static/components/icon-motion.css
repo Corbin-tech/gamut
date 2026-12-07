@@ -13,11 +13,15 @@
   --gamut-icon-bounce: 2px;
   --gamut-icon-swing: 10;
   --gamut-icon-pulse: 1.12;
-  --gamut-icon-tone: color-mix(in oklch, currentColor 42%, var(--gamut-bg-app));
 }
 
+/* --gamut-icon-tone has no declaration here, so a wrapper can set it and
+   the icons inside inherit it. */
 .gamut-icon [data-tone="light"] {
-  stroke: var(--gamut-icon-tone);
+  stroke: var(
+    --gamut-icon-tone,
+    color-mix(in oklch, currentColor 42%, var(--gamut-bg-app))
+  );
 }
 
 .gamut-icon__move {

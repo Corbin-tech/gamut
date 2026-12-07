@@ -24,7 +24,7 @@ pub fn image(attrs: List(Attribute(msg))) -> Element(msg) {
     icon.glyph(
       "M5 16.5l4.3-4.6a1 1 0 0 1 1.45 0l2.15 2.15 2.9-2.95a1 1 0 0 1 1.42 0l3.28 3.3",
     ),
-    icon.glyph("M16 8.5h.01"),
+    icon.glyph("M14.5 8.5a1 1 0 1 0 2 0a1 1 0 1 0-2 0"),
   ])
 }
 
@@ -39,19 +39,19 @@ pub fn mic(attrs: List(Attribute(msg))) -> Element(msg) {
 
 /// `pause` — Two vertical bars — pause.
 pub fn pause(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [icon.glyph("M8.5 5.5v13M15.5 5.5v13")])
+  icon.icon(attrs, [icon.glyph("M8 4v16M16 4v16")])
 }
 
 /// `play` — Right-pointing triangle — play.
 pub fn play(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [icon.glyph("M7.5 5.5v13L19 12z")])
+  icon.icon(attrs, [icon.glyph("M6.5 4v16L20 12z")])
 }
 
 /// `shuffle` — Two crossing paths with arrowheads — shuffle.
 pub fn shuffle(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M5.5 18.5L18.5 5.5M15 5.5h3.5v3.5"),
-    icon.glyph("M5.5 5.5L18.5 18.5M15 18.5h3.5v-3.5"),
+    icon.glyph("M4 20L20 4M15.5 4H20v4.5"),
+    icon.glyph("M4 4l16 16M15.5 20H20v-4.5"),
   ])
 }
 
@@ -59,34 +59,34 @@ pub fn shuffle(attrs: List(Attribute(msg))) -> Element(msg) {
 pub fn stop(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph(
-      "M7.5 5.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z",
+      "M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
     ),
   ])
 }
 
-/// `video` — Video camera with a play mark.
+/// `video` — Video camera with a side lens.
 pub fn video(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph(
-      "M5 5.5h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z",
+      "M5 6h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
     ),
-    icon.glyph("M8 9.5v5L12.5 12z"),
-    icon.glyph("M16 9.5L19.5 7.5v9L16 14.5"),
+    icon.glyph("M16 10.5l5-3v9l-5-3"),
   ])
 }
 
 /// `volume-x` — Speaker with a cross — muted.
 pub fn volume_x(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M11.5 6L7 9.5H3V14.5H7L11.5 18"),
-    icon.glyph("M15 9l5 5M20 9l-5 5"),
+    icon.glyph("M11.5 5.5L7 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l4.5 3.5z"),
+    icon.glyph("M15.5 9.5l5 5M20.5 9.5l-5 5"),
   ])
 }
 
-/// `volume` — Speaker with one sound wave.
+/// `volume` — Speaker with two sound waves.
 pub fn volume(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M11.5 6L7 9.5H3V14.5H7L11.5 18"),
-    icon.glyph("M14 8A5 5 0 0 1 14 16"),
+    icon.glyph("M11.5 5.5L7 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l4.5 3.5z"),
+    icon.glyph("M15 9.5a3.5 3.5 0 0 1 0 5"),
+    icon.glyph("M17.5 6.5a7.5 7.5 0 0 1 0 11"),
   ])
 }

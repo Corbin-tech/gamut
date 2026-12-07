@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <!-- desc: Page with text lines — document. -->
-  <path d="M15 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6"/>
-  <path d="M15 2v4h4z"/>
-  <path d="M9 10h6M9 14h6M9 18h6"/>
+  <!-- desc: Page with two text lines — document. -->
+  <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/>
+  <path d="M14 3v5h5z"/>
+  <path d="M9 13h6M9 17h6"/>
 </svg>

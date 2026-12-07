@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <!-- desc: Speaker with a cross — muted. -->
-  <path d="M11.5 6L7 9.5H3V14.5H7L11.5 18"/>
-  <path d="M15 9l5 5M20 9l-5 5"/>
+  <path d="M11.5 5.5L7 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l4.5 3.5z"/>
+  <path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
 </svg>

@@ -2,5 +2,6 @@
   <!-- desc: Cart with a handle and wheels. -->
   <path d="M4 7h16l-2.5 9h-11z"/>
   <path d="M2.5 3H5L6.5 7"/>
-  <path d="M8 20h.01M16 20h.01"/>
+  <path d="M7 20a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/>
+  <path d="M15.5 20a1 1 0 1 0 2 0a1 1 0 1 0-2 0"/>
 </svg>

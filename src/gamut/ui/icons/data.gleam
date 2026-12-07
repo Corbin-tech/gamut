@@ -8,9 +8,9 @@ import lustre/element.{type Element}
 /// `chart-column` — Three bars rising left to right.
 pub fn chart_column(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M6 13.5v6"),
-    icon.glyph("M12 9.5v10"),
-    icon.glyph("M18 5.5v14"),
+    icon.glyph("M5 14v6"),
+    icon.glyph("M12 9v11"),
+    icon.glyph("M19 4v16"),
   ])
 }
 
@@ -23,19 +23,64 @@ pub fn chart_pie(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
+/// `grid` — Four tiles — grid view.
+pub fn grid(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph(
+      "M4.5 3.5h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z",
+    ),
+    icon.glyph(
+      "M14.5 3.5h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z",
+    ),
+    icon.glyph(
+      "M4.5 13.5h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z",
+    ),
+    icon.glyph(
+      "M14.5 13.5h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z",
+    ),
+  ])
+}
+
 /// `hierarchy` — Parent node over two child nodes.
 pub fn hierarchy(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
+    icon.glyph("M10 5a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
+    icon.glyph("M4 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
+    icon.glyph("M16 19a2 2 0 1 0 4 0a2 2 0 1 0-4 0"),
+    icon.glyph("M12 7v5"),
+    icon.glyph("M6 17v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"),
+  ])
+}
+
+/// `list` — Three bulleted lines — list view.
+pub fn list(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
     icon.glyph(
-      "M10.5 4h3a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
+      "M4 6a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0-1 0M4 12a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0-1 0M4 18a0.5 0.5 0 1 0 1 0a0.5 0.5 0 1 0-1 0",
     ),
-    icon.glyph("M12 8v4M7.5 16v-4h9v4"),
-    icon.glyph(
-      "M6 16h3a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
-    ),
-    icon.glyph(
-      "M15 16h3a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1z",
-    ),
+    icon.glyph("M9 6h11"),
+    icon.glyph("M9 12h11"),
+    icon.glyph("M9 18h11"),
+  ])
+}
+
+/// `sort-asc` — Lengthening lines beside an up arrow — sort ascending.
+pub fn sort_asc(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M3.5 6h5"),
+    icon.glyph("M3.5 12h7.5"),
+    icon.glyph("M3.5 18h10"),
+    icon.glyph("M18 19V5M14.5 8.5L18 5l3.5 3.5"),
+  ])
+}
+
+/// `sort-desc` — Shortening lines beside a down arrow — sort descending.
+pub fn sort_desc(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [
+    icon.glyph("M3.5 6h10"),
+    icon.glyph("M3.5 12h7.5"),
+    icon.glyph("M3.5 18h5"),
+    icon.glyph("M18 5v14M14.5 15.5L18 19l3.5-3.5"),
   ])
 }
 
@@ -51,12 +96,12 @@ pub fn table(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `target` — Concentric rings with a center dot.
+/// `target` — Bullseye: two rings around a center dot.
 pub fn target(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
     icon.glyph("M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0"),
     icon.glyph("M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0"),
-    icon.glyph("M12 12h.01"),
+    icon.glyph("M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0"),
   ])
 }
 

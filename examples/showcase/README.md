@@ -77,7 +77,7 @@ collapsibles, tooltip) · dialogs (dialog, alert dialog, sheet) · overlays
 pagination) · power patterns (combobox, command palette, date picker,
 hover card, navigation menu, context menu, resizable panels, scroll area,
 sidebar) · icons
-(the library's `gamut/ui/icons/catalog`, all 105 glyphs).
+(the library's `gamut/ui/icons/catalog`, all 132 glyphs).
 
 ## Theming
 

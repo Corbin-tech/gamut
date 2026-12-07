@@ -100,8 +100,7 @@ The design gates are the CI-enforceable rules: a WCAG contrast matrix over every
 
 ## Roadmap
 
-v0.1 "Foundation" is the token contract, fluid scales, motion system, brand presets, 25 typed components, and 105 stroke icons. v0.2 "Overlays" adds the anchor-positioning engine and nine more: popover, dropdown menu, select, toast, slider, table, pagination, toggle, and label. v0.3 "Power patterns" adds combobox, command palette, date picker, navigation menu, context menu, hover card, scroll area, resizable panels, and sidebar, with every string a prop for translation. See [ROADMAP.md](https://github.com/Corbin-tech/gamut-components/blob/main/ROADMAP.md) for what comes next.
-
+v0.1 "Foundation" is the token contract, fluid scales, motion system, brand presets, 25 typed components, and the stroke icon set (132 icons today). v0.2 "Overlays" adds the anchor-positioning engine and nine more: popover, dropdown menu, select, toast, slider, table, pagination, toggle, and label. v0.3 "Power patterns" adds combobox, command palette, date picker, navigation menu, context menu, hover card, scroll area, resizable panels, and sidebar, with every string a prop for translation. See [ROADMAP.md](https://github.com/Corbin-tech/gamut-components/blob/main/ROADMAP.md) for what comes next.
 ## Documentation
 
 - [DESIGN.md](https://github.com/Corbin-tech/gamut-components/blob/main/DESIGN.md) — the token contract, motion policy, design principles, icon grammar.

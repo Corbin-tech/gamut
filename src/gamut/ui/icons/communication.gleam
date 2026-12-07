@@ -5,11 +5,13 @@ import gamut/ui/icons/icon
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 
-/// `inbox` — Tray with a chevron slot — inbox.
+/// `inbox` — Tray with a slot for incoming items — inbox.
 pub fn inbox(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M6 4h12l3 8v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6l3-8z"),
-    icon.glyph("M9.5 12l2.5 2.5 2.5-2.5"),
+    icon.glyph(
+      "M5.7 6.2L3 13v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5l-2.7-6.8A2 2 0 0 0 16.4 5H7.6a2 2 0 0 0-1.9 1.2z",
+    ),
+    icon.glyph("M3 13h5l1.5 3h5L16 13h5"),
   ])
 }
 
@@ -23,33 +25,38 @@ pub fn mail(attrs: List(Attribute(msg))) -> Element(msg) {
   ])
 }
 
-/// `message-circle` — Speech bubble with a lower-left tail — chat.
-pub fn message_circle(attrs: List(Attribute(msg))) -> Element(msg) {
-  icon.icon(attrs, [icon.glyph("M8.8 16.8A7.5 7.5 0 1 0 5 12.6L3.7 17.7Z")])
+/// Alias of `mail`.
+pub fn email(attrs: List(Attribute(msg))) -> Element(msg) {
+  mail(attrs)
 }
 
-/// `phone` — Handset silhouette with ear and mouth caps — call.
+/// `message-circle` — Speech bubble with a lower-left tail — chat.
+pub fn message_circle(attrs: List(Attribute(msg))) -> Element(msg) {
+  icon.icon(attrs, [icon.glyph("M8.91 19.2A8.5 8.5 0 1 0 4.51 14.41L3 21Z")])
+}
+
+/// `phone` — Handset with ear and mouth caps — call.
 pub fn phone(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M6.5 5C5 7.5 8 10 11 11.5C12.5 12 15 15.5 17.5 19"),
-    icon.glyph("M4.8 4L8.2 6"),
-    icon.glyph("M15.9 20.2L19.1 17.8"),
+    icon.glyph(
+      "M18.07 20.78A14 14 0 0 1 3.22 5.93L5.63 3.52A1.2 1.2 0 0 1 7.33 3.52L9.52 5.71A1.2 1.2 0 0 1 9.52 7.41L7.54 9.39A7 7 0 0 0 14.61 16.46L16.59 14.48A1.2 1.2 0 0 1 18.29 14.48L20.48 16.67A1.2 1.2 0 0 1 20.48 18.37z",
+    ),
   ])
 }
 
 /// `rss` — Dot with two radiating arcs — feed.
 pub fn rss(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M4.5 19.5h.01"),
-    icon.glyph("M4.5 12.5a7 7 0 0 1 7 7"),
-    icon.glyph("M4.5 5.5a14 14 0 0 1 14 14"),
+    icon.glyph("M4 19a1 1 0 1 0 2 0a1 1 0 1 0-2 0"),
+    icon.glyph("M4 12a8 8 0 0 1 8 8"),
+    icon.glyph("M4 4a16 16 0 0 1 16 16"),
   ])
 }
 
 /// `send` — Paper plane pointing up-right — send.
 pub fn send(attrs: List(Attribute(msg))) -> Element(msg) {
   icon.icon(attrs, [
-    icon.glyph("M21.5 2.5L2.5 9.5L14.5 21.5Z"),
-    icon.glyph("M21.5 2.5L8.5 15.5"),
+    icon.glyph("M21 3L3 9.6L14.4 21Z"),
+    icon.glyph("M21 3L8.7 15.3"),
   ])
 }

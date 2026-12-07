@@ -70,7 +70,6 @@ pub fn context_menu(
     Some(#(x, y)) -> [
       dropdown_menu.menu(id, items, [
         attribute.class("gamut-floating gamut-context-menu"),
-        // clientX is physical, so this is `left` even in right-to-left text.
         attribute.style("left", int.to_string(x) <> "px"),
         attribute.style("top", int.to_string(y) <> "px"),
       ]),

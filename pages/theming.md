@@ -91,6 +91,24 @@ Unlayered declarations beat all layered ones, so this wins against the
 `!important`. Override only what you want to change; everything else keeps
 its default.
 
+### No flash on load
+
+`theme.set` and `theme.set_brand` remember the visitor's choice. Put two
+elements in your document `<head>`, before the stylesheet, and the
+remembered mode and brand are on `<html>` before the first paint:
+
+```gleam
+html.head([], [
+  theme.color_scheme_meta(),
+  theme.restore(),
+  html.link([attribute.rel("stylesheet"), attribute.href("/gamut.css")]),
+])
+```
+
+Start your model from `theme.saved_mode()` and `theme.saved_brand()` so
+the first render agrees. A switch at runtime also turns transitions off
+for one frame, so the page changes at once instead of in a wave of color.
+
 ### 2. Color mode via `data-theme`
 
 Dark mode is a **primitive-scale swap** (`gamut-scales.css` re-declares the

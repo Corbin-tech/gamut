@@ -77,19 +77,13 @@
   border-radius: var(--gamut-radius-full);
   pointer-events: none;
   --gamut-switch-travel: calc(var(--gamut-switch-track-width) - var(--gamut-switch-track-height));
-  transform: translateX(0); /* rtl-ok: mirrored under :dir(rtl) below */
+  transform: translateX(0);
   transition:
     transform var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
 }
 
 .gamut-switch__input:checked + .gamut-switch__visual {
-  transform: translateX(var(--gamut-switch-travel)); /* rtl-ok: mirrored below */
-}
-
-/* Right-to-left: the knob starts at the inline start (the right) and
-   travels toward the left. */
-.gamut-switch__input:checked + .gamut-switch__visual:dir(rtl) {
-  transform: translateX(calc(var(--gamut-switch-travel) * -1)); /* rtl-ok: the mirror */
+  transform: translateX(var(--gamut-switch-travel));
 }
 
 /* Convenience label wrapper from switch.labeled/1. Per the APG switch

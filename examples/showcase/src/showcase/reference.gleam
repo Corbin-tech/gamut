@@ -715,3 +715,89 @@ resizable.resizable(
 pub fn find(slug: String) -> Result(Entry, Nil) {
   list.find(all(), fn(entry) { entry.slug == slug })
 }
+
+/// The keys a component handles itself, as (key, what it does). Empty
+/// when the native element supplies all of it, or there is nothing to do.
+pub fn keys(slug: String) -> List(#(String, String)) {
+  case slug {
+    "button" | "toggle" -> [#("Enter, Space", "Activate")]
+    "checkbox" | "switch" -> [#("Space", "Toggle")]
+    "radio" -> [
+      #("Arrow keys", "Move to and select the next radio"),
+      #("Space", "Select the focused radio"),
+    ]
+    "toggle_group" -> [
+      #("Tab", "Move between toggles"),
+      #("Enter, Space", "Toggle the focused one"),
+    ]
+    "slider" -> [
+      #("Arrow keys", "Step the value"),
+      #("Page Up, Page Down", "Jump by a larger step"),
+      #("Home, End", "Minimum, maximum"),
+    ]
+    "tabs" -> [
+      #("Left, Right", "Previous, next tab (wraps); focus follows"),
+      #("Home, End", "First, last tab"),
+      #("Tab", "Into the panel"),
+    ]
+    "accordion" | "collapsible" -> [#("Enter, Space", "Expand or collapse")]
+    "tooltip" | "hover_card" -> [#("Focus", "Show"), #("Escape", "Dismiss")]
+    "dialog" | "alert_dialog" | "sheet" -> [
+      #("Tab, Shift+Tab", "Cycle inside the panel"),
+      #("Escape", "Close; focus returns to the opener"),
+    ]
+    "popover" -> [
+      #("Enter, Space", "Open or close (on the trigger)"),
+      #("Escape", "Close; focus returns to the trigger"),
+    ]
+    "dropdown_menu" | "context_menu" -> [
+      #("Enter, Space, Down", "Open, first item focused"),
+      #("Up", "Open, last item focused"),
+      #("Down, Up", "Next, previous item (wraps)"),
+      #("Home, End", "First, last item"),
+      #("Escape", "Close; focus returns"),
+      #("Tab", "Close and move on"),
+    ]
+    "select" -> [
+      #("Down, Up, Enter, Space", "Open on the selection"),
+      #("Down, Up", "Next, previous option"),
+      #("Home, End", "First, last option"),
+      #("Enter, Space, Tab", "Choose and close"),
+      #("Escape", "Close without choosing"),
+    ]
+    "combobox" -> [
+      #("Typing", "Filter the suggestions"),
+      #("Down, Up", "Highlight the next, previous (wraps)"),
+      #("Enter", "Choose the highlighted one"),
+      #("Escape", "Close; again to clear"),
+    ]
+    "command_palette" -> [
+      #("Meta+K, Ctrl+K", "Open from anywhere"),
+      #("Down, Up", "Next, previous command (wraps)"),
+      #("Enter", "Run it"),
+      #("Escape", "Close"),
+    ]
+    "date_picker" -> [
+      #("Arrow keys", "Previous, next day; same day of the week before, after"),
+      #("Home, End", "Start, end of the week"),
+      #("Page Up, Page Down", "Previous, next month"),
+      #("Shift + Page Up, Page Down", "Previous, next year"),
+      #("Enter, Space", "Choose the day"),
+      #("Escape", "Close"),
+    ]
+    "navigation_menu" -> [
+      #("Enter, Space", "Open or close a section"),
+      #("Escape", "Close; focus returns to its button"),
+    ]
+    "resizable" -> [
+      #("Left, Right (Up, Down stacked)", "Shrink, grow the first panel"),
+      #("Home, End", "Minimum, maximum size"),
+    ]
+    "table" -> [
+      #("Tab", "Into the scroll region, then the sort buttons"),
+      #("Enter, Space", "Sort by the column"),
+    ]
+    "scroll_area" -> [#("Arrow keys, Page Up, Page Down", "Scroll the region")]
+    _ -> []
+  }
+}

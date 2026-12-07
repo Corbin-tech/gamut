@@ -41,7 +41,15 @@ versions_agree() {
   [ -n "$toml" ] && [ "$toml" = "$gleam_const" ] && [ "$toml" = "$css" ]
 }
 
+# The showcase head inlines gamut/theme's restore_script; keep them equal.
+restore_script_in_sync() {
+  lib=$(grep -o 'try{.*catch(e){}' src/gamut/theme.gleam | sed 's/\\"/"/g')
+  page=$(grep -o 'try{.*catch(e){}' examples/showcase/gleam.toml)
+  [ -n "$lib" ] && [ "$lib" = "$page" ]
+}
+
 step "versions agree" versions_agree
+step "restore script in sync" restore_script_in_sync
 step "format" gleam format --check src test
 step "build erlang" gleam build
 step "build javascript" gleam build --target javascript

@@ -4,12 +4,10 @@
 export function followPointer(id, vertical, callback) {
   const group = document.getElementById(id)
   if (group == null) return
-  const rtl = getComputedStyle(group).direction === "rtl"
   const onMove = (event) => {
     const box = group.getBoundingClientRect()
     let share
     if (vertical) share = (event.clientY - box.top) / box.height
-    else if (rtl) share = (box.right - event.clientX) / box.width
     else share = (event.clientX - box.left) / box.width
     callback(Math.round(share * 100))
   }

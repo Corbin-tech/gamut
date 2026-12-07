@@ -466,7 +466,8 @@ fn key_listener(
 }
 
 /// A button that shows the chosen date and opens the calendar in a
-/// non-modal popup. The button gets `{id}-trigger`.
+/// non-modal popup. The button gets `{id}-trigger`. Inside a `field` with
+/// the same `id`, the field's label names it.
 pub fn date_picker(
   props props: Props,
   attrs attrs: List(Attribute(msg)),
@@ -516,6 +517,8 @@ pub fn date_picker(
         attribute.class("gamut-select gamut-date-picker__trigger"),
         attribute.aria_haspopup("dialog"),
         attribute.aria_expanded(open),
+        // Named by a field label, if any, then by the date it shows.
+        attribute.aria_labelledby(id <> "-label " <> id <> "-trigger"),
         event.on_click(
           on_action(case open {
             True -> Close

@@ -52,7 +52,7 @@
   width: 0.5em;
   height: 0.5em;
   margin-top: -0.25em;
-  border-right: 2px solid currentColor; /* rtl-ok: a symmetric chevron */
+  border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
   rotate: 45deg;
   color: var(--gamut-text-muted);

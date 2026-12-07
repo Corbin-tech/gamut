@@ -5,11 +5,12 @@
 ### Added
 - Nine components, each with an APG reference, tests, a showcase demo, and a component page: `combobox` (list autocomplete), `command_palette` (combobox in a modal dialog, with a Meta/Ctrl+K `shortcut`), `date_picker` (calendar grid with its own `Date` math), `navigation_menu` (disclosure navigation), `context_menu`, `hover_card`, `scroll_area`, `resizable` (window splitter, pointer and keyboard), `sidebar`.
 - Label hooks: `dialog`, `alert_dialog`, and `sheet` take `close_label`; `breadcrumb` takes `label`. Every built-in string is now a prop.
-- Right-to-left: a CI gate (`rtl` in `tools/check-design.mjs`) requires logical properties in component CSS. The switch knob, separator, tooltip, and floating fallback now mirror. The showcase has an LTR/RTL toggle.
 - `gamut-visually-hidden` utility class in the `gamut.utilities` layer.
+- No-flash theming: `theme.set` and `theme.set_brand` remember the choice; `theme.restore()` (or `restore_script`) re-applies it in the `<head>` before the first paint; `theme.color_scheme_meta()` paints the browser canvas in the right mode before CSS loads; `saved_mode` and `saved_brand` start the model in agreement. A mode or brand switch turns transitions off for one frame, so the page changes at once instead of in a wave of color.
+- `date_picker` trigger is named by a field label (`aria-labelledby="{id}-label {id}-trigger"`).
+- Showcase: the giraffe logo, a two-row header with a scroll-spy pill nav, a live customizer (brand hue through `gamut/brand`, radius through `gamut/tokens`), docs search in the command palette, and component pages with a sidebar, a keyboard table, a copy button, an import line, and previous / next links.
 
 ### Changed
-- `floating.Side` is `Top | Bottom | InlineStart | InlineEnd`: the inline sides are logical. (Unreleased v0.2 API.)
 - `on_escape` and `return_focus` moved from `popover` and `dropdown_menu` to `floating`, where every overlay can use them. (Unreleased v0.2 API.)
 
 ## 0.2.0 (unreleased) — Overlays

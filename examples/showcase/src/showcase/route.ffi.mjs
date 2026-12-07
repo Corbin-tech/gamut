@@ -49,7 +49,35 @@ export function today() {
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
 }
 
-// Reading direction lives on <html>, like gamut's theme attributes.
-export function setDirection(rtl) {
-  document.documentElement.dir = rtl ? "rtl" : "ltr"
+// Scroll spy for the overview nav: report the section that crosses the
+// upper middle of the viewport. One observer at a time.
+let sectionObserver = null
+
+export function observeSections(callback) {
+  sectionObserver?.disconnect()
+  sectionObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const id = entry.target.id
+        callback(id)
+        // Keep the current link visible in the nav strip on small screens.
+        document
+          .querySelector(`.showcase-nav a[href="#${id}"]`)
+          ?.scrollIntoView({ block: "nearest", inline: "nearest" })
+      }
+    },
+    { rootMargin: "-30% 0px -60% 0px" },
+  )
+  for (const section of document.querySelectorAll("section.showcase-section[id]")) {
+    sectionObserver.observe(section)
+  }
+}
+
+export function setHash(hash) {
+  window.location.hash = hash
+}
+
+export function copyText(text) {
+  navigator.clipboard?.writeText(text).catch(() => {})
 }

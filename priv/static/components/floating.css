@@ -31,8 +31,8 @@
 
 .gamut-floating--bottom { top: 100%; margin-top: var(--gamut-floating-offset); }
 .gamut-floating--top { bottom: 100%; margin-bottom: var(--gamut-floating-offset); }
-.gamut-floating--inline-end { inset-inline-start: 100%; margin-inline-start: var(--gamut-floating-offset); }
-.gamut-floating--inline-start { inset-inline-end: 100%; margin-inline-end: var(--gamut-floating-offset); }
+.gamut-floating--right { inset-inline-start: 100%; margin-inline-start: var(--gamut-floating-offset); }
+.gamut-floating--left { inset-inline-end: 100%; margin-inline-end: var(--gamut-floating-offset); }
 
 .gamut-floating--top.gamut-floating--start,
 .gamut-floating--bottom.gamut-floating--start { inset-inline-start: 0; }
@@ -41,12 +41,12 @@
 .gamut-floating--top.gamut-floating--center,
 .gamut-floating--bottom.gamut-floating--center { inset-inline: 0; margin-inline: auto; width: max-content; }
 
-.gamut-floating--inline-start.gamut-floating--start,
-.gamut-floating--inline-end.gamut-floating--start { top: 0; }
-.gamut-floating--inline-start.gamut-floating--end,
-.gamut-floating--inline-end.gamut-floating--end { bottom: 0; }
-.gamut-floating--inline-start.gamut-floating--center,
-.gamut-floating--inline-end.gamut-floating--center { top: 50%; translate: 0 -50%; }
+.gamut-floating--left.gamut-floating--start,
+.gamut-floating--right.gamut-floating--start { top: 0; }
+.gamut-floating--left.gamut-floating--end,
+.gamut-floating--right.gamut-floating--end { bottom: 0; }
+.gamut-floating--left.gamut-floating--center,
+.gamut-floating--right.gamut-floating--center { top: 50%; translate: 0 -50%; }
 
 /* ——— anchor positioning: tethered, and flips at the viewport edge ——— */
 
@@ -68,10 +68,10 @@
   .gamut-floating--top.gamut-floating--start { position-area: block-start span-inline-end; }
   .gamut-floating--top.gamut-floating--center { position-area: block-start; }
   .gamut-floating--top.gamut-floating--end { position-area: block-start span-inline-start; }
-  .gamut-floating--inline-end.gamut-floating--start { position-area: inline-end span-block-end; }
-  .gamut-floating--inline-end.gamut-floating--center { position-area: inline-end; }
-  .gamut-floating--inline-end.gamut-floating--end { position-area: inline-end span-block-start; }
-  .gamut-floating--inline-start.gamut-floating--start { position-area: inline-start span-block-end; }
-  .gamut-floating--inline-start.gamut-floating--center { position-area: inline-start; }
-  .gamut-floating--inline-start.gamut-floating--end { position-area: inline-start span-block-start; }
+  .gamut-floating--right.gamut-floating--start { position-area: inline-end span-block-end; }
+  .gamut-floating--right.gamut-floating--center { position-area: inline-end; }
+  .gamut-floating--right.gamut-floating--end { position-area: inline-end span-block-start; }
+  .gamut-floating--left.gamut-floating--start { position-area: inline-start span-block-end; }
+  .gamut-floating--left.gamut-floating--center { position-area: inline-start; }
+  .gamut-floating--left.gamut-floating--end { position-area: inline-start span-block-start; }
 }

@@ -30,7 +30,8 @@ Where gamut is headed. Dates are not promised; order is.
 ## v0.3 "Power patterns"
 
 - [x] Combobox, command palette, date picker, navigation menu, context menu, hover card, scroll area, resizable panels, sidebar.
-- [x] Label hooks for localization (every built-in string is a prop) and a right-to-left check (a CI gate plus a showcase toggle).
+- [x] Label hooks for localization: every built-in string is a prop.
+- Right-to-left support was dropped from v0.3 by decision.
 
 ## Next
 

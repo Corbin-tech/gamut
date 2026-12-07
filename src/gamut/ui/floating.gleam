@@ -27,14 +27,12 @@ import lustre/attribute.{type Attribute}
 import lustre/effect.{type Effect}
 import lustre/event
 
-/// The side of the anchor that the panel sits on. The inline sides are
-/// logical: `InlineEnd` is the right in left-to-right text and the left in
-/// right-to-left text.
+/// The side of the anchor that the panel sits on.
 pub type Side {
   Top
   Bottom
-  InlineStart
-  InlineEnd
+  Left
+  Right
 }
 
 /// How the panel lines up along that side.
@@ -126,8 +124,8 @@ fn side_name(side: Side) -> String {
   case side {
     Top -> "top"
     Bottom -> "bottom"
-    InlineStart -> "inline-start"
-    InlineEnd -> "inline-end"
+    Left -> "left"
+    Right -> "right"
   }
 }
 

@@ -13,9 +13,6 @@
 ////   panel by `step`. Stacked: `Up Arrow` / `Down Arrow`.
 //// - `Home` / `End`: the minimum / maximum size.
 ////
-//// With `dir="rtl"` on `<html>`, the arrows follow the reading direction:
-//// the first panel is on the right, and `Left Arrow` grows it.
-////
 //// ```gleam
 //// SplitAction(resizable.Resize(size)) -> #(Model(..model, split: size), effect.none())
 //// SplitAction(resizable.DragStarted) -> #(
@@ -122,24 +119,19 @@ pub fn resizable(
 }
 
 /// The new size for a key, or `Error(Nil)` for a key the handle ignores.
-/// `rtl` is True in right-to-left text.
 pub fn action(
   key key: String,
-  rtl rtl: Bool,
   size size: Int,
   props props: Props,
 ) -> Result(Int, Nil) {
   let grow = int.clamp(size + props.step, props.min, props.max)
   let shrink = int.clamp(size - props.step, props.min, props.max)
-  case props.orientation, key, rtl {
-    Horizontal, "ArrowRight", False | Horizontal, "ArrowLeft", True -> Ok(grow)
-    Horizontal, "ArrowLeft", False | Horizontal, "ArrowRight", True ->
-      Ok(shrink)
-    Vertical, "ArrowDown", _ -> Ok(grow)
-    Vertical, "ArrowUp", _ -> Ok(shrink)
-    _, "Home", _ -> Ok(props.min)
-    _, "End", _ -> Ok(props.max)
-    _, _, _ -> Error(Nil)
+  case props.orientation, key {
+    Horizontal, "ArrowRight" | Vertical, "ArrowDown" -> Ok(grow)
+    Horizontal, "ArrowLeft" | Vertical, "ArrowUp" -> Ok(shrink)
+    _, "Home" -> Ok(props.min)
+    _, "End" -> Ok(props.max)
+    _, _ -> Error(Nil)
   }
 }
 
@@ -150,8 +142,7 @@ fn key_listener(
 ) -> Attribute(msg) {
   event.advanced("keydown", {
     use key <- decode.field("key", decode.string)
-    use rtl <- decode.then(right_to_left())
-    case action(key:, rtl:, size:, props:) {
+    case action(key:, size:, props:) {
       Ok(new_size) ->
         decode.success(event.handler(
           dispatch: on_action(Resize(new_size)),
@@ -165,19 +156,6 @@ fn key_listener(
         )
     }
   })
-}
-
-// Reads the document direction off the live event, so the handle knows
-// it without a model field. gamut theming is root-level, and so is `dir`.
-fn right_to_left() -> decode.Decoder(Bool) {
-  decode.one_of(
-    decode.at(
-      ["target", "ownerDocument", "documentElement", "dir"],
-      decode.string,
-    ),
-    [decode.success("")],
-  )
-  |> decode.map(fn(dir) { dir == "rtl" })
 }
 
 /// Follow the pointer until it is released, and dispatch `to_msg(size)`

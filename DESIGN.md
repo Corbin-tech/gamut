@@ -51,7 +51,7 @@ CSS-first: transitions, `@starting-style`, and keyframes, all reading `--gamut-m
 9. Docs show real content in asymmetric examples — nothing that reads like “Empower your workflow”.
 10. No emoji in component chrome; icons are our own stroke-grammared set.
 11. Distinctive ≠ low contrast: WCAG 2.2 AA is the floor in both modes. Maximum contrast and plain language is itself an aesthetic.
-12. Direction-agnostic: component CSS uses logical properties, so layouts mirror under `dir="rtl"`. (**CI**: a physical `left`/`right` needs an `rtl-ok` note.) Every built-in string is a prop.
+12. Every built-in string is a prop, so it can be translated.
 
 ## Accessibility floor (WCAG 2.2 AA)
 

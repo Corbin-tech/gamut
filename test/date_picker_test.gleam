@@ -125,4 +125,9 @@ pub fn date_picker_trigger_shows_selection_or_placeholder_test() {
     "24 December 2026",
   ))
   should.be_true(string.contains(render(None), "aria-haspopup=\"dialog\""))
+  // A field label (due-label) names the trigger, then the date it shows.
+  should.be_true(string.contains(
+    render(None),
+    "aria-labelledby=\"due-label due-trigger\"",
+  ))
 }

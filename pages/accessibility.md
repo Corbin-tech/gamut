@@ -42,7 +42,7 @@ Drawn from the module docstrings in `src/gamut/ui/`:
 | `popover` | APG Disclosure + non-modal dialog | Trigger has `aria-expanded`, `aria-controls`, `aria-haspopup="dialog"`; the panel is a labelled non-modal dialog. Escape closes and returns focus; outside presses dismiss without moving focus. |
 | `progress` | `role="progressbar"` | Per the WAI-ARIA guidance the APG Meter pattern points to; requires an accessible name; `Indeterminate` omits `aria-valuenow`. |
 | `radio` | APG Radio Group | Native inputs sharing a `name`; `group` renders the fieldset + legend grouping the pattern calls for; arrows are native. |
-| `resizable` | APG Window Splitter | A focusable `separator` with `aria-valuenow/min/max` and `aria-controls`. Arrow keys follow the reading direction; Home/End jump to the limits; a 24px pointer target around the thin handle. |
+| `resizable` | APG Window Splitter | A focusable `separator` with `aria-valuenow/min/max` and `aria-controls`. Arrow keys step the size; Home/End jump to the limits; a 24px pointer target around the thin handle. |
 | `scroll_area` | WCAG 2.1.1 | A named, focusable region, so keyboard users can scroll it. Native scrollbars, thin. |
 | `select` | APG Select-Only Combobox | Focus stays on the `combobox`; `aria-activedescendant` tracks the highlighted option, `aria-selected` marks the chosen one. Inside a `field`, the field's label names it. No type-to-select yet. |
 | `separator` | Native `<hr>` / `role="separator"` | Static divider only; the APG window-splitter contract (focusable, arrow keys) is deliberately not taken on. |
@@ -134,18 +134,9 @@ effects own the focus contract; your `update` owns what opening and closing
 mean. The token vocabulary those components read is covered in
 [Theming](theming.html).
 
-## Localization and right-to-left
+## Localization
 
-- **Every built-in string is a prop.** Close buttons, landmark labels,
-  placeholders, empty-state text, month and weekday names, and the date
-  format all have English defaults that you replace through `props`.
-  `test/l10n_test.gleam` keeps the oldest ones honest.
-- **Layouts mirror under `dir="rtl"`.** Component CSS uses logical
-  properties (`inset-inline-start`, `margin-inline-end`, …). A CI gate in
-  `tools/check-design.mjs` fails any physical `left`/`right` declaration
-  that does not carry an `rtl-ok` note saying why it must stay physical
-  (a sheet that names a physical side, a symmetric chevron).
-- **Keyboard contracts follow the reading direction** where the APG asks
-  for it: the window splitter's arrows, the switch knob, and the month
-  arrows all mirror. Set `dir` on `<html>`, like the theme attributes.
-- The showcase has an LTR/RTL toggle in its header for a visual check.
+Every built-in string is a prop: close buttons, landmark labels,
+placeholders, empty-state text, month and weekday names, and the date
+format all have English defaults that you replace through `props`.
+`test/l10n_test.gleam` keeps the oldest ones honest.

@@ -12,9 +12,6 @@
 //                 and shadow must flow through tokens; transition durations
 //                 must use the motion tokens; infinite animations must have
 //                 an explicit reduced-motion stop.
-//   4. rtl       — component CSS uses logical properties (inline-start /
-//                 inline-end), so layouts mirror under dir="rtl". A line
-//                 that must stay physical carries a /* rtl-ok: why */ note.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -315,41 +312,12 @@ function grammarGate() {
   console.log(`  ${files.length} files, ${checked} lines checked`);
 }
 
-// ---------------------------------------------------------------- gate 4
-
-function rtlGate() {
-  console.log("\n── right-to-left ──");
-  const dir = join(ROOT, "priv/static/components");
-  const files = readdirSync(dir).filter((f) => f.endsWith(".css"));
-  const physical =
-    /(^|[\s{;])((margin|padding|border)-(left|right)|left|right)\s*:|text-align:\s*(left|right)|float:\s*(left|right)|translateX\(/;
-  let waived = 0;
-  for (const file of files) {
-    const source = readFileSync(join(dir, file), "utf8");
-    const lines = source.split("\n");
-    // Comments out, line breaks kept, so line numbers still match.
-    const code = source
-      .replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "))
-      .split("\n");
-    lines.forEach((line, i) => {
-      if (!physical.test(code[i])) return;
-      if (line.includes("rtl-ok")) {
-        waived++;
-        return;
-      }
-      fail("rtl", `${file}:${i + 1}: physical direction — use a logical property: ${line.trim()}`);
-    });
-  }
-  console.log(`  ${files.length} files checked, ${waived} physical lines waived with rtl-ok`);
-}
-
 // ---------------------------------------------------------------- run
 
 console.log("gamut design gates");
 contrastGate();
 fluidGate();
 grammarGate();
-rtlGate();
 
 if (failures.length > 0) {
   console.error(`\n${failures.length} failure(s).`);

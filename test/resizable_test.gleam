@@ -41,24 +41,20 @@ pub fn size_is_clamped_when_rendered_test() {
   |> should.be_true
 }
 
-pub fn keys_step_clamp_and_follow_reading_direction_test() {
+pub fn keys_step_and_clamp_test() {
   let props = resizable.props()
-  resizable.action(key: "ArrowRight", rtl: False, size: 40, props: props)
+  resizable.action(key: "ArrowRight", size: 40, props: props)
   |> should.equal(Ok(45))
-  resizable.action(key: "ArrowLeft", rtl: False, size: 40, props: props)
+  resizable.action(key: "ArrowLeft", size: 40, props: props)
   |> should.equal(Ok(35))
-  // Right to left: the first panel is on the right; Left grows it.
-  resizable.action(key: "ArrowLeft", rtl: True, size: 40, props: props)
-  |> should.equal(Ok(45))
-  resizable.action(key: "ArrowRight", rtl: False, size: 84, props: props)
+  resizable.action(key: "ArrowRight", size: 84, props: props)
   |> should.equal(Ok(85))
-  resizable.action(key: "Home", rtl: False, size: 40, props: props)
+  resizable.action(key: "Home", size: 40, props: props)
   |> should.equal(Ok(15))
-  resizable.action(key: "ArrowDown", rtl: False, size: 40, props: props)
+  resizable.action(key: "ArrowDown", size: 40, props: props)
   |> should.equal(Error(Nil))
   resizable.action(
     key: "ArrowDown",
-    rtl: False,
     size: 40,
     props: resizable.Props(..props, orientation: resizable.Vertical),
   )

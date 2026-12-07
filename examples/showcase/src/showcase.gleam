@@ -15,7 +15,10 @@
 //// gleam run -m lustre/dev start
 //// ```
 
+import gamut
+import gamut/brand as brand_preset
 import gamut/theme
+import gamut/tokens
 import gamut/ui/accordion
 import gamut/ui/alert
 import gamut/ui/alert_dialog
@@ -37,6 +40,7 @@ import gamut/ui/floating
 import gamut/ui/hover_card
 import gamut/ui/icons/actions
 import gamut/ui/icons/catalog
+import gamut/ui/icons/navigation
 import gamut/ui/icons/status
 import gamut/ui/input
 import gamut/ui/kbd
@@ -76,6 +80,7 @@ import lustre/attribute.{type Attribute}
 import lustre/effect.{type Effect}
 import lustre/element.{type Element, text}
 import lustre/element/html
+import lustre/element/keyed
 import lustre/event
 import showcase/reference.{type Entry}
 
@@ -98,6 +103,8 @@ pub type Brand {
   Default
   Tidewater
   Flare
+  /// A preset generated live from the customizer's hue.
+  Custom
 }
 
 /// Which page is showing. Component pages live at `#/components/<module>`;
@@ -119,6 +126,9 @@ pub type Model {
     mode: theme.Mode,
     brand: Brand,
     route: Route,
+    active_section: String,
+    hue: Int,
+    radius_px: Int,
     page_tokens: PageTokens,
     // forms
     email: String,
@@ -155,7 +165,6 @@ pub type Model {
     bold: Bool,
     italic: Bool,
     // power patterns
-    rtl: Bool,
     city_query: String,
     city_open: Bool,
     city_active: Option(Int),
@@ -177,6 +186,12 @@ pub type Model {
 
 pub type Msg {
   RouteChanged(String)
+  SectionSeen(String)
+  Navigate(String)
+  HueChanged(String)
+  RadiusChanged(String)
+  CustomReset
+  CodeCopied(String)
   TokensRead(defined: String, read: String)
   SetMode(theme.Mode)
   SetBrand(Brand)
@@ -215,7 +230,6 @@ pub type Msg {
   SortToggled
   BoldToggled
   ItalicToggled
-  DirectionSet(Bool)
   CityAction(combobox.Action)
   PaletteAction(command_palette.Action)
   DueAction(date_picker.Action)
@@ -241,13 +255,24 @@ pub fn main() -> Nil {
 
 pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
   let route = parse_route(current_hash())
+  // The head script already re-applied the remembered mode and brand
+  // before the first paint (theme.restore_script); start the model there.
+  let mode = option.unwrap(theme.saved_mode(), theme.Light)
+  let brand = case theme.saved_brand() {
+    "tidewater" -> Tidewater
+    "flare" -> Flare
+    _ -> Default
+  }
   // Theming lives on <html> (the library's contract), so the initial mode
   // and brand are applied to the document root alongside the model.
   #(
     Model(
-      mode: theme.Light,
-      brand: Default,
+      mode: mode,
+      brand: brand,
       route: route,
+      active_section: "tokens",
+      hue: 285,
+      radius_px: 8,
       page_tokens: TokensLoading,
       email: "",
       notes: "Leave at the front desk if I'm out.",
@@ -278,7 +303,6 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       page: page_from_hash(current_hash()),
       bold: True,
       italic: False,
-      rtl: False,
       city_query: "",
       city_open: False,
       city_active: None,
@@ -297,8 +321,8 @@ pub fn init(_flags: Nil) -> #(Model, Effect(Msg)) {
       sidebar_open: True,
     ),
     effect.batch([
-      theme.set(theme.Light),
-      theme.set_brand(""),
+      theme.set(mode),
+      theme.set_brand(brand_name(brand)),
       effect.from(fn(dispatch) {
         on_hash_change(fn(hash) { dispatch(RouteChanged(hash)) })
       }),
@@ -324,12 +348,17 @@ fn parse_route(hash: String) -> Route {
 /// tokens; the overview scrolls to its anchor, if any.
 fn route_effect(route: Route) -> Effect(Msg) {
   case route {
+    // Before paint: the new view never shows a frame at the old scroll
+    // position, which read as a flash.
     Overview(anchor) ->
-      effect.after_paint(fn(_, _) { scroll_to_anchor(anchor) })
-    ComponentIndex -> effect.after_paint(fn(_, _) { focus_page_heading() })
+      effect.before_paint(fn(dispatch, _) {
+        scroll_to_anchor(anchor)
+        observe_sections(fn(id) { dispatch(SectionSeen(id)) })
+      })
+    ComponentIndex -> effect.before_paint(fn(_, _) { focus_page_heading() })
     ComponentPage(slug) ->
       effect.batch([
-        effect.after_paint(fn(_, _) { focus_page_heading() }),
+        effect.before_paint(fn(_, _) { focus_page_heading() }),
         case reference.find(slug) {
           Ok(entry) ->
             effect.from(fn(dispatch) {
@@ -359,6 +388,15 @@ fn focus_page_heading() -> Nil
 @external(javascript, "./showcase/route.ffi.mjs", "scrollToAnchor")
 fn scroll_to_anchor(anchor: String) -> Nil
 
+@external(javascript, "./showcase/route.ffi.mjs", "setHash")
+fn set_hash(hash: String) -> Nil
+
+@external(javascript, "./showcase/route.ffi.mjs", "copyText")
+fn copy_text(text: String) -> Nil
+
+@external(javascript, "./showcase/route.ffi.mjs", "observeSections")
+fn observe_sections(callback: fn(String) -> Nil) -> Nil
+
 @external(javascript, "./showcase/route.ffi.mjs", "fetchTokens")
 fn fetch_tokens(css: String, callback: fn(String, String) -> Nil) -> Nil
 
@@ -376,6 +414,35 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
         route_effect(route),
       )
     }
+    SectionSeen(id) -> #(Model(..model, active_section: id), effect.none())
+    // Set the URL; the hashchange listener then routes, as for a link.
+    Navigate(hash) -> #(model, effect.from(fn(_) { set_hash(hash) }))
+
+    // The customizer: gamut/brand builds a preset for the hue in the
+    // browser, and gamut/tokens sets the radius driver.
+    HueChanged(value) -> {
+      let hue = result_or(int.parse(value), model.hue)
+      let fx = case model.brand {
+        Custom -> effect.none()
+        _ -> theme.set_brand("custom")
+      }
+      #(Model(..model, hue: hue, brand: Custom), fx)
+    }
+    RadiusChanged(value) -> #(
+      Model(..model, radius_px: result_or(int.parse(value), model.radius_px)),
+      effect.none(),
+    )
+    CustomReset -> #(
+      Model(..model, hue: 285, radius_px: 8, brand: Default),
+      theme.set_brand(""),
+    )
+    CodeCopied(code) -> #(
+      model,
+      effect.from(fn(dispatch) {
+        copy_text(code)
+        dispatch(ToastShown(tone.Success, "Copied to the clipboard."))
+      }),
+    )
     TokensRead(defined, read) -> #(
       Model(..model, page_tokens: TokensLoaded(lines(defined), lines(read))),
       effect.none(),
@@ -578,11 +645,6 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
     BoldToggled -> #(Model(..model, bold: !model.bold), effect.none())
     ItalicToggled -> #(Model(..model, italic: !model.italic), effect.none())
 
-    DirectionSet(rtl) -> #(
-      Model(..model, rtl: rtl),
-      effect.from(fn(_) { set_direction(rtl) }),
-    )
-
     // The combobox recipe: you own the query and the filtering.
     CityAction(combobox.Typed(query)) -> #(
       Model(..model, city_query: query, city_open: True, city_active: None),
@@ -760,17 +822,26 @@ fn at_or(items: List(a), index: Int, default: a) -> a {
 /// The palette's commands, filtered by the query: label, group, message.
 fn palette_commands(query: String) -> List(#(String, String, Msg)) {
   let all = [
-    #("Go to Tokens", "Navigate", RouteChanged("#tokens")),
-    #("Go to Overlays", "Navigate", RouteChanged("#overlays")),
-    #("Go to Power patterns", "Navigate", RouteChanged("#power")),
-    #("Open component pages", "Navigate", RouteChanged("#/components")),
+    #("Go to Tokens", "Navigate", Navigate("#tokens")),
+    #("Go to Overlays", "Navigate", Navigate("#overlays")),
+    #("Go to Power patterns", "Navigate", Navigate("#power")),
+    #("Open component pages", "Navigate", Navigate("#/components")),
     #("Switch to dark mode", "Theme", SetMode(theme.Dark)),
     #("Switch to light mode", "Theme", SetMode(theme.Light)),
     #("Use the Tidewater brand", "Theme", SetBrand(Tidewater)),
     #("Use the default brand", "Theme", SetBrand(Default)),
-    #("Read right to left", "Theme", DirectionSet(True)),
-    #("Read left to right", "Theme", DirectionSet(False)),
+    #("Use the Flare brand", "Theme", SetBrand(Flare)),
   ]
+  // Docs search: every component page is a command, in the last group.
+  let pages =
+    list.map(reference.all(), fn(entry) {
+      #(
+        entry.slug <> " — " <> entry.summary,
+        "Components",
+        Navigate("#/components/" <> entry.slug),
+      )
+    })
+  let all = list.append(all, pages)
   let query = string.lowercase(query)
   list.filter(all, fn(command) {
     string.contains(string.lowercase(command.0), query)
@@ -784,9 +855,6 @@ fn today() -> date_picker.Date {
   let #(year, month, day) = today_parts()
   date_picker.date(year, month, day)
 }
-
-@external(javascript, "./showcase/route.ffi.mjs", "setDirection")
-fn set_direction(rtl: Bool) -> Nil
 
 fn open_menu(model: Model, index: Int) -> #(Model, Effect(Msg)) {
   #(
@@ -821,11 +889,15 @@ pub fn view(model: Model) -> Element(Msg) {
   // theme.set / theme.set_brand effects returned from update.
   html.div([attribute.class("showcase")], [
     header(model),
-    case model.route {
-      Overview(_) -> overview(model)
-      ComponentIndex -> component_index()
-      ComponentPage(slug) -> component_page(model, slug)
-    },
+    // Keyed by route: a new page mounts fresh (and plays its entrance),
+    // while anchors inside the overview keep the same tree.
+    keyed.div([attribute.class("showcase-route")], [
+      #(route_key(model.route), case model.route {
+        Overview(_) -> overview(model)
+        ComponentIndex -> component_index()
+        ComponentPage(slug) -> component_page(model, slug)
+      }),
+    ]),
     // Dialogs render nothing while closed; the trap/release effects in
     // update assume they mount at the moment of opening.
     dialog_view(model),
@@ -833,12 +905,38 @@ pub fn view(model: Model) -> Element(Msg) {
     sheet_view(model),
     toast_region(model),
     palette_view(model),
+    custom_styles(model),
   ])
 }
 
+/// The customizer's output: a generated brand preset and a radius
+/// override, both unlayered, so they win over gamut's layers.
+fn custom_styles(model: Model) -> Element(Msg) {
+  let preset = case
+    model.brand,
+    brand_preset.css(name: "custom", hue: model.hue)
+  {
+    Custom, Ok(css) -> css
+    _, _ -> ""
+  }
+  let radius = case model.radius_px {
+    8 -> ""
+    px -> tokens.stylesheet(":root", [tokens.set(tokens.radius, tokens.px(px))])
+  }
+  html.style([], preset <> radius)
+}
+
+fn route_key(route: Route) -> String {
+  case route {
+    Overview(_) -> "overview"
+    ComponentIndex -> "index"
+    ComponentPage(slug) -> "page-" <> slug
+  }
+}
+
 fn overview(model: Model) -> Element(Msg) {
-  html.main([attribute.class("showcase-main")], [
-    tokens_section(),
+  html.main([attribute.class("showcase-main page-enter")], [
+    tokens_section(model),
     typography_section(),
     buttons_section(),
     forms_section(model),
@@ -857,17 +955,57 @@ fn brand_name(brand: Brand) -> String {
     Default -> ""
     Tidewater -> "tidewater"
     Flare -> "flare"
+    Custom -> "custom"
   }
 }
 
 // ——— header ————————————————————————————————————————————————————————————
 
 fn header(model: Model) -> Element(Msg) {
+  let section = fn(id: String, label: String) {
+    nav_link("#" <> id, label, case model.route {
+      Overview(_) -> model.active_section == id
+      _ -> False
+    })
+  }
+  let divider = fn() {
+    html.li([attribute.class("showcase-nav-divider")], [
+      separator.separator(
+        props: separator.Props(orientation: separator.Vertical),
+        attrs: [],
+      ),
+    ])
+  }
+  let on_pages = case model.route {
+    Overview(_) -> False
+    _ -> True
+  }
+  // The brandmark is the page heading on the overview; a component page
+  // has its own h1.
+  let brand_wrapper = case on_pages {
+    True -> html.div
+    False -> html.h1
+  }
   html.header([attribute.class("showcase-header")], [
-    html.div([attribute.class("showcase-brandmark")], [
-      html.h1([attribute.class("showcase-title")], [text("gamut")]),
-      html.span([attribute.class("showcase-subtitle")], [
-        text("design system showcase"),
+    brand_wrapper([attribute.class("showcase-brand")], [
+      html.a([attribute.class("showcase-brandmark"), attribute.href("#")], [
+        html.img([
+          attribute.src("logo.svg"),
+          attribute.alt(""),
+          attribute.class("showcase-logo"),
+          attribute.width(32),
+          attribute.height(32),
+        ]),
+        html.span([attribute.class("showcase-title")], [text("gamut")]),
+        badge.badge(
+          props: badge.Props(
+            variant: badge.Subtle,
+            tone: tone.Primary,
+            size: badge.Sm,
+          ),
+          attrs: [],
+          content: [text("v" <> gamut.version)],
+        ),
       ]),
     ]),
     html.div([attribute.class("showcase-header-controls")], [
@@ -888,45 +1026,42 @@ fn header(model: Model) -> Element(Msg) {
           brand_toggle(model, Flare, "Flare"),
         ],
       ),
-      toggle_group.toggle_group(
-        props: toggle_group.props(),
-        attrs: [attribute.aria_label("Reading direction")],
-        content: [
-          toggle_group.toggle(
-            props: toggle_group.toggle_props(),
-            attrs: [event.on_click(DirectionSet(False))],
-            pressed: !model.rtl,
-            content: [text("LTR")],
-          ),
-          toggle_group.toggle(
-            props: toggle_group.toggle_props(),
-            attrs: [event.on_click(DirectionSet(True))],
-            pressed: model.rtl,
-            content: [text("RTL")],
-          ),
+      html.a(
+        [
+          attribute.class("showcase-source"),
+          attribute.href("https://github.com/Corbin-tech/ui-components"),
         ],
+        [text("Source"), navigation.external_link([])],
       ),
     ]),
-    html.nav([attribute.class("showcase-nav")], [
-      nav_link("#tokens", "Tokens"),
-      nav_link("#typography", "Typography"),
-      nav_link("#buttons", "Buttons"),
-      nav_link("#forms", "Forms"),
-      nav_link("#data", "Data display"),
-      nav_link("#feedback", "Feedback"),
-      nav_link("#disclosures", "Disclosures"),
-      nav_link("#dialogs", "Dialogs"),
-      nav_link("#overlays", "Overlays"),
-      nav_link("#power", "Power patterns"),
-      nav_link("#icons", "Icons"),
-      nav_link("#/components", "Component pages"),
-    ]),
+    html.nav(
+      [attribute.class("showcase-nav"), attribute.aria_label("Sections")],
+      [
+        html.ul([attribute.class("showcase-nav-list")], [
+          section("tokens", "Tokens"),
+          section("typography", "Typography"),
+          divider(),
+          section("buttons", "Buttons"),
+          section("forms", "Forms"),
+          section("data", "Data display"),
+          section("feedback", "Feedback"),
+          section("disclosures", "Disclosures"),
+          section("dialogs", "Dialogs"),
+          section("overlays", "Overlays"),
+          section("power", "Power patterns"),
+          divider(),
+          section("icons", "Icons"),
+          divider(),
+          nav_link("#/components", "Component pages", on_pages),
+        ]),
+      ],
+    ),
   ])
 }
 
 fn mode_toggle(model: Model, mode: theme.Mode, label: String) -> Element(Msg) {
   toggle_group.toggle(
-    props: toggle_group.toggle_props(),
+    props: toggle_group.ToggleProps(size: toggle_group.Sm),
     attrs: [event.on_click(SetMode(mode))],
     pressed: model.mode == mode,
     content: [text(label)],
@@ -935,15 +1070,19 @@ fn mode_toggle(model: Model, mode: theme.Mode, label: String) -> Element(Msg) {
 
 fn brand_toggle(model: Model, brand: Brand, label: String) -> Element(Msg) {
   toggle_group.toggle(
-    props: toggle_group.toggle_props(),
+    props: toggle_group.ToggleProps(size: toggle_group.Sm),
     attrs: [event.on_click(SetBrand(brand))],
     pressed: model.brand == brand,
     content: [text(label)],
   )
 }
 
-fn nav_link(href: String, label: String) -> Element(Msg) {
-  html.a([attribute.href(href)], [text(label)])
+fn nav_link(href: String, label: String, current: Bool) -> Element(Msg) {
+  let current_attrs = case current {
+    True -> [attribute.aria_current("true")]
+    False -> []
+  }
+  html.li([], [html.a([attribute.href(href), ..current_attrs], [text(label)])])
 }
 
 // ——— shared section chrome ————————————————————————————————————————————
@@ -991,18 +1130,33 @@ fn demo_block(label: String, content: List(Element(Msg))) -> Element(Msg) {
 // A demo block whose first content is a heading: no label above it — a
 // small label above a heading only competes with it, so the heading
 // speaks for itself.
+// A label, a control, and a help line: the same rhythm as a field, so
+// demos side by side in a grid line up row for row.
+fn demo_stack(
+  label: String,
+  control: List(Element(Msg)),
+  help: String,
+) -> Element(Msg) {
+  html.div([attribute.class("demo-stack")], [
+    html.p([attribute.class("demo-stack__label")], [text(label)]),
+    html.div([attribute.class("demo-stack__control")], control),
+    html.p([attribute.class("demo-stack__help")], [text(help)]),
+  ])
+}
+
 fn demo_block_unlabelled(content: List(Element(Msg))) -> Element(Msg) {
   html.div([attribute.class("demo-block")], content)
 }
 
 // ——— 1. tokens ———————————————————————————————————————————————————————————
 
-fn tokens_section() -> Element(Msg) {
+fn tokens_section(model: Model) -> Element(Msg) {
   section(
     id: "tokens",
     title: "Design tokens",
     intro: "Six color families × 12 steps, shown in both modes side by side; then radius, elevation, and the fluid type and space scales. Swap the mode in the header and every primitive on the page re-resolves.",
     content: [
+      demo_block("Customize", [customizer(model)]),
       demo_block("Color scales", [
         html.div([attribute.class("scale-panels")], [
           scale_panel(theme.Light),
@@ -1015,6 +1169,75 @@ fn tokens_section() -> Element(Msg) {
       demo_block("Fluid space scale", [space_scale()]),
     ],
   )
+}
+
+fn customizer(model: Model) -> Element(Msg) {
+  html.div([attribute.class("customizer")], [
+    html.div([attribute.class("demo-stack")], [
+      label.label(props: label.props(), attrs: [], for: "custom-hue", content: [
+        text("Brand hue: " <> int.to_string(model.hue) <> "°"),
+      ]),
+      slider.slider(
+        props: slider.props(),
+        attrs: [
+          attribute.id("custom-hue"),
+          attribute.attribute(
+            "aria-valuetext",
+            int.to_string(model.hue) <> " degrees",
+          ),
+          event.on_input(HueChanged),
+        ],
+        min: 0,
+        max: 359,
+        step: 1,
+        value: model.hue,
+      ),
+      html.p([attribute.class("demo-stack__help")], [
+        text(
+          "gamut/brand generates a full light and dark accent scale in the browser.",
+        ),
+      ]),
+    ]),
+    html.div([attribute.class("demo-stack")], [
+      label.label(
+        props: label.props(),
+        attrs: [],
+        for: "custom-radius",
+        content: [
+          text("Radius: " <> int.to_string(model.radius_px) <> "px"),
+        ],
+      ),
+      slider.slider(
+        props: slider.props(),
+        attrs: [attribute.id("custom-radius"), event.on_input(RadiusChanged)],
+        min: 0,
+        max: 16,
+        step: 1,
+        value: model.radius_px,
+      ),
+      html.p([attribute.class("demo-stack__help")], [
+        text("One driver, set with gamut/tokens; every derived radius follows."),
+      ]),
+    ]),
+    html.div([attribute.class("customizer-preview")], [
+      button.button(props: button.props(), attrs: [], content: [text("Deploy")]),
+      button.button(
+        props: button.Props(..button.props(), variant: button.Soft),
+        attrs: [],
+        content: [text("Preview")],
+      ),
+      badge.badge(
+        props: badge.Props(..badge.props(), tone: tone.Primary),
+        attrs: [],
+        content: [text("Beta")],
+      ),
+      button.button(
+        props: button.Props(..button.props(), variant: button.Ghost),
+        attrs: [event.on_click(CustomReset)],
+        content: [actions.minus([]), text("Reset")],
+      ),
+    ]),
+  ])
 }
 
 fn scale_panel(mode: theme.Mode) -> Element(Msg) {
@@ -1518,10 +1741,10 @@ fn avatar_row() -> Element(Msg) {
         props: avatar.Props(size: avatar.Lg),
         attrs: [],
         src: "avatar.svg",
-        alt: "Corbin Johnson",
-        name: "Corbin Johnson",
+        alt: "Ines Duarte",
+        name: "Ines Duarte",
       ),
-      html.span([attribute.class("avatar-name")], [text("Corbin Johnson")]),
+      html.span([attribute.class("avatar-name")], [text("Ines Duarte")]),
     ]),
     html.div([attribute.class("avatar-demo")], [
       avatar.avatar(
@@ -2012,12 +2235,36 @@ fn overlays_section(model: Model) -> Element(Msg) {
     intro: "Anchored panels that flip at the viewport edge, a menu and a select with the full APG keyboard contracts, toasts in a live region, and the v0.2 data and form pieces.",
     content: [
       html.div([attribute.class("demo-grid demo-grid--2")], [
-        demo_block("Popover", [popover_demo(model)]),
-        demo_block("Dropdown menu", [menu_demo(model)]),
+        demo_block("Popover", [
+          demo_stack(
+            "Share this invoice",
+            [popover_demo(model)],
+            "Escape closes it; a press outside dismisses it.",
+          ),
+        ]),
+        demo_block("Dropdown menu", [
+          demo_stack(
+            "Row actions",
+            [menu_demo(model)],
+            "Arrow keys move; Escape returns focus to the button.",
+          ),
+        ]),
         demo_block("Select", [select_demo(model)]),
-        demo_block("Toast", [toast_demo()]),
+        demo_block("Toast", [
+          demo_stack(
+            "Notifications",
+            [toast_demo()],
+            "Errors stay until dismissed; the rest leave after 6 seconds.",
+          ),
+        ]),
         demo_block("Slider", [slider_demo(model)]),
-        demo_block("Toggle", [toggle_demo(model)]),
+        demo_block("Toggle", [
+          demo_stack(
+            "Formatting",
+            [toggle_demo(model)],
+            "Each toggle keeps its own pressed state.",
+          ),
+        ]),
         demo_block("Label", [label_demo()]),
       ]),
       demo_block("Table", [table_demo(model)]),
@@ -2161,7 +2408,7 @@ fn toast_region(model: Model) -> Element(Msg) {
 }
 
 fn slider_demo(model: Model) -> Element(Msg) {
-  html.div([attribute.class("demo-grid")], [
+  html.div([attribute.class("demo-stack")], [
     label.label(props: label.props(), attrs: [], for: "volume", content: [
       text("Preview volume: " <> int.to_string(model.volume) <> "%"),
     ]),
@@ -2173,6 +2420,9 @@ fn slider_demo(model: Model) -> Element(Msg) {
       step: 5,
       value: model.volume,
     ),
+    html.p([attribute.class("demo-stack__help")], [
+      text("Arrow keys step by 5%; Home and End jump to the ends."),
+    ]),
   ])
 }
 
@@ -2201,7 +2451,7 @@ fn toggle_demo(model: Model) -> Element(Msg) {
 }
 
 fn label_demo() -> Element(Msg) {
-  html.div([attribute.class("demo-grid")], [
+  html.div([attribute.class("demo-stack")], [
     label.label(
       props: label.Props(..label.props(), required: True),
       attrs: [],
@@ -2212,6 +2462,9 @@ fn label_demo() -> Element(Msg) {
       attribute.id("project-name"),
       attribute.required(True),
       attribute.placeholder("Spring catalog"),
+    ]),
+    html.p([attribute.class("demo-stack__help")], [
+      text("Screen readers announce “required”, not the asterisk."),
     ]),
   ])
 }
@@ -2279,13 +2532,25 @@ fn power_section(model: Model) -> Element(Msg) {
   section(
     id: "power",
     title: "Power patterns",
-    intro: "Search-as-you-type, a command palette on ⌘K / Ctrl+K, a keyboard-first calendar, disclosure navigation, a context menu, previews on hover, and layout pieces that resize and scroll. Flip the header to RTL: everything mirrors.",
+    intro: "Search-as-you-type, a command palette on ⌘K / Ctrl+K, a keyboard-first calendar, disclosure navigation, a context menu, previews on hover, and layout pieces that resize and scroll.",
     content: [
       html.div([attribute.class("demo-grid demo-grid--2")], [
         demo_block("Combobox", [combobox_demo(model)]),
-        demo_block("Command palette", [palette_demo()]),
+        demo_block("Command palette", [
+          demo_stack(
+            "Run a command",
+            [palette_demo()],
+            "Or press the shortcut anywhere on the page.",
+          ),
+        ]),
         demo_block("Date picker", [date_picker_demo(model)]),
-        demo_block("Hover card", [hover_card_demo()]),
+        demo_block("Hover card", [
+          demo_stack(
+            "Reviewer",
+            [hover_card_demo()],
+            "Hover or focus the name for a preview.",
+          ),
+        ]),
       ]),
       demo_block("Navigation menu", [navigation_demo(model)]),
       demo_block("Context menu", [context_menu_demo(model)]),
@@ -2352,25 +2617,32 @@ fn palette_view(model: Model) -> Element(Msg) {
     open: model.palette_open,
     query: model.palette_query,
     active: model.palette_active,
-    groups: [group("Navigate"), group("Theme")],
+    groups: [group("Navigate"), group("Theme"), group("Components")],
     on_action: PaletteAction,
   )
 }
 
 fn date_picker_demo(model: Model) -> Element(Msg) {
-  html.div([attribute.class("demo-grid")], [
-    html.span([attribute.class("gamut-field__label")], [text("Due date")]),
-    date_picker.date_picker(
-      props: date_picker.props(),
-      attrs: [floating.on_escape(DueAction(date_picker.Close))],
-      id: "due",
-      open: model.due_open,
-      focused: model.due_focused,
-      selected: model.due,
-      today: Some(model.today),
-      on_action: DueAction,
-    ),
-  ])
+  field.field(
+    props: field.props(),
+    attrs: [],
+    id: "due",
+    label: [text("Due date")],
+    help: [text("Arrow keys move by day; Page Up and Down by month.")],
+    error: None,
+    control: fn(attrs) {
+      date_picker.date_picker(
+        props: date_picker.props(),
+        attrs: [floating.on_escape(DueAction(date_picker.Close)), ..attrs],
+        id: "due",
+        open: model.due_open,
+        focused: model.due_focused,
+        selected: model.due,
+        today: Some(model.today),
+        on_action: DueAction,
+      )
+    },
+  )
 }
 
 fn hover_card_demo() -> Element(Msg) {
@@ -2515,7 +2787,7 @@ fn scroll_area_demo() -> Element(Msg) {
       [
         "0.3.0 — Combobox, command palette, date picker, navigation menu.",
         "0.3.0 — Context menu, hover card, scroll area, resizable panels, sidebar.",
-        "0.3.0 — Every built-in string is a prop; a CI gate keeps CSS logical.",
+        "0.3.0 — Every built-in string is a prop, ready for translation.",
         "0.2.0 — Anchor positioning that flips at the viewport edge.",
         "0.2.0 — Popover, dropdown menu, select, toast, slider, table.",
         "0.2.0 — Pagination, toggle, and label.",
@@ -2598,7 +2870,7 @@ fn page_heading(title: String) -> Element(Msg) {
 }
 
 fn component_index() -> Element(Msg) {
-  html.main([attribute.class("showcase-main")], [
+  html.main([attribute.class("showcase-main page-enter")], [
     html.section([attribute.class("showcase-section")], [
       page_heading("Component pages"),
       html.p([attribute.class("showcase-section-intro")], [
@@ -2632,8 +2904,30 @@ fn component_page(model: Model, slug: String) -> Element(Msg) {
       ]),
     ]
   }
-  html.main([attribute.class("showcase-main")], [
-    html.article([attribute.class("showcase-section component-page")], body),
+  html.main([attribute.class("showcase-main page-enter")], [
+    sidebar.layout(
+      props: sidebar.Props(label: "Components"),
+      attrs: [attribute.class("page-layout")],
+      id: "component-nav",
+      open: True,
+      sidebar: [
+        sidebar.links(
+          list.map(reference.all(), fn(entry) {
+            sidebar.Link(
+              entry.slug,
+              "#/components/" <> entry.slug,
+              entry.slug == slug,
+            )
+          }),
+        ),
+      ],
+      content: [
+        html.article(
+          [attribute.class("showcase-section component-page")],
+          list.append(body, [page_pager(slug)]),
+        ),
+      ],
+    ),
   ])
 }
 
@@ -2660,16 +2954,95 @@ fn component_page_body(model: Model, entry: Entry) -> List(Element(Msg)) {
       ),
     ]),
     html.section([attribute.class("page-part")], [
-      html.h2([], [text("Code")]),
+      html.h2([], [text("Usage")]),
       html.pre([attribute.class("code-block")], [
-        html.code([], [text(entry.code)]),
+        html.code([], [text("import gamut/ui/" <> entry.slug)]),
       ]),
+      html.div([attribute.class("code-wrap")], [
+        html.pre([attribute.class("code-block")], [
+          html.code([], [text(entry.code)]),
+        ]),
+        button.button(
+          props: button.Props(variant: button.Outline, size: button.Sm),
+          attrs: [
+            attribute.class("code-copy"),
+            attribute.aria_label("Copy the " <> entry.slug <> " example"),
+            event.on_click(CodeCopied(entry.code)),
+          ],
+          content: [actions.copy([]), text("Copy")],
+        ),
+      ]),
+    ]),
+    html.section([attribute.class("page-part")], [
+      html.h2([], [text("Keyboard")]),
+      keys_view(entry.slug),
     ]),
     html.section([attribute.class("page-part")], [
       html.h2([], [text("Tokens")]),
       tokens_view(model.page_tokens),
     ]),
   ]
+}
+
+fn keys_view(slug: String) -> Element(Msg) {
+  case reference.keys(slug) {
+    [] ->
+      html.p([attribute.class("card-meta")], [
+        text(
+          "No keys of its own: it is static, or the native element supplies them.",
+        ),
+      ])
+    keys ->
+      table.table(
+        props: table.Props(density: table.Compact, striped: False),
+        attrs: [],
+        id: "keys-" <> slug,
+        caption: [text("Keys the " <> slug <> " handles")],
+        head: [
+          table.row([], [
+            table.header([], [text("Key")]),
+            table.header([], [text("Action")]),
+          ]),
+        ],
+        body: list.map(keys, fn(pair) {
+          table.row([], [
+            table.row_header([], [kbd.kbd([], [text(pair.0)])]),
+            table.cell([], [text(pair.1)]),
+          ])
+        }),
+      )
+  }
+}
+
+/// Previous / next component links at the foot of a page.
+fn page_pager(slug: String) -> Element(Msg) {
+  let slugs = list.map(reference.all(), fn(entry) { entry.slug })
+  let #(before, after) = list.split_while(slugs, fn(s) { s != slug })
+  let previous = list.last(before)
+  let next = case after {
+    [_, next, ..] -> Ok(next)
+    _ -> Error(Nil)
+  }
+  let link = fn(target: Result(String, Nil), label: String, class: String) {
+    case target {
+      Ok(target) ->
+        html.a(
+          [
+            attribute.class("pager-link " <> class),
+            attribute.href("#/components/" <> target),
+          ],
+          [
+            html.span([attribute.class("card-meta")], [text(label)]),
+            html.code([], [text(target)]),
+          ],
+        )
+      Error(Nil) -> html.span([], [])
+    }
+  }
+  html.nav([attribute.class("pager"), attribute.aria_label("Component pages")], [
+    link(previous, "Previous", "pager-link--previous"),
+    link(next, "Next", "pager-link--next"),
+  ])
 }
 
 fn pattern_view(pattern: reference.Pattern) -> Element(Msg) {

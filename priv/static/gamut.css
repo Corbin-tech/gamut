@@ -283,6 +283,14 @@
     outline: var(--gamut-ring-width) solid var(--gamut-ring-color);
     outline-offset: var(--gamut-ring-offset);
   }
+
+  /* gamut/theme sets this for the one frame of a mode or brand switch, so
+     the page changes at once instead of in a wave of color transitions. */
+  [data-gamut-switching] *,
+  [data-gamut-switching] *::before,
+  [data-gamut-switching] *::after {
+    transition: none !important;
+  }
 }
 
 @layer gamut.utilities {

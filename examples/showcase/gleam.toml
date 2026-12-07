@@ -21,6 +21,28 @@ lustre_dev_tools = ">= 2.4.0 and < 3.0.0"
 [tools.lustre.html]
 title = "gamut — design system showcase"
 
+# No flash on load: the canvas starts in the visitor's mode, the remembered
+# theme and brand land before the first paint (this is gamut/theme's
+# restore_script, verbatim), and the default face is fetched early.
+[[tools.lustre.html.meta]]
+name = "color-scheme"
+content = "light dark"
+
+[[tools.lustre.html.scripts]]
+content = 'try{var d=document.documentElement,t=localStorage.getItem("gamut-theme"),b=localStorage.getItem("gamut-brand");if(t)d.dataset.theme=t;if(b)d.dataset.brand=b}catch(e){}'
+
+[[tools.lustre.html.links]]
+rel = "preload"
+href = "/fonts/instrument-sans-latin.woff2"
+as = "font"
+type = "font/woff2"
+crossorigin = "anonymous"
+
+[[tools.lustre.html.links]]
+rel = "icon"
+href = "/logo.svg"
+type = "image/svg+xml"
+
 [[tools.lustre.html.stylesheets]]
 href = "/gamut.css"
 

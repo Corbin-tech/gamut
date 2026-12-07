@@ -36,12 +36,6 @@
   background-color: var(--gamut-bg-subtle);
 }
 
-/* The month arrows point along the reading direction. */
-.gamut-calendar__nav:dir(rtl) span {
-  display: inline-block;
-  scale: -1 1;
-}
-
 .gamut-calendar__grid {
   border-collapse: collapse;
 }

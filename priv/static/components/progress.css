@@ -35,11 +35,11 @@
 
 @keyframes gamut-progress-indeterminate {
   from {
-    transform: translateX(-100%); /* rtl-ok: decorative sweep */
+    transform: translateX(-100%);
   }
 
   to {
-    transform: translateX(250%); /* rtl-ok: decorative sweep */
+    transform: translateX(250%);
   }
 }
 

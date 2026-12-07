@@ -8,7 +8,7 @@
   font-size: var(--gamut-text-sm);
   color: var(--gamut-text);
   background-color: var(--gamut-surface);
-  border: 1px solid var(--gamut-border);
+  border: 1px solid var(--gamut-border-control);
   border-radius: var(--gamut-radius-sm);
   resize: vertical;
   transition:
@@ -21,7 +21,7 @@
 }
 
 .gamut-textarea:hover {
-  border-color: var(--gamut-border-hover);
+  border-color: var(--gamut-border-control-hover);
 }
 
 .gamut-textarea[aria-invalid="true"] {

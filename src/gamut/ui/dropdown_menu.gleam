@@ -117,6 +117,15 @@ pub fn item(
   Item(attrs, content)
 }
 
+/// A destructive item (delete, archive): the same button, in the danger
+/// text color. Put it last, after a separator.
+pub fn danger_item(
+  attrs attrs: List(Attribute(msg)),
+  content content: List(Element(msg)),
+) -> Entry(msg) {
+  Item([attribute.class("gamut-menu__item--danger"), ..attrs], content)
+}
+
 /// A visual and semantic divider between groups of items.
 pub fn separator() -> Entry(msg) {
   Separator

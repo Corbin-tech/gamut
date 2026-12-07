@@ -13,7 +13,7 @@
   font-size: var(--gamut-text-sm);
   color: var(--gamut-text);
   background-color: var(--gamut-surface);
-  border: 1px solid var(--gamut-border);
+  border: 1px solid var(--gamut-border-control);
   border-radius: var(--gamut-radius-sm);
   cursor: pointer;
   transition:
@@ -21,7 +21,7 @@
 }
 
 .gamut-select:hover {
-  border-color: var(--gamut-border-hover);
+  border-color: var(--gamut-border-control-hover);
 }
 
 .gamut-select[aria-invalid="true"] {
@@ -97,4 +97,12 @@
   content: "✓";
   margin-inline-start: auto;
   padding-inline-start: var(--gamut-space-2xs);
+}
+
+@media (forced-colors: active) {
+  .gamut-select__option--active {
+    background-color: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
 }

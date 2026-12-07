@@ -15,6 +15,10 @@
   --gamut-switch-track-height: 1.5rem;
   --gamut-switch-knob: 1.125rem;
   --gamut-switch-hit: max(var(--gamut-switch-track-height), 1.5rem);
+  /* Off is a filled track at 3:1 on the page, not a tint: the control
+     has to be visible before it is switched on (WCAG 1.4.11). */
+  --gamut-switch-track-off: var(--gamut-border-control);
+  --gamut-switch-track-off-hover: var(--gamut-border-control-hover);
 }
 
 .gamut-switch--sm {
@@ -36,7 +40,7 @@
   width: var(--gamut-switch-track-width);
   height: var(--gamut-switch-hit);
   padding-block: calc((var(--gamut-switch-hit) - var(--gamut-switch-track-height)) / 2);
-  background-color: var(--gamut-bg-element);
+  background-color: var(--gamut-switch-track-off);
   background-clip: content-box;
   border: none;
   border-radius: var(--gamut-radius-full);
@@ -46,7 +50,7 @@
 }
 
 .gamut-switch__input:hover {
-  background-color: var(--gamut-bg-element-hover);
+  background-color: var(--gamut-switch-track-off-hover);
 }
 
 .gamut-switch__input:disabled {
@@ -89,8 +93,33 @@
 /* Convenience label wrapper from switch.labeled/1. Per the APG switch
    pattern the label must stay stable across state changes. */
 .gamut-switch-label {
+  font-size: var(--gamut-text-sm);
   display: inline-flex;
   align-items: center;
   gap: var(--gamut-space-2xs);
   cursor: pointer;
+}
+
+/* Forced colors: the track is a background, which the mode repaints, so
+   draw the control in system colors: an outlined track, a solid knob. */
+@media (forced-colors: active) {
+  .gamut-switch__input {
+    background-color: ButtonFace;
+    background-clip: border-box;
+    border: 1px solid ButtonText;
+  }
+
+  .gamut-switch__input:checked,
+  .gamut-switch__input:checked:hover {
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+
+  .gamut-switch__visual {
+    background-color: ButtonText;
+  }
+
+  .gamut-switch__input:checked + .gamut-switch__visual {
+    background-color: HighlightText;
+  }
 }

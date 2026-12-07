@@ -50,6 +50,12 @@
 .gamut-toast--danger { --gamut-toast-accent: var(--gamut-danger); }
 .gamut-toast--info { --gamut-toast-accent: var(--gamut-info); }
 
+.gamut-toast > .gamut-icon {
+  flex: none;
+  margin-block-start: 0.2em;
+  color: var(--gamut-toast-accent);
+}
+
 .gamut-toast__body {
   display: flex;
   flex-direction: column;

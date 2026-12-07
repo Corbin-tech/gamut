@@ -1,7 +1,8 @@
 // Shared scale design data for gamut's color generators and CI gates.
 //
 // Single source of truth for the 12-step curves (documented in DESIGN.md):
-//   light: steps 1–5 surfaces (high L, low C), 6–8 borders, 9–10 solids
+//   light: steps 1–5 surfaces (high L, low C), 6–8 borders (step 8 holds
+//          3:1 on steps 1–3 and white: the boundary of a control), 9–10 solids
 //          (peak chroma, dark enough for a white foreground), 11–12 text
 //   dark:  same steps, inverted lightness curve; solids lighter and vivid
 //
@@ -10,7 +11,7 @@
 // tools/check-design.mjs verifies the result end to end.
 
 export const LIGHT_L = [
-  0.985, 0.970, 0.940, 0.910, 0.885, 0.830, 0.760, 0.685, 0.500, 0.440,
+  0.985, 0.970, 0.940, 0.910, 0.885, 0.830, 0.760, 0.620, 0.500, 0.440,
   0.430, 0.280,
 ];
 

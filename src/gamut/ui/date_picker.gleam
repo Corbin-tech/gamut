@@ -54,6 +54,8 @@
 import gamut/internal/attrs
 import gamut/internal/focus
 import gamut/ui/floating
+import gamut/ui/icons/navigation
+import gamut/ui/icons/time
 import gleam/dynamic/decode
 import gleam/int
 import gleam/list
@@ -324,7 +326,7 @@ pub fn calendar(
     html.div([attribute.class("gamut-calendar__header")], [
       month_button(
         props.previous_month_label,
-        "‹",
+        navigation.chevron_left([]),
         on_action(Navigate(add_months(focused, -1))),
       ),
       html.h2(
@@ -343,7 +345,7 @@ pub fn calendar(
       ),
       month_button(
         props.next_month_label,
-        "›",
+        navigation.chevron_right([]),
         on_action(Navigate(add_months(focused, 1))),
       ),
     ]),
@@ -432,7 +434,7 @@ fn day_cell(
   ])
 }
 
-fn month_button(label: String, glyph: String, msg: msg) -> Element(msg) {
+fn month_button(label: String, glyph: Element(msg), msg: msg) -> Element(msg) {
   html.button(
     [
       attribute.type_("button"),
@@ -440,7 +442,7 @@ fn month_button(label: String, glyph: String, msg: msg) -> Element(msg) {
       attribute.aria_label(label),
       event.on_click(msg),
     ],
-    [html.span([attribute.aria_hidden(True)], [html.text(glyph)])],
+    [glyph],
   )
 }
 
@@ -534,7 +536,7 @@ pub fn date_picker(
           }),
         ),
       ],
-      [label],
+      [label, time.calendar([attribute.class("gamut-date-picker__icon")])],
     ),
     ..panel
   ])

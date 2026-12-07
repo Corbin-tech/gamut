@@ -8,7 +8,7 @@
   font-size: var(--gamut-text-sm);
   color: var(--gamut-text);
   background-color: var(--gamut-surface);
-  border: 1px solid var(--gamut-border);
+  border: 1px solid var(--gamut-border-control);
   border-radius: var(--gamut-radius-sm);
   transition:
     border-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
@@ -20,7 +20,7 @@
 }
 
 .gamut-input:hover {
-  border-color: var(--gamut-border-hover);
+  border-color: var(--gamut-border-control-hover);
 }
 
 .gamut-input[aria-invalid="true"] {

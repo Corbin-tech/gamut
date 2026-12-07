@@ -62,12 +62,12 @@
 .gamut-button--outline {
   background-color: transparent;
   color: var(--gamut-text);
-  border-color: var(--gamut-border);
+  border-color: var(--gamut-border-control);
 }
 
 .gamut-button--outline:hover {
   background-color: var(--gamut-bg-subtle);
-  border-color: var(--gamut-border-hover);
+  border-color: var(--gamut-border-control-hover);
 }
 
 .gamut-button--ghost {
@@ -77,4 +77,84 @@
 
 .gamut-button--ghost:hover {
   background-color: var(--gamut-bg-subtle);
+}
+
+/* Danger: the confirming action of a destructive choice. */
+.gamut-button--danger {
+  background-color: var(--gamut-danger);
+  color: var(--gamut-danger-fg);
+}
+
+.gamut-button--danger:hover {
+  background-color: var(--gamut-danger-hover);
+}
+
+.gamut-button--danger:active {
+  background-color: var(--gamut-danger-active);
+}
+
+.gamut-button--soft:active {
+  background-color: var(--gamut-primary-subtle-hover);
+  border-color: var(--gamut-primary);
+}
+
+.gamut-button--outline:active,
+.gamut-button--ghost:active {
+  background-color: var(--gamut-bg-element);
+}
+
+/* Icon-only (button.icon_only): a square at the control height. */
+.gamut-button--icon {
+  width: 2.5rem;
+  padding-inline: 0;
+}
+
+.gamut-button--icon.gamut-button--sm {
+  width: 2rem;
+}
+
+.gamut-button--icon.gamut-button--lg {
+  width: 3rem;
+}
+
+/* Busy (button.busy): a ring before the label; the button ignores presses
+   until the work ends. The loop duration is a literal, as in spinner.css. */
+.gamut-button[aria-busy="true"] {
+  pointer-events: none;
+}
+
+.gamut-button[aria-busy="true"]::before {
+  content: "";
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: var(--gamut-radius-full);
+  animation: gamut-button-busy 0.8s linear infinite;
+}
+
+@keyframes gamut-button-busy {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gamut-button[aria-busy="true"]::before {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .gamut-button {
+    border-color: ButtonBorder;
+  }
+
+  .gamut-button--solid,
+  .gamut-button--danger {
+    background-color: ButtonText;
+    color: ButtonFace;
+    forced-color-adjust: none;
+  }
 }

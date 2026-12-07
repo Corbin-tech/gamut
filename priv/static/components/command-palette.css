@@ -48,7 +48,7 @@
 
 .gamut-command-palette__group {
   padding: var(--gamut-space-2xs) var(--gamut-space-2xs) var(--gamut-space-3xs);
-  font-size: var(--gamut-text-xs);
+  font-size: var(--gamut-text-sm);
   font-weight: 600;
   color: var(--gamut-text-muted);
 }

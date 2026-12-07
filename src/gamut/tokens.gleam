@@ -243,13 +243,20 @@ pub const border: Token(Color) = Token("--gamut-border")
 /// `--gamut-border-hover`. Default: `var(--gamut-gray-8)`.
 pub const border_hover: Token(Color) = Token("--gamut-border-hover")
 
+/// `--gamut-border-control`. Default: `var(--gamut-gray-8)`.
+pub const border_control: Token(Color) = Token("--gamut-border-control")
+
+/// `--gamut-border-control-hover`. Default: `color-mix(in oklch, var(--gamut-border-control) 70%, var(--gamut-text))`.
+pub const border_control_hover: Token(Color) =
+  Token("--gamut-border-control-hover")
+
 /// `--gamut-primary`. Default: `var(--gamut-accent-9)`.
 pub const primary: Token(Color) = Token("--gamut-primary")
 
 /// `--gamut-primary-hover`. Default: `var(--gamut-accent-10)`.
 pub const primary_hover: Token(Color) = Token("--gamut-primary-hover")
 
-/// `--gamut-primary-active`. Default: `color-mix(in oklch, var(--gamut-primary) 88%, black)`.
+/// `--gamut-primary-active`. Default: `color-mix(in oklch, var(--gamut-primary-hover) 82%, black)`.
 pub const primary_active: Token(Color) = Token("--gamut-primary-active")
 
 /// `--gamut-primary-fg`. Default: `#fff`.
@@ -308,6 +315,9 @@ pub const danger: Token(Color) = Token("--gamut-danger")
 
 /// `--gamut-danger-hover`. Default: `var(--gamut-danger-10)`.
 pub const danger_hover: Token(Color) = Token("--gamut-danger-hover")
+
+/// `--gamut-danger-active`. Default: `color-mix(in oklch, var(--gamut-danger-hover) 82%, black)`.
+pub const danger_active: Token(Color) = Token("--gamut-danger-active")
 
 /// `--gamut-danger-fg`. Default: `#fff`.
 pub const danger_fg: Token(Color) = Token("--gamut-danger-fg")
@@ -503,6 +513,9 @@ pub const alert_radius: Token(Length) = Token("--gamut-alert-radius")
 /// `--gamut-alert-border-color`. A alert override point. Default: `var(--gamut-border-subtle)`.
 pub const alert_border_color: Token(Color) = Token("--gamut-alert-border-color")
 
+/// `--gamut-alert-accent`. A alert override point. Default: `var(--gamut-text)`.
+pub const alert_accent: Token(Color) = Token("--gamut-alert-accent")
+
 // ——— avatar: set in the component's own attrs ———
 
 /// `--gamut-avatar-size`. A avatar override point. Default: `2.5rem`.
@@ -605,6 +618,9 @@ pub const popover_width: Token(Length) = Token("--gamut-popover-width")
 pub const progress_track_height: Token(Length) =
   Token("--gamut-progress-track-height")
 
+/// `--gamut-progress-track`. A progress override point. Default: `var(--gamut-bg-element-active)`.
+pub const progress_track: Token(Color) = Token("--gamut-progress-track")
+
 // ——— radio: set in the component's own attrs ———
 
 /// `--gamut-radio-box`. A radio override point. Default: `1.25rem`.
@@ -660,6 +676,9 @@ pub const skeleton_pulse_duration: Token(Duration) =
 pub const skeleton_pulse_min_opacity: Token(Number) =
   Token("--gamut-skeleton-pulse-min-opacity")
 
+/// `--gamut-skeleton-fill`. A skeleton override point. Default: `var(--gamut-bg-element-active)`.
+pub const skeleton_fill: Token(Color) = Token("--gamut-skeleton-fill")
+
 // ——— spinner: set in the component's own attrs ———
 
 /// `--gamut-spinner-size`. A spinner override point. Default: `1.5rem`.
@@ -685,6 +704,13 @@ pub const switch_knob: Token(Length) = Token("--gamut-switch-knob")
 
 /// `--gamut-switch-hit`. A switch override point. Default: `max(var(--gamut-switch-track-height), 1.5rem)`.
 pub const switch_hit: Token(Length) = Token("--gamut-switch-hit")
+
+/// `--gamut-switch-track-off`. A switch override point. Default: `var(--gamut-border-control)`.
+pub const switch_track_off: Token(Color) = Token("--gamut-switch-track-off")
+
+/// `--gamut-switch-track-off-hover`. A switch override point. Default: `var(--gamut-border-control-hover)`.
+pub const switch_track_off_hover: Token(Color) =
+  Token("--gamut-switch-track-off-hover")
 
 /// `--gamut-switch-travel`. A switch override point. Default: `calc(var(--gamut-switch-track-width) - var(--gamut-switch-track-height))`.
 pub const switch_travel: Token(Length) = Token("--gamut-switch-travel")

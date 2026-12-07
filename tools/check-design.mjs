@@ -205,7 +205,17 @@ function contrastGate() {
   for (const tone of ["success", "warning", "danger", "info"]) {
     textPairs.push([`${tone}-fg`, tone], [`${tone}-fg`, `${tone}-hover`], [`${tone}-text`, `${tone}-subtle`]);
   }
-  const uiPairs = [["ring-color", "bg-app"], ["ring-color", "surface"]];
+  // The alert message sits in the text color on each tone's tint.
+  for (const tone of ["primary", "success", "warning", "danger", "info"]) {
+    textPairs.push(["text", `${tone}-subtle`]);
+  }
+  // Non-text contrast (WCAG 1.4.11): the focus ring and the boundary of a
+  // control, on every surface a control sits on.
+  const uiPairs = [
+    ["ring-color", "bg-app"], ["ring-color", "surface"],
+    ["border-control", "bg-app"], ["border-control", "bg-subtle"],
+    ["border-control", "surface"],
+  ];
 
   let checked = 0;
   for (const theme of themes) {

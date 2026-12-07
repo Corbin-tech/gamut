@@ -77,11 +77,15 @@
     --gamut-border-subtle: var(--gamut-gray-6);
     --gamut-border: var(--gamut-gray-7);
     --gamut-border-hover: var(--gamut-gray-8);
+    /* The boundary of a control (input, checkbox, outline button): 3:1 on
+       every surface it sits on, in both modes (WCAG 1.4.11, gated). */
+    --gamut-border-control: var(--gamut-gray-8);
+    --gamut-border-control-hover: color-mix(in oklch, var(--gamut-border-control) 70%, var(--gamut-text));
 
     /* ——— semantic: primary (brand) ——— */
     --gamut-primary: var(--gamut-accent-9);
     --gamut-primary-hover: var(--gamut-accent-10);
-    --gamut-primary-active: color-mix(in oklch, var(--gamut-primary) 88%, black);
+    --gamut-primary-active: color-mix(in oklch, var(--gamut-primary-hover) 82%, black);
     --gamut-primary-fg: #fff;
     --gamut-primary-subtle: var(--gamut-accent-3);
     --gamut-primary-subtle-hover: var(--gamut-accent-4);
@@ -104,6 +108,7 @@
 
     --gamut-danger: var(--gamut-danger-9);
     --gamut-danger-hover: var(--gamut-danger-10);
+    --gamut-danger-active: color-mix(in oklch, var(--gamut-danger-hover) 82%, black);
     --gamut-danger-fg: #fff;
     --gamut-danger-subtle: var(--gamut-danger-3);
     --gamut-danger-subtle-hover: var(--gamut-danger-4);

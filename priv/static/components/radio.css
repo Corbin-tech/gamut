@@ -50,14 +50,14 @@
   place-items: center;
   pointer-events: none;
   background-color: transparent;
-  border: 1px solid var(--gamut-border);
+  border: 1px solid var(--gamut-border-control);
   border-radius: var(--gamut-radius-full);
   transition:
     border-color var(--gamut-motion-duration-quick) var(--gamut-motion-easing-standard);
 }
 
 .gamut-radio__input:hover + .gamut-radio__visual {
-  border-color: var(--gamut-border-hover);
+  border-color: var(--gamut-border-control-hover);
 }
 
 .gamut-radio__input:checked + .gamut-radio__visual {
@@ -104,6 +104,8 @@
 
 .gamut-radio-group__legend {
   padding: 0;
+  /* The same gap a field puts between its label and its control. */
+  margin-block-end: var(--gamut-space-2xs);
   font-size: var(--gamut-text-sm);
   font-weight: 500;
   color: var(--gamut-text);
@@ -111,8 +113,24 @@
 
 /* Convenience label wrapper from radio.labeled/1. */
 .gamut-radio-label {
+  font-size: var(--gamut-text-sm);
   display: inline-flex;
   align-items: center;
   gap: var(--gamut-space-2xs);
   cursor: pointer;
+}
+
+/* Forced colors repaint backgrounds, so the dot is named in system colors. */
+@media (forced-colors: active) {
+  .gamut-radio__visual {
+    border-color: ButtonText;
+  }
+
+  .gamut-radio__visual::after {
+    background-color: Highlight;
+  }
+
+  .gamut-radio__input:checked + .gamut-radio__visual {
+    border-color: Highlight;
+  }
 }

@@ -2,8 +2,13 @@
 
 .gamut-kbd {
   display: inline-block;
+  min-width: 1.75em;
+  text-align: center;
   padding: var(--gamut-space-3xs) var(--gamut-space-2xs);
-  font-family: var(--gamut-font-mono);
+  /* The UI face: symbol keys (⌘, ⌥, ⇧) fall back to the system face at
+     full size; a mono face draws them small. */
+  font-family: var(--gamut-font-ui);
+  font-weight: 500;
   font-size: var(--gamut-text-xs);
   line-height: 1;
   color: var(--gamut-text);

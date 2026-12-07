@@ -82,3 +82,10 @@
   background-color: var(--gamut-info-subtle);
   color: var(--gamut-info-text);
 }
+
+/* Forced colors drop the fill, so the chip keeps its shape with a border. */
+@media (forced-colors: active) {
+  .gamut-badge {
+    border: 1px solid CanvasText;
+  }
+}

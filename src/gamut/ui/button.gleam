@@ -28,6 +28,9 @@ pub type Variant {
   Soft
   /// No chrome until hovered.
   Ghost
+  /// Filled with the danger color: the confirming action of a destructive
+  /// choice (delete, discard). Use at most one per view.
+  Danger
 }
 
 /// Control size.
@@ -53,6 +56,7 @@ fn variant_class(variant: Variant) -> String {
     Outline -> "gamut-button--outline"
     Soft -> "gamut-button--soft"
     Ghost -> "gamut-button--ghost"
+    Danger -> "gamut-button--danger"
   }
 }
 
@@ -62,6 +66,19 @@ fn size_class(size: Size) -> String {
     Md -> "gamut-button--md"
     Lg -> "gamut-button--lg"
   }
+}
+
+/// Mark a button as busy: sets `aria-busy="true"`, which draws a ring before
+/// the label and ignores presses until you remove it. Keep the label; say
+/// what is happening in it ("Saving…") or in a live region.
+pub fn busy() -> Attribute(msg) {
+  attribute.aria_busy(True)
+}
+
+/// The attributes of an icon-only button: a square at the control height.
+/// The label is required, because the icon is decorative.
+pub fn icon_only(label label: String) -> List(Attribute(msg)) {
+  [attribute.class("gamut-button--icon"), attribute.aria_label(label)]
 }
 
 /// Render a button.

@@ -60,3 +60,22 @@ pub fn alert_body_wraps_title_and_content_test() {
   should.be_true(string.contains(rendered, "gamut-alert__title"))
   should.be_true(string.contains(rendered, "Saved"))
 }
+
+pub fn alert_actions_render_their_own_slot_test() {
+  let rendered =
+    alert.actions(attrs: [], content: [html.text("Retry")])
+    |> element.to_string
+
+  should.be_true(string.contains(rendered, "gamut-alert__actions"))
+  should.be_true(string.contains(rendered, "Retry"))
+}
+
+pub fn alert_dismiss_is_a_named_icon_button_test() {
+  let rendered =
+    alert.dismiss(attrs: [], label: "Dismiss warning", on_press: Nil)
+    |> element.to_string
+
+  should.be_true(string.contains(rendered, "type=\"button\""))
+  should.be_true(string.contains(rendered, "aria-label=\"Dismiss warning\""))
+  should.be_true(string.contains(rendered, "gamut-icon"))
+}

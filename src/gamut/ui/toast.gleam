@@ -8,13 +8,17 @@
 ////   list. Render it once, always, even when empty: a live region must be
 ////   in the DOM before content arrives in it, or it is not announced.
 //// - Each [`toast`](#toast) is announced politely when it appears. A
-////   `Danger` toast is `role="alert"`, which is announced at once.
+////   `Danger` toast is `role="alert"`, which is announced at once. Every
+////   toast carries a decorative tone icon, so color is never the only cue.
 //// - Toasts never take focus. A toast with an action must also say how to
 ////   reach the action another way, because the toast can disappear.
 //// - Do not auto-dismiss errors. For others, give at least 5 seconds per
 ////   line, and let the user dismiss: [`dismiss_after`](#dismiss_after)
 ////   returns a timer effect from `update`. The timer waits while the
 ////   pointer is over the region or focus is inside it (WCAG 2.2.1).
+//// - If the same notification repeats, update the existing entry in your
+////   model and include the count in its title instead of stacking duplicate
+////   cards. The caller owns that identity and phrasing.
 //// - Dismissing a toast from the keyboard moves focus to the next toast's
 ////   dismiss button, or back to where it was before the region when none
 ////   is left.
@@ -42,6 +46,7 @@
 
 import gamut/internal/attrs
 import gamut/ui/icons/navigation
+import gamut/ui/icons/status
 import gamut/ui/tone.{type Tone}
 import gleam/option.{type Option, None, Some}
 import lustre/attribute.{type Attribute}
@@ -138,6 +143,7 @@ pub fn toast(
       attrs,
     ),
     [
+      tone_icon(props.tone),
       html.div([attribute.class("gamut-toast__body")], [
         html.p([attribute.class("gamut-toast__title")], title),
         ..body
@@ -145,6 +151,17 @@ pub fn toast(
       ..close
     ],
   )
+}
+
+fn tone_icon(t: Tone) -> Element(msg) {
+  case t {
+    tone.Neutral -> status.bell([])
+    tone.Primary -> status.info_circle([])
+    tone.Success -> status.check_circle([])
+    tone.Warning -> status.alert_triangle([])
+    tone.Danger -> status.x_circle([])
+    tone.Info -> status.info_circle([])
+  }
 }
 
 /// A timer effect: dispatch `msg` after `ms` milliseconds. Use it to

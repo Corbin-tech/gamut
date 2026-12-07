@@ -46,6 +46,20 @@ test("button: does not submit a form unless asked to", async () => {
   assert.deepEqual(types.filter((type) => type == null), []);
 });
 
+test("alert: the standard dismiss slot removes and restores the demo notice", async () => {
+  const page = await app.open();
+  const dismiss = page.getByRole("button", { name: "Dismiss contrast warning" });
+  await dismiss.scrollIntoViewIfNeeded();
+  await dismiss.click();
+  await settle(page);
+  assert.equal(await page.getByRole("button", { name: "Dismiss contrast warning" }).count(), 0);
+  const restore = page.getByRole("button", { name: "Show it again" });
+  assert.equal(await restore.count(), 1);
+  await restore.click();
+  await settle(page);
+  assert.equal(await page.getByRole("button", { name: "Dismiss contrast warning" }).count(), 1);
+});
+
 test("theme: the choice is applied and survives a reload", async () => {
   const page = await app.open();
   await page.getByRole("button", { name: "Dark", exact: true }).first().click();

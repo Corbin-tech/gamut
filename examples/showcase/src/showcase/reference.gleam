@@ -252,7 +252,14 @@ pub fn all() -> List(Entry) {
       code: "alert.alert(
   props: alert.Props(tone: tone.Danger),
   attrs: [attribute.role(\"alert\")],
-  content: [status.x_circle([]), html.text(\"The deploy failed.\")],
+  content: [
+    status.x_circle([]),
+    alert.body(title: [html.text(\"Deploy failed\")], content: [
+      html.text(\"Three tokens resolved to empty strings.\"),
+      alert.actions(attrs: [], content: [retry_button]),
+    ]),
+    alert.dismiss(attrs: [], label: \"Dismiss deploy failure\", on_press: Dismissed),
+  ],
 )",
     ),
     Entry(
@@ -883,6 +890,8 @@ pub fn options(slug: String) -> List(#(String, String, String)) {
         "Neutral",
       ),
       #("alert.body(title:, content:)", "a title in the tone color", "—"),
+      #("alert.actions(attrs:, content:)", "action-row slot", "—"),
+      #("alert.dismiss(attrs:, label:, on_press:)", "named close button", "—"),
     ]
     "toast" -> [
       #(
@@ -891,6 +900,7 @@ pub fn options(slug: String) -> List(#(String, String, String)) {
         "Neutral",
       ),
       #("dismiss_label", "String", "\"Dismiss\""),
+      #("tone icon", "decorative status icon", "automatic"),
     ]
     "progress" -> [
       #("mode", "Determinate(value, max) · Indeterminate", "Determinate"),

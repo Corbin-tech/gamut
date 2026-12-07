@@ -24,7 +24,15 @@
 ////   attrs: [],
 ////   content: [
 ////     status.check_circle([]),
-////     html.text("Saved. A receipt is on its way."),
+////     alert.body(
+////       title: [html.text("Saved")],
+////       content: [html.text("A receipt is on its way.")],
+////     ),
+////     alert.dismiss(
+////       attrs: [],
+////       label: "Dismiss receipt message",
+////       on_press: ReceiptDismissed,
+////     ),
 ////   ],
 //// )
 //// ```
@@ -37,10 +45,12 @@
 //// gap, and `--gamut-radius-md`.
 
 import gamut/internal/attrs
+import gamut/ui/icons/navigation
 import gamut/ui/tone.{type Tone}
 import lustre/attribute.{type Attribute}
 import lustre/element.{type Element}
 import lustre/element/html
+import lustre/event
 
 /// Typed, defaulted configuration for an alert.
 pub type Props {
@@ -66,6 +76,40 @@ pub fn body(
     html.div([attribute.class("gamut-alert__title")], title),
     html.div([], content),
   ])
+}
+
+/// A row of actions inside an alert body. Put the buttons or links the
+/// message needs in `content`.
+pub fn actions(
+  attrs attrs: List(Attribute(msg)),
+  content content: List(Element(msg)),
+) -> Element(msg) {
+  html.div(
+    attrs.merge([attribute.class("gamut-alert__actions")], attrs),
+    content,
+  )
+}
+
+/// A standardized dismiss button for an alert. The alert remains static
+/// markup: your update decides whether the message is removed or only marked
+/// as read.
+pub fn dismiss(
+  attrs attrs: List(Attribute(msg)),
+  label label: String,
+  on_press on_press: msg,
+) -> Element(msg) {
+  html.button(
+    attrs.merge(
+      [
+        attribute.type_("button"),
+        attribute.class("gamut-alert__dismiss"),
+        attribute.aria_label(label),
+        event.on_click(on_press),
+      ],
+      attrs,
+    ),
+    [navigation.x([])],
+  )
 }
 
 /// Render a static alert callout.

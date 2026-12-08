@@ -72,6 +72,12 @@ test("axe: open overlays and visible toasts pass WCAG 2.2 AA", async () => {
   await page.keyboard.press("Escape");
   await settle(page);
 
+  // Scroll the Overlays section into view the same way section navigation does
+  // so earlier sections are cleanly off-screen rather than straddling the
+  // sticky header during the axe scan.
+  await page.evaluate(() => document.getElementById("overlays")?.scrollIntoView({ block: "start" }));
+  await settle(page);
+
   // Open popover
   await page.locator("#share-trigger").click();
   await settle(page);

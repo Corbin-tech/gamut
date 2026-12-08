@@ -2628,7 +2628,7 @@ fn accordion_demo(model: Model) -> Element(Msg) {
       1,
       "faq-brand",
       "Can I ship my own brand?",
-      "Yes. Link a preset after gamut.css and set data-brand on any scope — the accent family remaps and the semantics follow.",
+      "Yes. Link a preset after gamut.min.css and set data-brand on <html> — the accent family remaps and the semantics follow.",
     ),
     item(
       2,
@@ -2650,7 +2650,7 @@ fn collapsibles_demo(model: Model) -> Element(Msg) {
       content: [
         html.p([], [
           text(
-            "v0.1.0 — first public cut: 25 components, 105 icons, the locked token contract, and this showcase.",
+            "v0.3.0 — 43 components, 132 stroke + 24 soft icons, the locked token contract, and this showcase.",
           ),
         ]),
       ],
@@ -3553,7 +3553,13 @@ button.button(
       ]),
       html.p([attribute.class("intro-body")], [
         text(
-          int.to_string(list.length(reference.all()))
+          int.to_string(
+            list.length(
+              list.filter(reference.all(), fn(entry) {
+                entry.slug != "floating"
+              }),
+            ),
+          )
           <> " accessible components, "
           <> int.to_string(list.length(icon_index.all()))
           <> " icons, and one token contract. Variants and sizes are types, so a wrong one does not compile. Everything on this site is the library itself, running.",

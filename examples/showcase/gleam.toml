@@ -17,7 +17,7 @@ lustre_dev_tools = ">= 2.4.0 and < 3.0.0"
 # source — lustre_dev_tools/build/html.gleam reads tools.lustre.html.* and
 # lustre_dev_tools/dev/server.gleam serves it in SPA mode for every
 # extension-less GET. Stylesheets resolve from the project's assets/ directory
-# (populated by dev.sh); brand presets must link AFTER gamut.css.
+# (populated by dev.sh); brand presets must link AFTER gamut.min.css.
 [tools.lustre.html]
 title = "gamut — design system showcase"
 

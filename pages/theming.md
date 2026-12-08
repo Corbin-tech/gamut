@@ -4,7 +4,9 @@ gamut is themed by **setting token values, never renaming them**. Token names
 are semver'd public API: renaming or removing one is a breaking change. The
 values they hold — every color, radius, shadow, and duration — are yours.
 This page is the contract from `DESIGN.md` in practice; the stylesheet it
-describes ships in the package as `priv/static/gamut.css`.
+describes ships in the package as `priv/static/gamut.min.css` (a single
+minified bundle for production) and `priv/static/gamut.css` (readable source
+with one `@import` per component).
 
 ## The layer stack
 
@@ -51,22 +53,23 @@ All defaults below live in the `gamut.tokens` layer. Grouped as declared in
 |---|---|
 | Surfaces & text | `--gamut-bg-app`, `--gamut-bg-subtle`, `--gamut-surface`, `--gamut-text`, `--gamut-text-muted` |
 | Element surfaces | `--gamut-bg-element`, `--gamut-bg-element-hover`, `--gamut-bg-element-active` |
-| Borders | `--gamut-border-subtle`, `--gamut-border`, `--gamut-border-hover` |
+| Borders | `--gamut-border-subtle`, `--gamut-border`, `--gamut-border-hover`, `--gamut-border-control`, `--gamut-border-control-hover` |
 | Primary | `--gamut-primary`, `-primary-hover`, `-primary-active`, `-primary-fg`, `-primary-subtle`, `-primary-subtle-hover`, `-primary-text` |
-| Status | the same six shapes per tone: `--gamut-{success\|warning\|danger\|info}`, `-{tone}-hover`, `-{tone}-fg`, `-{tone}-subtle`, `-{tone}-subtle-hover`, `-{tone}-text` |
+| Status | the same six shapes per tone: `--gamut-{success\|warning\|danger\|info}`, `-{tone}-hover`, `-{tone}-fg`, `-{tone}-subtle`, `-{tone}-subtle-hover`, `-{tone}-text`, plus `--gamut-danger-active` |
 | Focus ring | `--gamut-ring-color`, `--gamut-ring-width` (2px), `--gamut-ring-offset` (2px) |
-| Overlays & stacking | `--gamut-overlay`, `--gamut-z-tooltip` (40), `--gamut-z-overlay` (50), `--gamut-opacity-disabled` (0.5) |
+| Overlays & stacking | `--gamut-overlay`, `--gamut-z-popover` (30), `--gamut-z-tooltip` (40), `--gamut-z-overlay` (50), `--gamut-z-toast` (60), `--gamut-opacity-disabled` (0.5) |
 | Radius | `--gamut-radius` (the one driver), `-radius-sm`, `-radius-md`, `-radius-lg`, `-radius-full` |
 | Elevation | `--gamut-shadow-strength`, `-shadow-color`, `-shadow-sm`, `-shadow-md`, `-shadow-lg` |
 | Typeset | `--gamut-font-ui`, `--gamut-font-mono` |
 | Fluid type | `--gamut-text-xs` … `--gamut-text-4xl` (8 steps) |
 | Fluid space | `--gamut-space-3xs` … `--gamut-space-3xl`, plus `--gamut-space-s-m`, `-space-m-l`, `-space-l-xl` |
-| Motion | `--gamut-motion-duration-{instant\|quick\|moderate\|slow}`, `--gamut-motion-easing-{standard\|in\|out}` — see [Motion](motion.html) |
+| Icons | `--gamut-icon-stroke` (2), `--gamut-icon-tone` |
+| Motion | `--gamut-motion-duration-{instant\|quick\|moderate\|slow}`, `--gamut-motion-easing-{standard\|in\|out\|overshoot}` — see [Motion](motion.html) |
 
 A few shapes worth knowing:
 
-- `-primary-active` (and every pressed state) is
-  `color-mix(in oklch, … 88%, black)`; interactive hover states use the next
+- `-primary-active` and `-danger-active` darken the hover step with
+  `color-mix(in oklch, … 82%, black)`; interactive hover states use the next
   scale step.
 - The ring is an `outline`, not a shadow, because outlines survive
   `forced-colors` mode (see [Accessibility](accessibility.html)).
@@ -101,7 +104,7 @@ remembered mode and brand are on `<html>` before the first paint:
 html.head([], [
   theme.color_scheme_meta(),
   theme.restore(),
-  html.link([attribute.rel("stylesheet"), attribute.href("/gamut.css")]),
+  html.link([attribute.rel("stylesheet"), attribute.href("/gamut.min.css")]),
 ])
 ```
 
@@ -143,13 +146,13 @@ entirely (or call `theme.follow_system()`) to follow the OS preference.
 ### 3. Brand presets
 
 A brand preset remaps the accent (brand) primitive scale — semantic token
-names never change. Link the preset **after** `gamut.css` and activate it
-with `data-brand` on `<html>`:
+names never change. Link the preset **after** `gamut.min.css` (or `gamut.css`)
+and activate it with `data-brand` on `<html>`:
 
 ```html
 <html data-brand="tidewater">
   <head>
-    <link rel="stylesheet" href="/gamut.css" />
+    <link rel="stylesheet" href="/gamut.min.css" />
     <link rel="stylesheet" href="/brands/tidewater.css" />
   </head>
   ...

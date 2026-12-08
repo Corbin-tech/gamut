@@ -144,8 +144,16 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--gamut-space-2xs) var(--gamut-space-s);
+  gap: var(--gamut-space-2xs) var(--gamut-space-xs);
   margin-inline-start: auto;
+}
+
+.showcase-header-controls .gamut-toggle-group {
+  gap: var(--gamut-space-3xs);
+}
+
+.showcase-header-controls .gamut-toggle--sm {
+  padding-inline: var(--gamut-space-xs);
 }
 
 .showcase-source {
@@ -252,9 +260,15 @@
 
 /* Anchored sections clear the sticky header. */
 html {
-  scroll-padding-top: 8rem;
+  scroll-padding-top: 8.5rem;
   /* No elastic overscroll: the sticky header and the page stay put. */
   overscroll-behavior-y: none;
+}
+
+@media (max-width: 68rem) and (min-width: 40.01rem) {
+  html {
+    scroll-padding-top: 11rem;
+  }
 }
 
 /* A new page arrives with a short rise: under 200ms, opacity and
